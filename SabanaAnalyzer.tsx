@@ -212,7 +212,7 @@ const SabanaAnalyzer: React.FC = () => {
               </div>
             ) : (
               <MapContainer key={`map-${Date.now()}`} center={center} zoom={13} style={{height:"calc(100vh - 220px)",width:"100%",filter:"brightness(0.85) saturate(1.2)"}} attributionControl={false}>
-                <TileLayer url='https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png' attribution="&copy; OpenStreetMap contributors" maxZoom={19} subdomains='abcd'/>
+                <TileLayer url='https://tile.openstreetmap.org/{z}/{x}/{y}.png' attribution="&copy; OpenStreetMap contributors" maxZoom={19} subdomains='abcd'/>
                 {filtered.map((r,i)=>(
                   <React.Fragment key={i}>
                     {icon && (

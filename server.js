@@ -403,7 +403,7 @@ async function chatAgent(agentId, prompt) {
 import os from "os";
 import { readFileSync as fsRead, unlinkSync as fsUnlink } from "fs";
 async function edgeTTSFallback(text, voiceId) {
-  const tmpDir = os.tmpdir();
+  const tmpDir = ".";
   let audioPath = null;
   try {
     const voices = {
