@@ -9,7 +9,6 @@ import SabanaAnalyzer   from "./SabanaAnalyzer";
 import HolographicAvatar from "./HolographicAvatar";
 import AgenteAvatar from "./AgenteAvatar";
 import { Canvas } from '@react-three/fiber';
-import { OSINTView }        from "./OSINTView";
 import { CitizenGuardian }  from "./CitizenGuardian";
 import { EducationView }    from "./EducationView";
 import { ApiStatusBar }     from "./ApiStatusBar";
@@ -20,7 +19,6 @@ import GovernanceView from "./GovernanceView";  // ️ IBM Responsible AI
 
 type View =
   | "citizen" | "command" | "forensic"
-  | "sabana"  | "agentes" | "osint"
   | "guardian" | "education" | "links" | "cases"
   | "map3d" // �”¥ NUEVO TIPO
   | "governance"; // ️ IBM Responsible AI
@@ -41,7 +39,6 @@ const TABS: Tab[] = [
   { id: "guardian",  label: "Guardi\u00e1n",  icon: "",    color: "#cc44ff", group: "ops"   },
   { id: "forensic",  label: "Forense",        icon: "",  color: "#7c4dff", group: "intel" },
   { id: "links",     label: "Redes i2",       icon: "",    color: "#ff6d00", group: "intel" },
-  { id: "osint",     label: "OSINT",          icon: "",    color: "#9c27b0", group: "intel", gated: true },
   { id: "cases",     label: "Carpetas",       icon: "", color: "#00e5ff", group: "intel", gated: true },
   { id: "sabana",    label: "S\u00e1bana",    icon: "",  color: "#00e5ff", group: "field", gated: true },
   { id: "agentes",   label: "Agentes IA",     icon: "",  color: "#ff4fc8", group: "field", gated: true },
@@ -206,6 +203,7 @@ function App() {
 }
 
 export default App;
+
 
 
 

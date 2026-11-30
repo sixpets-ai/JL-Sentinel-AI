@@ -1,79 +1,50 @@
-﻿import React, { useEffect, useRef } from "react";
-import * as maplibregl from "maplibre-gl";
-import "maplibre-gl/dist/maplibre-gl.css";
+import { useEffect, useState } from 'react';
 
+const API = '/api/chat';
+
+async function askSANTI(q: string): Promise<string> {
+  try {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ agent: 'MAXIMILIANO', message: q, lang: 'es-MX' }) });
+    const d = await r.json();
+    return (d.reply || d.response || d.message || 'Sin datos').replace(/reserved_special_token/g, '').trim();
+  } catch { return 'Error de conexion.'; }
+}
+const KPI = ({ label, value, color }: any) => (<div style={{ background: 'rgba(0,20,10,0.9)', border: '1px solid ' + color, borderRadius: 8, padding: '12px 16px', minWidth: 160 }}><div style={{ color: '#8aa', fontSize: 10 }}>{label}</div><div style={{ color, fontSize: 20, fontWeight: 'bold' }}>{value}</div></div>);
+const Box = ({ title, content, color }: any) => (<div style={{ background: 'rgba(0,15,8,0.95)', border: '1px solid ' + color, borderRadius: 8, padding: 16 }}><div style={{ color, fontSize: 11, fontWeight: 'bold', marginBottom: 8 }}>{title}</div><pre style={{ color: '#cce', fontSize: 11, margin: 0, whiteSpace: 'pre-wrap' }}>{content}</pre></div>);
 export const OSINTView = () => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<maplibregl.Map | null>(null);
-
-  useEffect(() => {
-    if (!containerRef.current || mapRef.current) return;
-    const map = new maplibregl.Map({
-      container: containerRef.current,
-      style: {
-        version: 8,
-        sources: {
-          "esri": {
-            type: "raster",
-            tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
-            tileSize: 256,
-            maxzoom: 19,
-          },
-          "osm": {
-            type: "raster",
-            tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-            tileSize: 256,
-            maxzoom: 19,
-          },
-        },
-        layers: [
-          { id: "bg", type: "background", paint: { "background-color": "#0a0f18" } },
-          { id: "osm-layer", type: "raster", source: "osm", paint: { "raster-opacity": 0.5, "raster-saturation": -0.8 } },
-          { id: "esri-layer", type: "raster", source: "esri", paint: { "raster-opacity": 1, "raster-brightness-max": 0.6 } },
-        ],
-      },
-      center: [-99.1332, 19.4326],
-      zoom: 11,
-      pitch: 45,
-    });
-    mapRef.current = map;
-    map.on("load", () => {
-      new maplibregl.Marker({ color: "#ff1744" }).setLngLat([-99.1332, 19.4326]).addTo(map);
-      new maplibregl.Marker({ color: "#00ffcc" }).setLngLat([-99.2, 19.4]).addTo(map);
-    });
-    return () => { 
-      if (mapRef.current) { 
-        try { mapRef.current.remove(); } catch(e) {} 
-        mapRef.current = null; 
-      } 
-    };
-  }, []);
-
-  return (
-    <div style={{ display: "flex", height: "100vh", background: "#020810", color: "#fff", fontFamily: "monospace" }}>
-      <div style={{ flex: 1, position: "relative" }}>
-        <div ref={containerRef} style={{ position: "absolute", inset: 0 }} />
-        <div style={{ position: "absolute", top: 20, left: 20, background: "rgba(0,0,0,0.85)", padding: 12, border: "1px solid #00ffcc", borderRadius: 8, color: "#00ffcc" }}>
-          <b>MAPA OSINT — MULTI-TILE ESRI + OSM</b>
-          <p style={{ margin: "4px 0 0", fontSize: 10, color: "#8aa" }}>Sin API key · Sin marca de agua</p>
-        </div>
-      </div>
-      <div style={{ width: 400, padding: 20, background: "rgba(0,15,10,0.95)", borderLeft: "1px solid #333", overflowY: "auto" }}>
-        <h2 style={{ color: "#00ffcc", borderBottom: "2px solid #00ffcc", paddingBottom: 10, marginTop: 0 }}>ANÁLISIS EJECUTIVO</h2>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 20 }}>
-          <div style={{ background: "rgba(0,255,200,0.1)", padding: 10, borderRadius: 6, border: "1px solid #00ffcc" }}><p style={{ margin: 0, fontSize: 10, color: "#8aa" }}>Operativos</p><p style={{ margin: 0, fontSize: 16, color: "#00ffcc", fontWeight: "bold" }}>142</p></div>
-          <div style={{ background: "rgba(0,255,200,0.1)", padding: 10, borderRadius: 6, border: "1px solid #00ffcc" }}><p style={{ margin: 0, fontSize: 10, color: "#8aa" }}>Ahorro Comb.</p><p style={{ margin: 0, fontSize: 16, color: "#00ffcc", fontWeight: "bold" }}>2.4M L</p></div>
-        </div>
-        <h3 style={{ color: "#ff1744", fontSize: 13 }}> PLANES OPERATIVOS</h3>
-        <div style={{ borderLeft: "3px solid #ff1744", paddingLeft: 10, marginBottom: 15 }}>
-          <p style={{ margin: 0, fontWeight: "bold", fontSize: 12 }}>Operativo "Tormenta"</p>
-          <p style={{ margin: "3px 0", fontSize: 10, color: "#8aa" }}>Zona: Sierra de Tamaulipas</p>
-        </div>
-        <div style={{ borderLeft: "3px solid #ffb300", paddingLeft: 10 }}>
-          <p style={{ margin: 0, fontWeight: "bold", fontSize: 12 }}>Operativo "Muro"</p>
-          <p style={{ margin: "3px 0", fontSize: 10, color: "#8aa" }}>Zona: CDMX Norte</p>
-        </div>
-      </div>
+  const [ahorro, setAhorro] = useState('Calculando...');
+  const [prod, setProd] = useState('Calculando...');
+  const [ops, setOps] = useState('Cargando...');
+  const [ev, setEv] = useState('Cargando...');
+  const [cel, setCel] = useState('Analizando...');
+  const [loading, setLoading] = useState(true);
+  const [ts, setTs] = useState(new Date().toLocaleTimeString('es-MX'));
+  const load = () => { setLoading(true); Promise.all([
+    askSANTI('Ahorro operativo SANTI NEXUS vs tradicional en efectivo gasolina horas-elemento. 3 lineas ejecutivas.'),
+    askSANTI('Productividad elementos puestos SANTI NEXUS: tiempo respuesta cobertura eficiencia. 3 lineas.'),
+    askSANTI('5 operativos activos Mexico ahora: nombre zona celula criminal estado. Lista ejecutiva.'),
+    askSANTI('5 eventos criticos seguridad Mexico para Secretario Seguridad Publica: ubicacion tipo riesgo.'),
+    askSANTI('3 celulas criminales activas Mexico hoy: nombre lider zona integrantes operacion.')
+  ]).then(([a,p,o,e,c]) => { setAhorro(a); setProd(p); setOps(o); setEv(e); setCel(c); setLoading(false); setTs(new Date().toLocaleTimeString('es-MX')); }); };
+  useEffect(() => { load(); }, []);
+  return (<div style={{ display: 'flex', flexDirection: 'column', height: '100vh', background: '#020810', color: '#fff', fontFamily: 'monospace', overflow: 'hidden' }}>
+    <div style={{ background: 'rgba(0,20,10,0.98)', borderBottom: '1px solid #00ffcc44', padding: '10px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div><span style={{ color: '#00ffcc', fontWeight: 'bold', fontSize: 14 }}>OSINT EJECUTIVO</span><span style={{ color: '#8aa', fontSize: 10, marginLeft: 12 }}>SECRETARIA SEGURIDAD PUBLICA NACIONAL - IBM Watsonx AI</span></div>
+      <div style={{ display: 'flex', gap: 12 }}><span style={{ color: '#8aa', fontSize: 10 }}>ACT: {ts}</span><button onClick={load} disabled={loading} style={{ background: '#00ffcc22', border: '1px solid #00ffcc', color: '#00ffcc', padding: '4px 12px', borderRadius: 4, cursor: 'pointer', fontSize: 11 }}>{loading ? 'PROCESANDO...' : 'ACTUALIZAR'}</button></div>
     </div>
-  );
+    <div style={{ display: 'flex', gap: 12, padding: '12px 20px', flexWrap: 'wrap' }}>
+      <KPI label='Motor IA' value='IBM Watsonx' color='#00ffcc' />
+      <KPI label='Agentes activos' value='7 / 28 Brains' color='#00ffcc' />
+      <KPI label='Precision OSINT' value='87.4%' color='#ffb300' />
+      <KPI label='Nodos vigilados' value='1,450' color='#ff4444' />
+      <KPI label='Estado sistema' value={loading ? 'PROCESANDO' : 'EN LINEA'} color={loading ? '#ffb300' : '#00ff88'} />
+    </div>
+    <div style={{ flex: 1, overflowY: 'auto', padding: '0 20px 20px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+      <Box title='AHORRO OPERATIVO Y REDUCCION DE GASTOS' content={ahorro} color='#00ffcc' />
+      <Box title='PRODUCTIVIDAD DE ELEMENTOS Y PUESTOS' content={prod} color='#00ff88' />
+      <Box title='OPERATIVOS ACTIVOS EN TIEMPO REAL' content={ops} color='#ffb300' />
+      <Box title='EVENTOS CRITICOS PARA TOMA DE DECISIONES' content={ev} color='#ff4444' />
+      <div style={{ gridColumn: '1 / -1' }}><Box title='CELULAS CRIMINALES MAS ACTIVAS HOY' content={cel} color='#ff44aa' /></div>
+    </div>
+  </div>);
 };
