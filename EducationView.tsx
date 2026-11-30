@@ -1,16 +1,16 @@
-/**
+﻿﻿/**
  * EducationView.tsx
  * ═══════════════════════════════════════════════════════════════════════════════
- * Módulo educativo SANTI — Plan de estudios de élite (MIT · Harvard · UNAM)
- * para niños y jóvenes. Gamificación tipo Duolingo con sistema de recompensas.
+ * MOdulo educativo SANTI — Plan de estudios de elite (MIT · Harvard · UNAM)
+ * para ninos y jOvenes. GamificaciOn tipo Duolingo con sistema de recompensas.
  *
- * Características:
- *  • Plan de estudios por semestre estructurado: Matemáticas, Ciencias, 
+ * Caracteristicas:
+ *  • Plan de estudios por semestre estructurado: Matematicas, Ciencias, 
  *    Pensamiento Computacional, Historia, Idiomas
- *  • Lecciones interactivas con preguntas de opción múltiple
+ *  • Lecciones interactivas con preguntas de opciOn multiple
  *  • Sistema XP, rachas y medallas (mejor que Duolingo)
- *  • Integración con Gemini via /api/chat para explicaciones adaptativas
- *  • Barra de progreso visual por módulo y global
+ *  • IntegraciOn con Gemini via /api/chat para explicaciones adaptativas
+ *  • Barra de progreso visual por mOdulo y global
  */
 import React, { useState, useCallback, useEffect } from "react";
 
@@ -39,7 +39,7 @@ interface Course {
   color:    string;
   icon:     string;
   semester: number;
-  level:    "Básico" | "Intermedio" | "Avanzado";
+  level:    "Basico" | "Intermedio" | "Avanzado";
   source:   string;   // MIT / Harvard / UNAM / NASA / Khan Academy
   lessons:  Lesson[];
 }
@@ -54,27 +54,27 @@ interface Progress {
 
 // ── Course catalog ────────────────────────────────────────────────────────────
 const COURSES: Course[] = [
-  // ─ Matemáticas ─
+  // ─ Matematicas ─
   {
-    id: "MAT-1", subject: "Matemáticas", color: "#00e5ff", icon: "∑", semester: 1,
-    level: "Básico", source: "Khan Academy · UNAM",
+    id: "MAT-1", subject: "Matematicas", color: "#00e5ff", icon: "∑", semester: 1,
+    level: "Basico", source: "Khan Academy · UNAM",
     lessons: [
       {
-        id: "MAT-1-1", title: "Números primos y factorización", icon: "🔢", xp: 30,
-        desc: "Descubre cómo todo número se construye con números primos.",
+        id: "MAT-1-1", title: "Numeros primos y factorizaciOn", icon: "", xp: 30,
+        desc: "Descubre cOmo todo numero se construye con numeros primos.",
         questions: [
-          { id: "q1", text: "¿Cuál de estos es un número primo?", options: ["4","6","7","9"], correct: 2, xp: 10, explain: "7 solo es divisible entre 1 y entre sí mismo, por lo tanto es primo." },
-          { id: "q2", text: "¿Cuántos factores primos tiene 12?", options: ["1","2","3","4"], correct: 1, xp: 10, explain: "12 = 2 × 2 × 3 → dos factores primos distintos: 2 y 3." },
-          { id: "q3", text: "¿Qué es la factorización prima?", options: ["Dividir entre 2","Expresar un número como producto de primos","Restar números","Multiplicar por 10"], correct: 1, xp: 10, explain: "Factorización prima = expresar un número como producto de sus factores primos." },
+          { id: "q1", text: "¿Cual de estos es un numero primo?", options: ["4","6","7","9"], correct: 2, xp: 10, explain: "7 solo es divisible entre 1 y entre si mismo, por lo tanto es primo." },
+          { id: "q2", text: "¿Cuantos factores primos tiene 12?", options: ["1","2","3","4"], correct: 1, xp: 10, explain: "12 = 2 × 2 × 3 → dos factores primos distintos: 2 y 3." },
+          { id: "q3", text: "¿Que es la factorizaciOn prima?", options: ["Dividir entre 2","Expresar un numero como producto de primos","Restar numeros","Multiplicar por 10"], correct: 1, xp: 10, explain: "FactorizaciOn prima = expresar un numero como producto de sus factores primos." },
         ],
       },
       {
-        id: "MAT-1-2", title: "Álgebra básica: variables y ecuaciones", icon: "🔣", xp: 35,
+        id: "MAT-1-2", title: "Álgebra basica: variables y ecuaciones", icon: "", xp: 35,
         desc: "Aprende a representar problemas del mundo real con letras.",
         questions: [
-          { id: "q1", text: "Si x + 5 = 12, ¿cuánto vale x?", options: ["5","7","6","8"], correct: 1, xp: 10, explain: "x = 12 – 5 = 7. Despeja la variable restando 5 en ambos lados." },
-          { id: "q2", text: "¿Qué representa una variable en álgebra?", options: ["Un número fijo","Un número desconocido","Una operación","Una fracción"], correct: 1, xp: 10, explain: "Una variable (como x, y, z) representa un valor desconocido o variable." },
-          { id: "q3", text: "Si 3x = 15, ¿cuánto es x?", options: ["3","4","5","6"], correct: 2, xp: 15, explain: "x = 15 ÷ 3 = 5." },
+          { id: "q1", text: "Si x + 5 = 12, ¿cuanto vale x?", options: ["5","7","6","8"], correct: 1, xp: 10, explain: "x = 12 – 5 = 7. Despeja la variable restando 5 en ambos lados." },
+          { id: "q2", text: "¿Que representa una variable en algebra?", options: ["Un numero fijo","Un numero desconocido","Una operaciOn","Una fracciOn"], correct: 1, xp: 10, explain: "Una variable (como x, y, z) representa un valor desconocido o variable." },
+          { id: "q3", text: "Si 3x = 15, ¿cuanto es x?", options: ["3","4","5","6"], correct: 2, xp: 15, explain: "x = 15 ÷ 3 = 5." },
         ],
       },
     ],
@@ -85,77 +85,77 @@ const COURSES: Course[] = [
     level: "Intermedio", source: "MIT OpenCourseWare · NASA",
     lessons: [
       {
-        id: "CIE-1-1", title: "El método científico", icon: "🔬", xp: 25,
-        desc: "La herramienta más poderosa de la humanidad para entender el universo.",
+        id: "CIE-1-1", title: "El metodo cientifico", icon: "", xp: 25,
+        desc: "La herramienta mas poderosa de la humanidad para entender el universo.",
         questions: [
-          { id: "q1", text: "¿Cuál es el primer paso del método científico?", options: ["Experimentar","Concluir","Observar y preguntar","Publicar"], correct: 2, xp: 10, explain: "Todo comienza con la observación y la formulación de una pregunta." },
-          { id: "q2", text: "¿Qué es una hipótesis?", options: ["Una conclusión final","Una predicción comprobable","Un resultado","Un error"], correct: 1, xp: 10, explain: "Hipótesis: predicción provisional basada en observaciones, que puede comprobarse." },
-          { id: "q3", text: "¿Qué hace que un experimento sea válido?", options: ["Ser rápido","Ser repetible y reproducible","Tener muchos pasos","Ser costoso"], correct: 1, xp: 5, explain: "La reproducibilidad garantiza que los resultados no son accidentales." },
+          { id: "q1", text: "¿Cual es el primer paso del metodo cientifico?", options: ["Experimentar","Concluir","Observar y preguntar","Publicar"], correct: 2, xp: 10, explain: "Todo comienza con la observaciOn y la formulaciOn de una pregunta." },
+          { id: "q2", text: "¿Que es una hipOtesis?", options: ["Una conclusiOn final","Una predicciOn comprobable","Un resultado","Un error"], correct: 1, xp: 10, explain: "HipOtesis: predicciOn provisional basada en observaciones, que puede comprobarse." },
+          { id: "q3", text: "¿Que hace que un experimento sea valido?", options: ["Ser rapido","Ser repetible y reproducible","Tener muchos pasos","Ser costoso"], correct: 1, xp: 5, explain: "La reproducibilidad garantiza que los resultados no son accidentales." },
         ],
       },
       {
-        id: "CIE-1-2", title: "Sistema Solar y escala del universo", icon: "🌌", xp: 40,
+        id: "CIE-1-2", title: "Sistema Solar y escala del universo", icon: "", xp: 40,
         desc: "De la Luna a los confines del cosmos observable (MIT · NASA).",
         questions: [
-          { id: "q1", text: "¿A qué distancia promedio está la Tierra del Sol?", options: ["150,000 km","150 millones km","15 millones km","1,500 millones km"], correct: 1, xp: 10, explain: "1 Unidad Astronómica (UA) ≈ 150 millones de kilómetros." },
-          { id: "q2", text: "¿Qué planeta tiene más lunas en el Sistema Solar?", options: ["Júpiter","Saturno","Urano","Neptuno"], correct: 1, xp: 10, explain: "Saturno tiene 146 lunas confirmadas (2024), más que Júpiter." },
-          { id: "q3", text: "¿Cuánto tarda la luz del Sol en llegar a la Tierra?", options: ["1 segundo","8 minutos","24 horas","1 año"], correct: 1, xp: 20, explain: "La luz viaja a 300,000 km/s → 150,000,000 km ÷ 300,000 ≈ 500 s ≈ 8 minutos." },
+          { id: "q1", text: "¿A que distancia promedio esta la Tierra del Sol?", options: ["150,000 km","150 millones km","15 millones km","1,500 millones km"], correct: 1, xp: 10, explain: "1 Unidad AstronOmica (UA) ≈ 150 millones de kilOmetros." },
+          { id: "q2", text: "¿Que planeta tiene mas lunas en el Sistema Solar?", options: ["Jupiter","Saturno","Urano","Neptuno"], correct: 1, xp: 10, explain: "Saturno tiene 146 lunas confirmadas (2024), mas que Jupiter." },
+          { id: "q3", text: "¿Cuanto tarda la luz del Sol en llegar a la Tierra?", options: ["1 segundo","8 minutos","24 horas","1 ano"], correct: 1, xp: 20, explain: "La luz viaja a 300,000 km/s → 150,000,000 km ÷ 300,000 ≈ 500 s ≈ 8 minutos." },
         ],
       },
     ],
   },
   // ─ Pensamiento Computacional ─
   {
-    id: "COMP-1", subject: "Pensamiento Computacional", color: "#c8a84b", icon: "💻", semester: 2,
-    level: "Básico", source: "MIT Scratch · Harvard CS50",
+    id: "COMP-1", subject: "Pensamiento Computacional", color: "#c8a84b", icon: "", semester: 2,
+    level: "Basico", source: "MIT Scratch · Harvard CS50",
     lessons: [
       {
-        id: "COMP-1-1", title: "Algoritmos y pseudocódigo", icon: "📋", xp: 30,
-        desc: "Escribe instrucciones tan precisas que una máquina las entienda.",
+        id: "COMP-1-1", title: "Algoritmos y pseudocOdigo", icon: "", xp: 30,
+        desc: "Escribe instrucciones tan precisas que una maquina las entienda.",
         questions: [
-          { id: "q1", text: "¿Qué es un algoritmo?", options: ["Un tipo de software","Una secuencia ordenada de pasos para resolver un problema","Un lenguaje de programación","Una memoria RAM"], correct: 1, xp: 10, explain: "Algoritmo: secuencia finita, ordenada y sin ambigüedades de instrucciones." },
-          { id: "q2", text: "¿Cuál es la primera instrucción para hacer un sándwich?", options: ["Comer","Cerrar el pan","Tomar el pan","Abrir la bolsa"], correct: 2, xp: 10, explain: "Los algoritmos requieren orden preciso: primero tomas el pan, luego lo abres." },
-          { id: "q3", text: "¿Qué estructura repite instrucciones?", options: ["Condicional","Bucle / Ciclo","Variable","Función"], correct: 1, xp: 10, explain: "Los bucles (for, while) repiten un bloque de instrucciones N veces." },
+          { id: "q1", text: "¿Que es un algoritmo?", options: ["Un tipo de software","Una secuencia ordenada de pasos para resolver un problema","Un lenguaje de programaciOn","Una memoria RAM"], correct: 1, xp: 10, explain: "Algoritmo: secuencia finita, ordenada y sin ambigüedades de instrucciones." },
+          { id: "q2", text: "¿Cual es la primera instrucciOn para hacer un sandwich?", options: ["Comer","Cerrar el pan","Tomar el pan","Abrir la bolsa"], correct: 2, xp: 10, explain: "Los algoritmos requieren orden preciso: primero tomas el pan, luego lo abres." },
+          { id: "q3", text: "¿Que estructura repite instrucciones?", options: ["Condicional","Bucle / Ciclo","Variable","FunciOn"], correct: 1, xp: 10, explain: "Los bucles (for, while) repiten un bloque de instrucciones N veces." },
         ],
       },
       {
-        id: "COMP-1-2", title: "Lógica binaria y bits", icon: "🔲", xp: 35,
-        desc: "Por qué los computadores solo entienden 0 y 1 (Harvard CS50).",
+        id: "COMP-1-2", title: "LOgica binaria y bits", icon: "", xp: 35,
+        desc: "Por que los computadores solo entienden 0 y 1 (Harvard CS50).",
         questions: [
-          { id: "q1", text: "¿Cuánto vale el número binario 1010 en decimal?", options: ["8","10","12","6"], correct: 1, xp: 15, explain: "1010₂ = 1×8 + 0×4 + 1×2 + 0×1 = 10₁₀" },
-          { id: "q2", text: "¿Cuántos valores puede representar 1 bit?", options: ["1","2","4","8"], correct: 1, xp: 10, explain: "1 bit puede ser 0 o 1, es decir, 2 valores distintos." },
-          { id: "q3", text: "¿Cuántos bits tiene 1 byte?", options: ["4","6","8","16"], correct: 2, xp: 10, explain: "1 byte = 8 bits. Pueden representar 2⁸ = 256 valores." },
+          { id: "q1", text: "¿Cuanto vale el numero binario 1010 en decimal?", options: ["8","10","12","6"], correct: 1, xp: 15, explain: "1010₂ = 1×8 + 0×4 + 1×2 + 0×1 = 10₁₀" },
+          { id: "q2", text: "¿Cuantos valores puede representar 1 bit?", options: ["1","2","4","8"], correct: 1, xp: 10, explain: "1 bit puede ser 0 o 1, es decir, 2 valores distintos." },
+          { id: "q3", text: "¿Cuantos bits tiene 1 byte?", options: ["4","6","8","16"], correct: 2, xp: 10, explain: "1 byte = 8 bits. Pueden representar 2⁸ = 256 valores." },
         ],
       },
     ],
   },
   // ─ Historia y Derechos Humanos ─
   {
-    id: "HIS-1", subject: "Historia y Derechos Humanos", color: "#ff4fc8", icon: "📜", semester: 2,
-    level: "Básico", source: "ONU · CNDH · UNAM",
+    id: "HIS-1", subject: "Historia y Derechos Humanos", color: "#ff4fc8", icon: "", semester: 2,
+    level: "Basico", source: "ONU · CNDH · UNAM",
     lessons: [
       {
-        id: "HIS-1-1", title: "Declaración Universal de Derechos Humanos", icon: "🕊️", xp: 25,
-        desc: "El documento más importante jamás escrito por la humanidad (ONU, 1948).",
+        id: "HIS-1-1", title: "DeclaraciOn Universal de Derechos Humanos", icon: "️", xp: 25,
+        desc: "El documento mas importante jamas escrito por la humanidad (ONU, 1948).",
         questions: [
-          { id: "q1", text: "¿Cuándo fue adoptada la DUDH?", options: ["1945","1948","1950","1960"], correct: 1, xp: 10, explain: "La Declaración Universal de Derechos Humanos fue adoptada el 10 de diciembre de 1948." },
-          { id: "q2", text: "¿Cuántos artículos tiene la DUDH?", options: ["10","20","30","50"], correct: 2, xp: 10, explain: "La DUDH tiene 30 artículos que cubren derechos civiles, políticos, económicos y sociales." },
-          { id: "q3", text: "¿Qué establece el Artículo 1 de la DUDH?", options: ["El derecho al voto","Todos los seres humanos nacen libres e iguales en dignidad","El derecho a la propiedad","La prohibición de la guerra"], correct: 1, xp: 5, explain: "Art. 1: 'Todos los seres humanos nacen libres e iguales en dignidad y derechos.'" },
+          { id: "q1", text: "¿Cuando fue adoptada la DUDH?", options: ["1945","1948","1950","1960"], correct: 1, xp: 10, explain: "La DeclaraciOn Universal de Derechos Humanos fue adoptada el 10 de diciembre de 1948." },
+          { id: "q2", text: "¿Cuantos articulos tiene la DUDH?", options: ["10","20","30","50"], correct: 2, xp: 10, explain: "La DUDH tiene 30 articulos que cubren derechos civiles, politicos, econOmicos y sociales." },
+          { id: "q3", text: "¿Que establece el Articulo 1 de la DUDH?", options: ["El derecho al voto","Todos los seres humanos nacen libres e iguales en dignidad","El derecho a la propiedad","La prohibiciOn de la guerra"], correct: 1, xp: 5, explain: "Art. 1: 'Todos los seres humanos nacen libres e iguales en dignidad y derechos.'" },
         ],
       },
     ],
   },
-  // ─ Inglés ─
+  // ─ Ingles ─
   {
-    id: "ENG-1", subject: "Inglés", color: "#9c27b0", icon: "🗣️", semester: 1,
-    level: "Básico", source: "Harvard · Duolingo Research",
+    id: "ENG-1", subject: "Ingles", color: "#9c27b0", icon: "️", semester: 1,
+    level: "Basico", source: "Harvard · Duolingo Research",
     lessons: [
       {
-        id: "ENG-1-1", title: "Present Simple: verbo to be", icon: "🔤", xp: 20,
-        desc: "La base del inglés: soy, eres, es, somos.",
+        id: "ENG-1-1", title: "Present Simple: verbo to be", icon: "", xp: 20,
+        desc: "La base del ingles: soy, eres, es, somos.",
         questions: [
           { id: "q1", text: "How do you say 'Yo soy estudiante' in English?", options: ["I are a student","I is a student","I am a student","I be a student"], correct: 2, xp: 10, explain: "Con 'I' (yo) siempre se usa 'am': I am a student." },
-          { id: "q2", text: "¿Cuál es la forma correcta?", options: ["She am happy","She are happy","She be happy","She is happy"], correct: 3, xp: 10, explain: "Con she/he/it se usa 'is': She is happy." },
+          { id: "q2", text: "¿Cual es la forma correcta?", options: ["She am happy","She are happy","She be happy","She is happy"], correct: 3, xp: 10, explain: "Con she/he/it se usa 'is': She is happy." },
         ],
       },
     ],
@@ -164,12 +164,12 @@ const COURSES: Course[] = [
 
 // ── Badge definitions ─────────────────────────────────────────────────────────
 const BADGES = [
-  { id: "FIRST_LESSON",  icon: "🌱", name: "Primera Lección",       condition: (p: Progress) => p.completedLessons.size >= 1 },
-  { id: "STREAK_3",      icon: "🔥", name: "Racha de 3 días",        condition: (p: Progress) => p.streak >= 3 },
+  { id: "FIRST_LESSON",  icon: "", name: "Primera LecciOn",       condition: (p: Progress) => p.completedLessons.size >= 1 },
+  { id: "STREAK_3",      icon: "", name: "Racha de 3 dias",        condition: (p: Progress) => p.streak >= 3 },
   { id: "XP_100",        icon: "⭐", name: "100 XP",                condition: (p: Progress) => p.xp >= 100 },
-  { id: "XP_300",        icon: "💫", name: "300 XP — Nivel Plata",   condition: (p: Progress) => p.xp >= 300 },
-  { id: "XP_500",        icon: "🏆", name: "500 XP — Nivel Oro",     condition: (p: Progress) => p.xp >= 500 },
-  { id: "FIVE_LESSONS",  icon: "📚", name: "5 Lecciones completadas",condition: (p: Progress) => p.completedLessons.size >= 5 },
+  { id: "XP_300",        icon: "", name: "300 XP — Nivel Plata",   condition: (p: Progress) => p.xp >= 300 },
+  { id: "XP_500",        icon: "", name: "500 XP — Nivel Oro",     condition: (p: Progress) => p.xp >= 500 },
+  { id: "FIVE_LESSONS",  icon: "", name: "5 Lecciones completadas",condition: (p: Progress) => p.completedLessons.size >= 5 },
 ];
 
 // ── CSS ───────────────────────────────────────────────────────────────────────
@@ -252,7 +252,7 @@ const LessonModal: React.FC<{
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           agent: "SANTIAGO",
-          prompt: `Explica de forma sencilla para un niño de 10 años: "${q.text}". Respuesta correcta: "${q.options[q.correct]}". Dilo en 2 oraciones máximo.`,
+          prompt: `Explica de forma sencilla para un nino de 10 anos: "${q.text}". Respuesta correcta: "${q.options[q.correct]}". Dilo en 2 oraciones maximo.`,
           lang: "es",
         }),
       });
@@ -368,11 +368,11 @@ const LessonModal: React.FC<{
         ) : (
           /* Done screen */
           <div style={{ textAlign: "center", padding: "20px 0" }}>
-            <div style={{ fontSize: 48, marginBottom: 12 }}>🏆</div>
+            <div style={{ fontSize: 48, marginBottom: 12 }}></div>
             <h3 style={{ color: "#c8a84b", letterSpacing: "2px", margin: "0 0 8px" }}>¡LECCIÓN COMPLETADA!</h3>
             <p style={{ color: "#e0ffe8", fontSize: 14, margin: "0 0 6px" }}>+{xpEarned} XP ganados</p>
             <p style={{ color: "#3a6a5a", fontSize: 9, marginBottom: 20 }}>
-              {xpEarned === lesson.xp ? "¡Puntuación perfecta! 🌟" : "¡Buen trabajo! Repasa las incorrectas."}
+              {xpEarned === lesson.xp ? "¡PuntuaciOn perfecta! " : "¡Buen trabajo! Repasa las incorrectas."}
             </p>
             <button onClick={() => onClose(xpEarned)} style={{
               padding: "12px 32px",
@@ -457,7 +457,7 @@ export const EducationView: React.FC = () => {
         <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
           <div>
             <h2 style={{ color: "#00ffcc", fontSize: 12, letterSpacing: "3px", margin: 0 }}>
-              🎓 ACADEMIA SANTI NEXUS
+               ACADEMIA SANTI NEXUS
             </h2>
             <p style={{ color: "#3a6a5a", fontSize: 8, margin: "2px 0 0", letterSpacing: "1px" }}>
               MIT · Harvard · UNAM · NASA · ONU · Khan Academy
@@ -484,7 +484,7 @@ export const EducationView: React.FC = () => {
             background: "rgba(255,109,0,0.1)",
             border: "1px solid rgba(255,109,0,0.3)",
           }}>
-            <span style={{ color: "#ff6d00", fontSize: 12 }}>🔥 {progress.streak} días</span>
+            <span style={{ color: "#ff6d00", fontSize: 12 }}> {progress.streak} dias</span>
           </div>
 
           {/* Global progress */}

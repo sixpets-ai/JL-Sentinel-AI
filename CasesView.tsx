@@ -1,9 +1,9 @@
-/**
+﻿﻿/**
  * CasesView.tsx — SANTI NEXUS · Ciclo de Inteligencia
  * ─────────────────────────────────────────────────────────────────────────────
- * Gestión de carpetas virtuales por tipo de delito.
+ * GestiOn de carpetas virtuales por tipo de delito.
  * Cada folio generado por AgenteAvatar o ingresado manualmente queda registrado
- * aquí, clasificado por categoría, con filtros activos y estado de seguimiento.
+ * aqui, clasificado por categoria, con filtros activos y estado de seguimiento.
  *
  * ZERO TRUST: no toca server.js, no toca .env.
  */
@@ -38,16 +38,16 @@ export interface CaseRecord {
 
 // ── Category catalog ─────────────────────────────────────────────────────────
 const CATEGORIES: Array<{ id: CrimeCategory; label: string; color: string; icon: string }> = [
-  { id: "extorsion",    label: "Extorsión",         color: "#ff6d00", icon: "💰" },
+  { id: "extorsion",    label: "ExtorsiOn",         color: "#ff6d00", icon: "" },
   { id: "violencia",    label: "Violencia",          color: "#ff1744", icon: "⚡" },
-  { id: "feminicidio",  label: "Feminicidio / Género", color: "#e91e8c", icon: "🦋" },
-  { id: "menores",      label: "Abuso de Menores",  color: "#9c27b0", icon: "🛡️" },
+  { id: "feminicidio",  label: "Feminicidio / Genero", color: "#e91e8c", icon: "" },
+  { id: "menores",      label: "Abuso de Menores",  color: "#9c27b0", icon: "️" },
   { id: "secuestro",    label: "Secuestro",          color: "#b71c1c", icon: "⛓️" },
-  { id: "narcomenudeo", label: "Narcomenudeo",       color: "#4a148c", icon: "💊" },
-  { id: "robo",         label: "Robo",               color: "#c8a84b", icon: "🔓" },
-  { id: "homicidio",    label: "Homicidio",          color: "#37474f", icon: "🔎" },
-  { id: "bullying",     label: "Bullying / Escolar", color: "#00897b", icon: "🏫" },
-  { id: "otro",         label: "Otro",               color: "#00ffcc", icon: "📋" },
+  { id: "narcomenudeo", label: "Narcomenudeo",       color: "#4a148c", icon: "" },
+  { id: "robo",         label: "Robo",               color: "#c8a84b", icon: "" },
+  { id: "homicidio",    label: "Homicidio",          color: "#37474f", icon: "" },
+  { id: "bullying",     label: "Bullying / Escolar", color: "#00897b", icon: "" },
+  { id: "otro",         label: "Otro",               color: "#00ffcc", icon: "" },
 ];
 
 const CAT_MAP = new Map(CATEGORIES.map((c) => [c.id, c]));
@@ -86,17 +86,17 @@ function newFolio(cat: CrimeCategory): string {
 const SEED: CaseRecord[] = [
   {
     folio: "FOLIO-EXTO-2026-00011234", category: "extorsion",
-    keyword: "extorsión", agency: "FGR / Unidad Antiextorsión",
+    keyword: "extorsiOn", agency: "FGR / Unidad AntiextorsiOn",
     unit: "Agente Ministerial", status: "en_proceso",
     analyst: "Analista SANTI", timestamp: "2026-11-07T09:14:00Z",
-    notes: "Víctima comerciante. Llamada desde número desechable. Sábana en proceso.",
+    notes: "Victima comerciante. Llamada desde numero desechable. Sabana en proceso.",
   },
   {
     folio: "FOLIO-FEMI-2026-00025678", category: "feminicidio",
-    keyword: "feminicidio", agency: "FGJ / Fiscalía Género",
-    unit: "Unidad Género UIEEMPA", status: "escalado",
+    keyword: "feminicidio", agency: "FGJ / Fiscalia Genero",
+    unit: "Unidad Genero UIEEMPA", status: "escalado",
     analyst: "Analista SANTI", timestamp: "2026-11-06T22:30:00Z",
-    notes: "Caso vinculado a Columna Armada. Requiere coordinación con UNODC.",
+    notes: "Caso vinculado a Columna Armada. Requiere coordinaciOn con UNODC.",
   },
   {
     folio: "FOLIO-BULL-2026-00039012", category: "bullying",
@@ -206,7 +206,7 @@ export const CasesView: React.FC = () => {
         display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap",
       }}>
         <h2 style={{ color: "#00ffcc", fontSize: 11, letterSpacing: "3px", margin: 0 }}>
-          📂 CICLO DE INTELIGENCIA · CARPETAS DE CASO
+           CICLO DE INTELIGENCIA · CARPETAS DE CASO
         </h2>
         <div style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
           <button
@@ -275,7 +275,7 @@ export const CasesView: React.FC = () => {
               display: "flex", justifyContent: "space-between",
             }}
           >
-            <span>📁 TODOS</span>
+            <span> TODOS</span>
             <span style={{ background: "rgba(0,255,200,0.1)", borderRadius: 10, padding: "0 5px" }}>
               {counts["all"] ?? 0}
             </span>
@@ -409,7 +409,7 @@ export const CasesView: React.FC = () => {
                   {/* Details grid */}
                   {[
                     ["Delito", selected.keyword.toUpperCase()],
-                    ["Categoría", `${cat.icon} ${cat.label}`],
+                    ["Categoria", `${cat.icon} ${cat.label}`],
                     ["Dependencia", selected.agency],
                     ["Unidad asignada", selected.unit],
                     ["Analista", selected.analyst],

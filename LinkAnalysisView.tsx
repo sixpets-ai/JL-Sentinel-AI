@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+﻿﻿import React, { useEffect, useRef, useState } from "react";
 
 interface Node { id: string; label: string; type: "person" | "phone"; x: number; y: number; color: string; }
 interface Edge { source: string; target: string; type: string; date: string; hour: string; company: string; callType: "entrante" | "saliente"; duration: string; }
@@ -7,12 +7,12 @@ const NODES: Node[] = [
   { id: "A", label: "Objetivo (Sujeto A)", type: "person", x: 400, y: 250, color: "#00ffcc" },
   { id: "B", label: "Contacto Frecuente", type: "person", x: 200, y: 100, color: "#ff1744" },
   { id: "C", label: "Red Social (IP)", type: "person", x: 600, y: 100, color: "#9c27b0" },
-  { id: "D", label: "Bodega / Teléfono", type: "phone", x: 250, y: 400, color: "#ffb300" },
+  { id: "D", label: "Bodega / Telefono", type: "phone", x: 250, y: 400, color: "#ffb300" },
 ];
 
 const EDGES: Edge[] = [
   { source: "A", target: "B", type: "Llamada Directa", date: "12/11/2026", hour: "14:30", company: "TELCEL", callType: "saliente", duration: "02:45" },
-  { source: "A", target: "C", type: "Conexión IP", date: "12/11/2026", hour: "15:12", company: "Vodafone", callType: "entrante", duration: "00:12" },
+  { source: "A", target: "C", type: "ConexiOn IP", date: "12/11/2026", hour: "15:12", company: "Vodafone", callType: "entrante", duration: "00:12" },
   { source: "B", target: "D", type: "Llamada Pendiente", date: "11/11/2026", hour: "22:40", company: "AT&T", callType: "saliente", duration: "05:30" },
 ];
 
@@ -22,7 +22,7 @@ export const LinkAnalysisView = () => {
   return (
     <div style={{ width: "100vw", height: "100vh", background: "#020810", display: "flex", flexDirection: "column", fontFamily: "monospace" }}>
       <div style={{ padding: 12, borderBottom: "1px solid #00ffcc", color: "#00ffcc", display: "flex", justifyContent: "space-between", fontSize: 12 }}>
-        <span>🔗 ANÁLISIS DE REDES TELEFÓNICAS - IBM I2 (LIVE)</span>
+        <span> ANÁLISIS DE REDES TELEFÓNICAS - IBM I2 (LIVE)</span>
         <span style={{ color: "#00e676" }}>MODO FEDERAL ACTIVO</span>
       </div>
       <div style={{ flex: 1, display: "flex" }}>
@@ -46,7 +46,7 @@ export const LinkAnalysisView = () => {
             {NODES.map(node => (
               <g key={node.id}>
                 <circle cx={node.x} cy={node.y} r="25" fill={`${node.color}33`} stroke={node.color} strokeWidth="2" style={{ filter: `drop-shadow(0 0 10px ${node.color})` }} />
-                <text x={node.x} y={node.y + 4} textAnchor="middle" fill={node.color} fontSize="14">{node.type === "person" ? "👤" : "📞"}</text>
+                <text x={node.x} y={node.y + 4} textAnchor="middle" fill={node.color} fontSize="14">{node.type === "person" ? "" : ""}</text>
                 <text x={node.x} y={node.y + 45} textAnchor="middle" fill="#fff" fontSize="11">{node.label}</text>
               </g>
             ))}
@@ -65,10 +65,10 @@ export const LinkAnalysisView = () => {
               <p><b style={{ color: "#8aa" }}>DIRECCIÓN:</b> <span style={{ color: selectedEdge.callType === "entrante" ? "#00e676" : "#ff1744" }}>{selectedEdge.callType.toUpperCase()}</span></p>
               <p><b style={{ color: "#8aa" }}>DURACIÓN:</b> {selectedEdge.duration}</p>
               <hr style={{ borderColor: "#333", margin: "15px 0" }} />
-              <p style={{ fontSize: 10, color: "#8aa" }}>💡 Haz clic en una línea del grafo para inspeccionar los metadatos forenses de la llamada.</p>
+              <p style={{ fontSize: 10, color: "#8aa" }}> Haz clic en una linea del grafo para inspeccionar los metadatos forenses de la llamada.</p>
             </div>
           ) : (
-            <p style={{ color: "#8aa", fontSize: 12 }}>Selecciona una conexión en el grafo para ver el detalle forense.</p>
+            <p style={{ color: "#8aa", fontSize: 12 }}>Selecciona una conexiOn en el grafo para ver el detalle forense.</p>
           )}
         </div>
       </div>

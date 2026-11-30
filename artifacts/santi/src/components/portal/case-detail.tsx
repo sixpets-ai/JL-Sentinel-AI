@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+﻿import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useGetCitizenCase, getGetCitizenCaseQueryKey, getListCitizenCasesQueryKey,
@@ -51,7 +51,7 @@ export function CaseDetail({ caseId, mode, roster }: { caseId: string; mode: "ci
     <article className="gc-glass p-4 space-y-4 gc-rise" data-testid={`detail-case-${c.id}`}>
       <header className="flex flex-wrap items-start gap-2">
         <div className="min-w-0">
-          <p className="gc-label">Folio · {c.simulation ? "simulación" : "registro"}</p>
+          <p className="gc-label">Folio · {c.simulation ? "simulaciOn" : "registro"}</p>
           <h2 className="gc-display text-2xl font-bold" data-testid="text-case-folio">{c.folio}</h2>
           <p className="text-[13px]" style={{ color: "hsl(var(--gc-dim))" }}>{c.categoryLabel} · zona {c.zone} · {fmtTime(c.createdAt)}{mode === "staff" ? ` · ${c.ownerUsername}` : ""}</p>
         </div>
@@ -66,7 +66,7 @@ export function CaseDetail({ caseId, mode, roster }: { caseId: string; mode: "ci
           <div><p className="gc-label">Unidad ficticia</p><p>{c.unit.label}</p></div>
           <div><p className="gc-label">Elemento ficticio</p><p>{c.unit.officerName}</p></div>
           <div><p className="gc-label">Distancia</p><p data-testid="text-unit-distance" style={{ color: dist !== null && dist < 100 ? "hsl(var(--gc-lime))" : undefined }}>{dist} m</p></div>
-          <div><p className="gc-label">Posición</p><p>Simulada, sin GPS</p></div>
+          <div><p className="gc-label">PosiciOn</p><p>Simulada, sin GPS</p></div>
         </div>
       ) : <p className="text-[12.5px]" style={{ color: "hsl(var(--gc-dim))" }}>Sin unidad simulada asignada.</p>}
 
@@ -74,7 +74,7 @@ export function CaseDetail({ caseId, mode, roster }: { caseId: string; mode: "ci
         {canStart && roster && (
           <label className="space-y-1 min-w-[200px]"><span className="gc-label">Patrulla asignada</span>
             <select className="gc-input" value={patrolId} onChange={(e) => setPatrolId(e.target.value)} data-testid="select-patrol">
-              <option value="">Asignación del servidor</option>
+              <option value="">AsignaciOn del servidor</option>
               {(rosterQ.data ?? []).map((p) => <option key={p.userId} value={p.userId}>{p.unitLabel}</option>)}
             </select>
           </label>
@@ -119,7 +119,7 @@ export function CaseDetail({ caseId, mode, roster }: { caseId: string; mode: "ci
 
       <section className="space-y-2">
         <h3 className="gc-label flex items-center gap-2">Traza encadenada
-          {c.chainValid ? <span className="gc-badge" style={{ color: "hsl(var(--gc-lime))" }}><ShieldCheck size={11} /> íntegra</span>
+          {c.chainValid ? <span className="gc-badge" style={{ color: "hsl(var(--gc-lime))" }}><ShieldCheck size={11} /> integra</span>
             : <span className="gc-badge" role="alert" style={{ color: "hsl(var(--gc-rose))" }}><ShieldX size={11} /> alterada</span>}
         </h3>
         <ol className="space-y-1.5 border-l pl-3" style={{ borderColor: "hsl(var(--gc-line) / .2)" }}>

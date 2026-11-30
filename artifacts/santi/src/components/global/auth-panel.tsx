@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
@@ -21,8 +21,8 @@ export function AuthPanel() {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     setLocalErr(null);
-    if (!USER_RE.test(username)) return setLocalErr("Usuario: 3–40 caracteres, solo letras, números, _ . -");
-    if (password.length < 12 || password.length > 128) return setLocalErr("Contraseña: entre 12 y 128 caracteres.");
+    if (!USER_RE.test(username)) return setLocalErr("Usuario: 3–40 caracteres, solo letras, numeros, _ . -");
+    if (password.length < 12 || password.length > 128) return setLocalErr("Contrasena: entre 12 y 128 caracteres.");
     m.mutate(
       { data: { username, password } },
       { onSuccess: (session) => {
@@ -47,19 +47,19 @@ export function AuthPanel() {
               SANTI<span style={{ color: "hsl(var(--gc-cyan))" }}>/</span>GLOBAL
             </h1>
             <p className="mt-4 text-[15px] leading-relaxed" style={{ color: "hsl(var(--gc-dim))" }}>
-              Mesa de comparación de cobertura publicada sobre desastres. Cada punto cita su fuente, cada fuente declara su estado. No es una herramienta de despacho, vigilancia ni rastreo de personas.
+              Mesa de comparaciOn de cobertura publicada sobre desastres. Cada punto cita su fuente, cada fuente declara su estado. No es una herramienta de despacho, vigilancia ni rastreo de personas.
             </p>
           </div>
           <ul className="space-y-2 gc-mono text-[12px]" style={{ color: "hsl(var(--gc-dim))" }}>
             <li>CIUDADANO — portal propio de reportes (/ciudadano)</li>
             <li>PATRULLA — unidad y alertas asignadas (/patrulla)</li>
-            <li>ANALISTA — informes, rutas ilustrativas, auditoría, operaciones</li>
-            <li>DIRECTOR — además gobernanza IBM y roles</li>
+            <li>ANALISTA — informes, rutas ilustrativas, auditoria, operaciones</li>
+            <li>DIRECTOR — ademas gobernanza IBM y roles</li>
           </ul>
         </section>
         <form onSubmit={submit} className="gc-glass p-7 space-y-5" aria-labelledby="gc-auth-title" noValidate>
           <h2 id="gc-auth-title" className="gc-display text-xl font-semibold flex items-center gap-2">
-            <LockKeyhole size={18} /> Iniciar sesión
+            <LockKeyhole size={18} /> Iniciar sesiOn
           </h2>
           <label className="block space-y-2">
             <span className="gc-label">Usuario</span>
@@ -67,7 +67,7 @@ export function AuthPanel() {
               onChange={(e) => setUsername(e.target.value)} data-testid="input-username" />
           </label>
           <label className="block space-y-2">
-            <span className="gc-label">Contraseña (mín. 12)</span>
+            <span className="gc-label">Contrasena (min. 12)</span>
             <input className="gc-input" type="password" autoComplete="current-password"
               value={password} maxLength={128} onChange={(e) => setPassword(e.target.value)} data-testid="input-password" />
           </label>
@@ -76,7 +76,7 @@ export function AuthPanel() {
             {m.isPending ? "Verificando…" : "Entrar"}
           </button>
           <Link href="/acceso" className="gc-btn gc-btn-ghost w-full no-underline" data-testid="link-acceso-register"><UserPlus size={14} /> Registro con consentimiento en /acceso</Link>
-          <p className="gc-mono text-[11px]" style={{ color: "hsl(var(--gc-dim))" }}>Sesión por cookie HttpOnly. No se guardan tokens en el navegador.</p>
+          <p className="gc-mono text-[11px]" style={{ color: "hsl(var(--gc-dim))" }}>SesiOn por cookie HttpOnly. No se guardan tokens en el navegador.</p>
         </form>
       </div>
     </main>

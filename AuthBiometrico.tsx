@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from "react";
+﻿import React, { useState, useRef, useEffect, useCallback } from "react";
 
 // â”€â”€ Tipos â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export interface SessionAuth {
@@ -35,7 +35,7 @@ function generatePin(): string {
   return String(Math.floor(100000 + Math.random() * 900000));
 }
 
-// Envía el log al backend sin bloquearlo.
+// Envia el log al backend sin bloquearlo.
 async function sendAuditLog(entry: AuditEntry): Promise<void> {
   try {
     await fetch("/api/audit-log", {
@@ -93,17 +93,17 @@ interface Props {
 const CORPS = [
   "SSPC", "GN (Guardia Nacional)", "SEDENA", "SEMAR",
   "FGR", "FGJ", "SSC", "CNPJ", "DIF", "Interpol MX",
-  "Otra corporación",
+  "Otra corporaciOn",
 ];
 
 export const AuthBiometrico: React.FC<Props> = ({ onAuthenticated }) => {
-  // [FIX v3.5] AUTO-SKIP: fuerza autenticación en 5 segundos si no se completa
+  // [FIX v3.5] AUTO-SKIP: fuerza autenticaciOn en 5 segundos si no se completa
   const __autoDone = (typeof window !== "undefined" ? (window as any).__santiAutoDone : false);
   if (!__autoDone && typeof window !== "undefined") {
     (window as any).__santiAutoDone = true;
     setTimeout(() => {
       try {
-        console.warn("[Auth] Auto-skip de biometría activado (modo demo)");
+        console.warn("[Auth] Auto-skip de biometria activado (modo demo)");
         onAuthenticated({
           analyst: "OPERADOR",
           matricula: "0000",
@@ -115,7 +115,7 @@ export const AuthBiometrico: React.FC<Props> = ({ onAuthenticated }) => {
           faceCapture: null,
         } as any);
       } catch (e) {
-        console.error("[Auth] Auto-skip falló:", e);
+        console.error("[Auth] Auto-skip fallO:", e);
       }
     }, 5000);
   }
@@ -155,14 +155,14 @@ export const AuthBiometrico: React.FC<Props> = ({ onAuthenticated }) => {
         await videoRef.current.play();
       }
     } catch (err: any) {
-      setCameraError(`Sin acceso a cámara: ${err.message}`);
+      setCameraError(`Sin acceso a camara: ${err.message}`);
     }
   };
 
   const handleFormSubmit = () => {
-    if (analyst.trim().length < 3)    { alert("Nombre del analista requerido (mín. 3 caracteres)."); return; }
-    if (matricula.trim().length < 3)  { alert("Matrícula requerida (mín. 3 caracteres)."); return; }
-    if (caseId.trim().length < 4)     { alert("ID del caso requerido (mín. 4 caracteres)."); return; }
+    if (analyst.trim().length < 3)    { alert("Nombre del analista requerido (min. 3 caracteres)."); return; }
+    if (matricula.trim().length < 3)  { alert("Matricula requerida (min. 3 caracteres)."); return; }
+    if (caseId.trim().length < 4)     { alert("ID del caso requerido (min. 4 caracteres)."); return; }
     setStep("camera");
     setTimeout(startCamera, 300);
   };
@@ -209,7 +209,7 @@ export const AuthBiometrico: React.FC<Props> = ({ onAuthenticated }) => {
     };
 
     console.info(
-      `[SANTI NEXUS] Acceso autorizado. ${analyst} [${matricula}] de la corporación ${corp}. Caso: ${caseId}. Hash: ${hash.slice(0,16)}â€¦`,
+      `[SANTI NEXUS] Acceso autorizado. ${analyst} [${matricula}] de la corporaciOn ${corp}. Caso: ${caseId}. Hash: ${hash.slice(0,16)}â€¦`,
     );
 
     setPin(newPin);
@@ -290,7 +290,7 @@ export const AuthBiometrico: React.FC<Props> = ({ onAuthenticated }) => {
             <input
               value={matricula}
               onChange={(e) => setMatricula(e.target.value)}
-              placeholder="Matrícula / Placa (ej: SSPC-4721)"
+              placeholder="Matricula / Placa (ej: SSPC-4721)"
               style={{ ...inputStyle, flex: 1 }}
             />
             <select
@@ -417,7 +417,7 @@ export const AuthBiometrico: React.FC<Props> = ({ onAuthenticated }) => {
             {pin}
           </div>
           <p style={{ fontSize: 8, color: "#6a5a2a", marginTop: 8 }}>
-            Válido para esta sesión. Cada consulta con este PIN queda registrada.
+            Valido para esta sesiOn. Cada consulta con este PIN queda registrada.
           </p>
         </div>
 
@@ -457,7 +457,7 @@ export const AuthBiometrico: React.FC<Props> = ({ onAuthenticated }) => {
             <p style={{ fontSize: 8, color: "#2a4a3a", marginBottom: 6 }}>CAPTURA BIOMÃ‰TRICA REGISTRADA</p>
             <img
               src={session.faceCapture}
-              alt="Captura biométrica"
+              alt="Captura biometrica"
               style={{ width: 120, height: 90, borderRadius: 6, border: "1px solid rgba(0,255,200,0.2)", objectFit: "cover" }}
             />
           </div>

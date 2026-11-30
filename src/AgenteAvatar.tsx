@@ -1,405 +1,578 @@
-import HolographicAvatar from "../HolographicAvatar";
-// ══════════════════════════════════════════════════════════════════════════════
-// AgenteAvatar.tsx — SANTI NEXUS v4.3
-// Payload CORRECTO: POST /api/chat { agent: string, prompt: string }
-// POST /api/tts   { text: string, agent: string }
-// Psicología: voces cálidas, humanas, cercanas — ingeniería social táctica
-// Motor: Watson TTS → Web Speech ES-MX → auto-recovery
-// STT: continuo sin botón enviar
-// NUNCA "ERROR." — siempre respuesta de fallback con lógica
-// ══════════════════════════════════════════════════════════════════════════════
-import React, {
-  useState, useEffect, useCallback, useRef, memo
-} from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 
-// ── PERFIL DE CADA AGENTE ─────────────────────────────────────────────────────
-const AGENTES: Record<string, {
-  nombre: string; genero: "m" | "f"; color: string; icono: string;
-  division: string; personalidad: string;
-}> = {
-  SANTI: {
-    nombre: "SANTI", genero: "m", color: "#00ff88", icono: "⚡",
-    division: "CMO Nacional",
-    personalidad: "Estratega. Habla con calma y confianza. Como un padre que sabe todo.",
-  },
-  LORENA: {
-    nombre: "LORENA", genero: "f", color: "#ff69b4", icono: "🌸",
-    division: "Central",
-    personalidad: "Empática. Cálida. Como una amiga de confianza que cuida de ti.",
-  },
-  JOSEMANUEL: {
-    nombre: "JOSÉ MANUEL", genero: "m", color: "#ffd700", icono: "🏅",
-    division: "Norte",
-    personalidad: "Directo. Resolutivo. Como un hermano mayor que te protege.",
-  },
-  MAXIMILIANO: {
-    nombre: "MAXI", genero: "m", color: "#ff6600", icono: "🔎",
-    division: "Sur",
-    personalidad: "Analítico. Preciso. Como un investigador que no deja hilos sueltos.",
-  },
-  EMILIANO: {
-    nombre: "EMILIANO", genero: "m", color: "#cc44ff", icono: "⚔️",
-    division: "Occidente",
-    personalidad: "Táctico. Firme. Como un compañero de operaciones que nunca falla.",
-  },
-  KATERINE: {
-    nombre: "KATERINE", genero: "f", color: "#ff4488", icono: "🦋",
-    division: "Oriente",
-    personalidad: "Perspicaz. Inteligente. Como una mentora que siempre tiene la respuesta.",
-  },
-  SANTIAGO: {
-    nombre: "SANTIAGO", genero: "m", color: "#44aaff", icono: "🛡️",
-    division: "Élite",
-    personalidad: "Protector. Leal. Como un escudo personal que nunca te abandona.",
-  },
-};
-
-type AgenteId = keyof typeof AGENTES;
-
-// ── PITCH Y RITMO POR AGENTE ───────────────────────────────────────────────────
-// Lorena=1.4 (alta, cálida) | Katerine=1.3 (femenina, inteligente)
-// Hombres=0.85 (grave, autoridad) | Rate ajustado por personalidad
-const PITCH: Record<string, number> = {
-  LORENA: 1.05, KATERINE: 1.05,
-  SANTI: 0.85, JOSEMANUEL: 0.85, MAXIMILIANO: 0.85,
-  EMILIANO: 0.85, SANTIAGO: 0.85,
-};
-const RATE: Record<string, number> = {
-  LORENA: 0.95,     // fluida, cálida
-  KATERINE: 0.93,   // pausada, inteligente
-  SANTI: 0.88,      // pausado, autoridad
-  JOSEMANUEL: 0.9,  // directo
-  MAXIMILIANO: 0.87, // analítico, deliberado
-  EMILIANO: 0.92,   // ágil, táctico
-  SANTIAGO: 0.88,   // firme, protector
-};
-
-// ── SALUDOS INICIALES POR AGENTE (psicología táctica) ────────────────────────
-const SALUDOS: Record<string, string> = {
-  SANTI: "Sistema SANTI NEXUS en línea. CMO Nacional activo. Estoy aquí, dime en qué te ayudo.",
-  LORENA: "Lorena en línea. Estás en buenas manos. ¿Qué necesitas hoy?",
-  JOSEMANUEL: "José Manuel activo. Norte operativo. Dime qué pasa y lo resolvemos.",
-  MAXIMILIANO: "Maxi conectado. Sur bajo análisis. Tengo todos los datos, ¿qué quieres saber?",
-  EMILIANO: "Emiliano en posición. Occidente activo. Lista para cualquier operativo.",
-  KATERINE: "Katerine disponible. Oriente monitoreado. ¿En qué puedo ayudarte?",
-  SANTIAGO: "Santiago de guardia. Élite activo. Aquí estoy, como siempre.",
-};
-
-// ── FALLBACKS LOCALES (NUNCA ERROR.) ─────────────────────────────────────────
-const FALLBACKS: Record<string, string[]> = {
-  SANTI: [
-    "Conexión limitada al momento. Dame un segundo y lo proceso.",
-    "Estoy aquí. Sistema en modo resiliente. ¿Repites la consulta?",
-    "SANTI activo en modo local. ¿En qué te apoyo?",
-  ],
-  LORENA: [
-    "Lorena aquí. Conexión ajustando. No te preocupes, seguimos.",
-    "Estoy contigo. Dame un momento, el sistema se recupera solo.",
-    "Todo bien. Lorena en modo local, ¿me repites?",
-  ],
-  JOSEMANUEL: ["José Manuel aquí. Sistema recuperándose. ¿Qué necesitas?", "Activo en local. Dime."],
-  MAXIMILIANO: ["Maxi procesando en local. ¿Repites la consulta?", "Sistema resiliente activo. Continúa."],
-  EMILIANO: ["Emiliano en local. Operativo continúa. ¿Qué sigue?", "Modo resiliente. Estoy aquí."],
-  KATERINE: ["Katerine disponible en local. ¿Continuamos?", "Sistema ajustando. Sigo aquí contigo."],
-  SANTIAGO: ["Santiago de guardia, modo local. ¿Qué necesitas?", "Protección activa. Dime."],
-};
-
-const getFallback = (agente: string): string => {
-  const lista = FALLBACKS[agente] ?? ["Sistema activo. ¿En qué te ayudo?"];
-  return lista[Math.floor(Math.random() * lista.length)];
-};
-
-// ── CACHÉ DE VOCES (singleton global) ────────────────────────────────────────
-let _voiceCache: SpeechSynthesisVoice[] = [];
-const refreshVoices = () => { _voiceCache = window.speechSynthesis?.getVoices() ?? []; };
-if (typeof window !== "undefined") {
-  refreshVoices();
-  window.speechSynthesis.onvoiceschanged = refreshVoices;
+//  AGENTS 
+interface Agent {
+  key: string; name: string; role: string; color: string; accent: string;
+  female: boolean; pitch: number; rate: number; intro: string;
 }
 
-const pickVoice = (genero: "m" | "f"): SpeechSynthesisVoice | null => {
-  const es = _voiceCache.filter(v => v.lang.startsWith("es"));
-  if (!es.length) return null;
-  // Mapa de voz por agente - cada uno tiene su propia voz unica
-  const VOZ_AGENTE: Record<string, number> = {
-    LORENA:       0, // Google Natural 1 - mas aguda, femenina
-    KATERINE:     1, // Google Natural 2 - segunda femenina
-    SANTI:        2, // Google Natural 3 - grave con pitch 0.85
-    JOSEMANUEL:   3, // Google Natural 4 - autoridad
-    MAXIMILIANO:  4, // Google Natural 5 - analitico
-    EMILIANO:     5, // Chrome OS 1 - agil
-    SANTIAGO:     6, // Chrome OS 2 - firme
+const AGENTS: Agent[] = [
+  { key:"SANTI",        name:"SANTI",        role:"Director Estratgico", color:"#b8860b", accent:"#ffd700", female:false, pitch:0.85, rate:0.90, intro:"SANTI NEXUS en lnea. Sistema operativo. Cul es la situacin tctica?" },
+  { key:"LORENA",       name:"LORENA",       role:"Derechos Humanos",     color:"#c2185b", accent:"#ff4081", female:true,  pitch:1.60, rate:1.00, intro:"Lorena activa. Protocolos de derechos humanos habilitados. En qu te apoyo?" },
+  { key:"JOSE_MANUEL",  name:"JOS MANUEL",  role:"Anlisis de Datos",    color:"#1b5e20", accent:"#00e676", female:false, pitch:0.80, rate:0.88, intro:"Jos Manuel conectado. Bases de datos en lnea. Qu analizamos?" },
+  { key:"MAXIMILIAN",   name:"MAXIMILIAN",   role:"OSINT & Inteligencia", color:"#4a148c", accent:"#e040fb", female:false, pitch:0.75, rate:0.85, intro:"Maximilian operativo. Protocolos OSINT activos. Objetivo en espera." },
+  { key:"EMILIANO",     name:"EMILIANO",     role:"Coordinacin Tctica", color:"#0d47a1", accent:"#40c4ff", female:false, pitch:0.90, rate:0.92, intro:"Emiliano en posicin. Coordinacin tctica lista. Esperando instrucciones." },
+  { key:"KATERINE",     name:"KATERINE",     role:"Atencin a Vctimas",  color:"#880e4f", accent:"#f48fb1", female:true,  pitch:1.70, rate:1.02, intro:"Katerine disponible. Protocolos de atencin activados. Estoy aqu para ayudarte." },
+  { key:"SANTIAGO",     name:"SANTIAGO",     role:"Prevencin & Educacin",color:"#006064",accent:"#1de9b6", female:false, pitch:0.88, rate:0.90, intro:"Santiago listo. Programas de prevencin activos. En qu rea trabajamos hoy?" },
+];
+
+const IDIOMAS = [
+  { code:"es-MX", label:" MX" }, { code:"es-ES", label:" ES" },
+  { code:"es-AR", label:" AR" }, { code:"en-US", label:" EN" },
+  { code:"fr-FR", label:" FR" }, { code:"pt-BR", label:" PT" },
+];
+
+//  SPEECH 
+let speechUnlocked = false;
+function unlockSpeech() {
+  if (speechUnlocked || !window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(" "); u.volume = 0;
+  window.speechSynthesis.speak(u); speechUnlocked = true;
+}
+
+function speakNative(text: string, agent: Agent, lang: string, onEnd: () => void) {
+  window.speechSynthesis.cancel();
+  const trySpeak = (attempt = 0) => {
+    const voices = window.speechSynthesis.getVoices();
+    if (!voices.length && attempt < 5) { setTimeout(() => trySpeak(attempt+1), 200); return; }
+    const u = new SpeechSynthesisUtterance(text);
+    // Buscar voz por idioma y gnero
+    const fem = agent.female;
+    const femNames = /female|mujer|woman|femenin|zira|samantha|paulina|mnica|monica/i;
+    const masNames = /male|hombre|man|mascul|david|jorge|diego|pablo/i;
+    let voice = voices.find(v => v.lang.startsWith(lang.split('-')[0]) && (fem ? femNames.test(v.name) : masNames.test(v.name)));
+    if (!voice) voice = voices.find(v => v.lang === lang);
+    if (!voice) voice = voices.find(v => v.lang.startsWith(lang.split('-')[0]));
+    if (voice) u.voice = voice;
+    u.lang = lang; u.pitch = agent.pitch; u.rate = agent.rate; u.volume = 1;
+    u.onend = onEnd; u.onerror = onEnd;
+    setTimeout(() => window.speechSynthesis.speak(u), 80);
   };
-  const naturales = es.filter(v => v.name.includes("Natural"));
-  const chromeos  = es.filter(v => v.name.includes("Chrome OS"));
-  const todas = [...naturales, ...chromeos, ...es];
-  const idx = VOZ_AGENTE[nombre] ?? (genero === "f" ? 0 : 2);
-  return todas[idx] || es[0] || null;
-};
+  trySpeak();
+}
 
-// ── MOTOR DE VOZ BLINDADO ─────────────────────────────────────────────────────
-// Capa A → Watson TTS (payload: { text, agent } correcto)
-// Capa B → Web Speech API con pitch/rate diferenciado
-// Capa C → Watchdog auto-recovery (bug Chrome)
-const vozLocal = (texto: string, agente: string, genero: "m" | "f") => {
-  const nombre = agente.replace(/\s/g, "").toUpperCase();
-  try { window.speechSynthesis.cancel(); } catch {}
-
-  setTimeout(() => {
-    const u = new SpeechSynthesisUtterance(texto);
-    u.lang   = "es-MX";
-    u.pitch  = PITCH[nombre] ?? (genero === "f" ? 1.3 : 0.85);
-    u.rate   = RATE[nombre]  ?? 0.9;
-    u.volume = 1.0;
-    const voz = pickVoice(genero);
-    if (voz) u.voice = voz;
-
-    // Watchdog: auto-recovery si Chrome se congela
-    let wd = 0;
-    const timer = setInterval(() => {
-      if (!window.speechSynthesis.speaking) { clearInterval(timer); return; }
-      if (++wd > 15) { clearInterval(timer); window.speechSynthesis.cancel(); }
-    }, 1000);
-    u.onend = u.onerror = () => clearInterval(timer);
-    try { window.speechSynthesis.speak(u); } catch { clearInterval(timer); }
-  }, 120);
-};
-
-const motorVoz = async (texto: string, agente: string, genero: "m" | "f") => {
-  if (!texto?.trim()) return;
-
-  // CAPA A — Watson TTS (payload CORRECTO: { text, agent })
-  try {
-    const r = await fetch("/api/tts", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: texto, agent: agente }),  // ← payload correcto
-      signal: AbortSignal.timeout(4000),
-    });
-    if (r.ok) {
+function speakText(text: string, agent: Agent, lang: string, onEnd: () => void) {
+  fetch("/api/tts", { method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({ agent: agent.key, text, lang }) })
+    .then(async r => {
       const ct = r.headers.get("content-type") || "";
+      if (!r.ok || ct.includes("application/json")) {
+        const d = await r.json().catch(() => ({}));
+        speakNative(d.text || text, agent, lang, onEnd); return;
+      }
       if (ct.includes("audio")) {
         const blob = await r.blob();
-        if (blob.size > 1000) {
-          const url = URL.createObjectURL(blob);
-          const audio = new Audio(url);
-          await new Promise<void>((resolve) => {
-            audio.onended = () => { URL.revokeObjectURL(url); resolve(); };
-            audio.onerror = () => { URL.revokeObjectURL(url); resolve(); };
-            audio.play().catch(() => resolve());
-          });
-          return;
-        }
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        audio.onended = () => { URL.revokeObjectURL(url); onEnd(); };
+        audio.onerror = () => { URL.revokeObjectURL(url); speakNative(text, agent, lang, onEnd); };
+        audio.play().catch(() => speakNative(text, agent, lang, onEnd));
+        return;
       }
-    }
-  } catch {}
+      speakNative(text, agent, lang, onEnd);
+    }).catch(() => speakNative(text, agent, lang, onEnd));
+}
 
-  // CAPA B — Web Speech
-  vozLocal(texto, agente, genero);
-};
+//  HOLOGRAPHIC AVATAR SVG 
+interface HoloAvatarProps { agent: Agent; speaking: boolean; listening: boolean; }
+function HoloAvatar({ agent, speaking, listening }: HoloAvatarProps) {
+  const [blink, setBlink] = useState(false);
+  const [mouthOpen, setMouthOpen] = useState(0);
+  const [scanLine, setScanLine] = useState(0);
+  const [glitch, setGlitch] = useState(false);
+  const [pulse, setPulse] = useState(1);
 
-// ── STT CONTINUO ──────────────────────────────────────────────────────────────
-const useSpeechRecognition = (onResult: (t: string) => void, activo: boolean) => {
-  const recRef = useRef<any>(null);
+  // Parpadeo aleatorio
   useEffect(() => {
-    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SR || !activo) return;
-    const rec = new SR();
-    rec.lang = "es-MX";
-    rec.continuous = true;
-    rec.interimResults = false;
-    recRef.current = rec;
-    rec.onresult = (e: any) => {
-      const t = e.results[e.results.length - 1][0].transcript.trim();
-      if (t.length > 2) onResult(t);
-    };
-    rec.onerror = (e: any) => { if (e.error !== "no-speech") console.warn("[STT]", e.error); };
-    rec.onend = () => { try { recRef.current?.start(); } catch {} };
-    try { rec.start(); } catch {}
-    return () => { recRef.current = null; try { rec.stop(); } catch {} };
-  }, [activo, onResult]);
-};
+    const id = setInterval(() => {
+      setBlink(true);
+      setTimeout(() => setBlink(false), 120 + Math.random() * 60);
+    }, 2800 + Math.random() * 2000);
+    return () => clearInterval(id);
+  }, []);
 
-// ── COMPONENTE PRINCIPAL ──────────────────────────────────────────────────────
-interface Props { agenteId?: AgenteId; }
-
-export const AgenteAvatar = memo(({ agenteId = "SANTI" }: Props) => {
-  const cfg = AGENTES[agenteId] ?? AGENTES.SANTI;
-  const [mensajes, setMensajes] = useState<{ rol: "user" | "agent"; texto: string }[]>([]);
-  const [input, setInput]       = useState("");
-  const [cargando, setCargando] = useState(false);
-  const [sttActivo, setSttActivo] = useState(false);
-  const [isSpeaking, setIsSpeaking] = useState(false);
-  const [silenciado, setSilenciado] = useState(false);
-  const endRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [mensajes]);
-
-  // Saludo inicial con voz
+  // Animacin de boca al hablar
   useEffect(() => {
-    const saludo = SALUDOS[agenteId] ?? `${cfg.nombre} en línea.`;
-    setMensajes([{ rol: "agent", texto: saludo }]);
-    setTimeout(() => { if (!silenciado) motorVoz(saludo, cfg.nombre, cfg.genero); }, 600);
-  }, [agenteId]); // eslint-disable-line
+    if (!speaking) { setMouthOpen(0); return; }
+    let frame = 0;
+    const id = setInterval(() => {
+      frame++;
+      setMouthOpen(Math.sin(frame * 0.4) * 0.5 + 0.5);
+    }, 60);
+    return () => clearInterval(id);
+  }, [speaking]);
 
-  const enviarMensaje = useCallback(async (texto: string) => {
-    if (!texto.trim() || cargando) return;
-    const prompt = texto.trim();
-    setInput("");
-    setMensajes(prev => [...prev, { rol: "user", texto: prompt }]);
-    setCargando(true);
-    setMensajes(prev => [...prev, { rol: "agent", texto: "..." }]);
+  // Scan line animation
+  useEffect(() => {
+    const id = setInterval(() => {
+      setScanLine(v => (v + 2) % 220);
+    }, 20);
+    return () => clearInterval(id);
+  }, []);
 
-    try {
-      const r = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        // ← PAYLOAD CORRECTO para server.js
-        body: JSON.stringify({ agent: agenteId, prompt }),
-        signal: AbortSignal.timeout(30000),
-      });
-      const data = await r.json();
-      const respuesta = data.response ?? data.text ?? data.message ?? getFallback(agenteId);
+  // Glitch aleatorio
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (Math.random() < 0.08) {
+        setGlitch(true);
+        setTimeout(() => setGlitch(false), 80 + Math.random() * 100);
+      }
+    }, 1200);
+    return () => clearInterval(id);
+  }, []);
 
-      setMensajes(prev => {
-        const n = [...prev];
-        n[n.length - 1] = { rol: "agent", texto: respuesta };
-        return n;
-      });
-      if (!silenciado) { setIsSpeaking(true); await motorVoz(respuesta, cfg.nombre, cfg.genero); setIsSpeaking(false); }
-    } catch {
-      const fb = getFallback(agenteId);
-      setMensajes(prev => {
-        const n = [...prev];
-        n[n.length - 1] = { rol: "agent", texto: fb };
-        return n;
-      });
-      if (!silenciado) motorVoz(fb, cfg.nombre, cfg.genero);
-    } finally {
-      setCargando(false);
-    }
-  }, [agenteId, cfg, cargando, silenciado]);
+  // Pulse ring cuando habla o escucha
+  useEffect(() => {
+    const id = setInterval(() => {
+      setPulse(v => v < 1.08 ? v + 0.004 : 1.0);
+    }, 30);
+    return () => clearInterval(id);
+  }, [speaking, listening]);
 
-  const handleSTT = useCallback((t: string) => enviarMensaje(t), [enviarMensaje]);
-  useSpeechRecognition(handleSTT, sttActivo);
+  const c = agent.accent;
+  const isFem = agent.female;
+  const mx = glitch ? (Math.random() - 0.5) * 4 : 0;
+  const mouthH = 4 + mouthOpen * 10;
+  const eyeH = blink ? 0.5 : (listening ? 7 : 6);
 
   return (
-    <div style={{
-      display: "flex", flexDirection: "column", height: "100%",
-      background: "#080d18", color: "#e2e8f0", fontFamily: "'Courier New', monospace",
+    <div style={{ position:"relative", width:220, height:280, flexShrink:0 }}>
+      {/* Fondo hologrfico */}
+      <svg width="220" height="280" style={{ position:"absolute", top:0, left:0 }}>
+        <defs>
+          <radialGradient id={`bg_${agent.key}`} cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stopColor={c} stopOpacity="0.18"/>
+            <stop offset="100%" stopColor="#000" stopOpacity="0.95"/>
+          </radialGradient>
+          <filter id={`glow_${agent.key}`}>
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id={`glow2_${agent.key}`}>
+            <feGaussianBlur stdDeviation="6" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <clipPath id={`face_clip_${agent.key}`}>
+            <ellipse cx="110" cy="110" rx="82" ry="95"/>
+          </clipPath>
+        </defs>
+
+        {/* Fondo */}
+        <ellipse cx="110" cy="130" rx="100" ry="130" fill={`url(#bg_${agent.key})`}/>
+
+        {/* Scan line */}
+        <rect x="28" y={scanLine + 10} width="164" height="2" fill={c} opacity="0.12" clipPath={`url(#face_clip_${agent.key})`}/>
+
+        {/* Hexgono externo decorativo */}
+        {[0,60,120,180,240,300].map(deg => {
+          const r = 108; const rad = deg * Math.PI / 180;
+          const x = 110 + r * Math.cos(rad); const y = 130 + r * Math.sin(rad);
+          return <circle key={deg} cx={x} cy={y} r="3" fill={c} opacity="0.4" filter={`url(#glow_${agent.key})`}/>;
+        })}
+
+        {/* Crculo orbital */}
+        <ellipse cx="110" cy="130" rx="108" ry="108"
+          stroke={c} strokeWidth="0.8" fill="none" opacity="0.3"
+          strokeDasharray="8 4"
+          style={{ transformOrigin:"110px 130px", animation:"spin 12s linear infinite" }}/>
+
+        {/* Cabeza  forma humanoide */}
+        <g transform={`translate(${mx}, 0)`} filter={`url(#glow_${agent.key})`}>
+          {/* Cuello */}
+          <rect x="96" y="188" width="28" height="30" rx="6" fill={c} opacity="0.25"/>
+          <rect x="96" y="188" width="28" height="30" rx="6" fill="none" stroke={c} strokeWidth="1" opacity="0.6"/>
+
+          {/* Cara - forma elptica */}
+          <ellipse cx="110" cy="110" rx="68" ry="82"
+            fill={agent.color} fillOpacity="0.15"
+            stroke={c} strokeWidth="1.5" opacity="0.9"/>
+
+          {/* Contorno interior del crneo */}
+          <ellipse cx="110" cy="105" rx="58" ry="72"
+            fill="none" stroke={c} strokeWidth="0.5" opacity="0.3"/>
+
+          {/* Frente - detalle circuital */}
+          <line x1="80" y1="52" x2="140" y2="52" stroke={c} strokeWidth="0.5" opacity="0.4"/>
+          <line x1="90" y1="44" x2="130" y2="44" stroke={c} strokeWidth="0.5" opacity="0.3"/>
+          <circle cx="110" cy="44" r="2" fill={c} opacity="0.5"/>
+
+          {/* OJOS */}
+          {/* Ojo izquierdo */}
+          <ellipse cx={isFem ? 85 : 83} cy="105" rx={isFem ? 10 : 11} ry={eyeH * 0.7}
+            fill={c} opacity="0.9" filter={`url(#glow2_${agent.key})`}/>
+          <ellipse cx={isFem ? 85 : 83} cy="105" rx={isFem ? 5 : 6} ry={eyeH * 0.4}
+            fill="#000a14"/>
+          <circle cx={isFem ? 83 : 81} cy="103" r="1.5" fill="#fff" opacity="0.8"/>
+          {/* Cejas */}
+          <path d={`M${isFem?74:72},${isFem?91:92} Q${isFem?85:83},${isFem?87:88} ${isFem?96:97},${isFem?91:92}`}
+            stroke={c} strokeWidth={isFem?"1.2":"1.8"} fill="none" opacity="0.7"/>
+
+          {/* Ojo derecho */}
+          <ellipse cx={isFem ? 135 : 137} cy="105" rx={isFem ? 10 : 11} ry={eyeH * 0.7}
+            fill={c} opacity="0.9" filter={`url(#glow2_${agent.key})`}/>
+          <ellipse cx={isFem ? 135 : 137} cy="105" rx={isFem ? 5 : 6} ry={eyeH * 0.4}
+            fill="#000a14"/>
+          <circle cx={isFem ? 137 : 139} cy="103" r="1.5" fill="#fff" opacity="0.8"/>
+          {/* Cejas */}
+          <path d={`M${isFem?124:123},${isFem?91:92} Q${isFem?135:137},${isFem?87:88} ${isFem?146:148},${isFem?91:92}`}
+            stroke={c} strokeWidth={isFem?"1.2":"1.8"} fill="none" opacity="0.7"/>
+
+          {/* Nariz */}
+          <path d="M107,122 Q110,135 113,122" stroke={c} strokeWidth="1" fill="none" opacity="0.5"/>
+          <line x1="107" y1="136" x2="113" y2="136" stroke={c} strokeWidth="0.8" opacity="0.4"/>
+
+          {/* BOCA */}
+          <path
+            d={`M90,${152 + mouthH*0.1} Q110,${148 - mouthH*0.5} 130,${152 + mouthH*0.1}`}
+            stroke={c} strokeWidth="1.5" fill="none" opacity="0.9"/>
+          {mouthOpen > 0.1 && (
+            <ellipse cx="110" cy={152 + mouthH * 0.3} rx={18} ry={mouthH * 0.5}
+              fill={c} opacity="0.3" filter={`url(#glow_${agent.key})`}/>
+          )}
+
+          {/* Mandbula */}
+          <path d="M55,135 Q78,175 110,180 Q142,175 165,135"
+            stroke={c} strokeWidth="1" fill="none" opacity="0.5"/>
+        </g>
+
+        {/* Hombros hologrficos */}
+        <path d="M10,270 Q55,218 110,218 Q165,218 210,270"
+          stroke={c} strokeWidth="1.5" fill="none" opacity="0.6"
+          filter={`url(#glow_${agent.key})`}/>
+        <path d="M25,280 Q65,230 110,228 Q155,230 195,280"
+          stroke={c} strokeWidth="0.8" fill="none" opacity="0.3"/>
+
+        {/* Indicadores de estado */}
+        {listening && (
+          <>
+            <circle cx="40" cy="40" r="6" fill="none" stroke="#f00" strokeWidth="2" opacity="0.9"/>
+            <circle cx="40" cy="40" r="3" fill="#f00" opacity="0.9"/>
+            <text x="52" y="45" fill="#f00" fontSize="9" fontFamily="monospace" opacity="0.9">ESCUCHANDO</text>
+          </>
+        )}
+        {speaking && !listening && (
+          <text x="66" y="260" fill={c} fontSize="8" fontFamily="monospace" opacity="0.7">
+             TRANSMITIENDO</text>
+        )}
+
+        {/* Lneas de datos laterales */}
+        <text x="8" y="90" fill={c} fontSize="6" fontFamily="monospace" opacity="0.35">{agent.key.substring(0,4).toUpperCase()}</text>
+        <text x="8" y="100" fill={c} fontSize="5" fontFamily="monospace" opacity="0.3">v3.1</text>
+        <text x="8" y="110" fill={c} fontSize="5" fontFamily="monospace" opacity="0.25">IA</text>
+        <text x="192" y="90" fill={c} fontSize="6" fontFamily="monospace" opacity="0.35" textAnchor="end">NEXUS</text>
+        <text x="192" y="100" fill={c} fontSize="5" fontFamily="monospace" opacity="0.3" textAnchor="end">SSPC</text>
+
+        {/* Pulso ring cuando activo */}
+        {(speaking || listening) && (
+          <ellipse cx="110" cy="130" rx={105 * pulse} ry={105 * pulse}
+            stroke={listening ? "#f00" : c} strokeWidth="1.5" fill="none"
+            opacity={0.5 * (1 - (pulse - 1) / 0.08)}/>
+        )}
+      </svg>
+
+      {/* CSS animation keyframe */}
+      <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
+    </div>
+  );
+}
+
+//  MAIN COMPONENT 
+export default function AgenteAvatar() {
+  const [activeAgent, setActiveAgent] = useState<Agent>(AGENTS[0]);
+  const [input, setInput] = useState("");
+  const [inputInterim, setInputInterim] = useState("");
+  const [historial, setHistorial] = useState<{role:string;text:string;agent:string}[]>([]);
+  const [speaking, setSpeaking] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [modeChat, setModeChat] = useState(false);
+  const [idiomaIdx, setIdiomaIdx] = useState(0);
+  const [sideOpen, setSideOpen] = useState(true);
+
+  const speakingRef = useRef(false);
+  const modeChatRef = useRef(false);
+  const recognRef = useRef<any>(null);
+  const chatEndRef = useRef<HTMLDivElement>(null);
+
+  const idioma = IDIOMAS[idiomaIdx];
+
+  useEffect(() => { modeChatRef.current = modeChat; }, [modeChat]);
+  useEffect(() => { speakingRef.current = speaking; }, [speaking]);
+  useEffect(() => { chatEndRef.current?.scrollIntoView({ behavior:"smooth" }); }, [historial]);
+
+  // Presentacin al cambiar agente
+  const selectAgent = useCallback((ag: Agent) => {
+    unlockSpeech();
+    stopAll();
+    setActiveAgent(ag);
+    setHistorial([]);
+    setSpeaking(true); speakingRef.current = true;
+    speakText(ag.intro, ag, idioma.code, () => {
+      setSpeaking(false); speakingRef.current = false;
+      if (modeChatRef.current) setTimeout(() => startListening(), 400);
+    });
+  }, [idioma.code]);
+
+  // Enviar mensaje al backend
+  const sendMessage = useCallback(async (txt: string, ag: Agent) => {
+    const text = txt.trim();
+    if (!text || loading || speakingRef.current) return;
+    setInput(""); setInputInterim("");
+    setHistorial(h => [...h, { role:"user", text, agent:"user" }]);
+    setLoading(true);
+    try {
+      const r = await fetch("/api/chat", { method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ agent: ag.key, message: text,
+          lang: idioma.code, timestamp: new Date().toISOString() }) });
+      const data = await r.json();
+      const reply = data.reply || data.message || data.error || "Sin respuesta.";
+      setHistorial(h => [...h, { role:"assistant", text: reply, agent: ag.key }]);
+      setSpeaking(true); speakingRef.current = true;
+      speakText(reply, ag, idioma.code, () => {
+        setSpeaking(false); speakingRef.current = false;
+        if (modeChatRef.current) setTimeout(() => startListening(), 400);
+      });
+    } catch (e) {
+      const err = "Error de conexin con el sistema.";
+      setHistorial(h => [...h, { role:"assistant", text: err, agent: ag.key }]);
+      setSpeaking(true); speakingRef.current = true;
+      speakText(err, ag, idioma.code, () => { setSpeaking(false); speakingRef.current = false; });
+    } finally { setLoading(false); }
+  }, [loading, idioma.code]);
+
+  //  MICRFONO 
+  const startListening = useCallback(() => {
+    if (speakingRef.current) return;
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SR) { alert("Tu navegador no soporta reconocimiento de voz."); return; }
+    if (recognRef.current) { try { recognRef.current.stop(); } catch{} }
+    const r = new SR();
+    r.lang = idioma.code; r.continuous = false;
+    r.interimResults = true; r.maxAlternatives = 1;
+    r.onstart = () => setListening(true);
+    r.onresult = (e: any) => {
+      let final = ""; let interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) final += e.results[i][0].transcript;
+        else interim += e.results[i][0].transcript;
+      }
+      setInputInterim(interim);
+      if (final.trim()) { setInput(final.trim()); setInputInterim(""); }
+    };
+    r.onend = () => {
+      setListening(false);
+      setInputInterim("");
+      setInput(prev => { if (prev.trim()) sendMessage(prev, activeAgent); return ""; });
+    };
+    r.onerror = () => { setListening(false); setInputInterim(""); };
+    recognRef.current = r;
+    r.start();
+  }, [idioma.code, activeAgent, sendMessage]);
+
+  const stopListening = useCallback(() => {
+    if (recognRef.current) { try { recognRef.current.stop(); } catch{} }
+    setListening(false); setInputInterim("");
+  }, []);
+
+  const stopAll = useCallback(() => {
+    window.speechSynthesis?.cancel();
+    stopListening();
+    setSpeaking(false); speakingRef.current = false;
+    setModeChat(false); modeChatRef.current = false;
+  }, [stopListening]);
+
+  const toggleModeChat = useCallback(() => {
+    unlockSpeech();
+    if (modeChat) {
+      setModeChat(false); modeChatRef.current = false; stopListening();
+    } else {
+      setModeChat(true); modeChatRef.current = true;
+      if (!speakingRef.current) startListening();
+    }
+  }, [modeChat, stopListening, startListening]);
+
+  //  RENDER 
+  const ag = activeAgent;
+  const C = ag.accent;
+
+  return (
+    <div onClick={unlockSpeech} style={{
+      display:"flex", flexDirection:"column", height:"100%", minHeight:"100vh",
+      background:"#000a14", color:"#e0f0ff", fontFamily:"'Courier New',monospace",
+      userSelect:"none"
     }}>
-      {/* Header */}
-      <div style={{
-        display: "flex", alignItems: "center", gap: "14px",
-        padding: "14px 18px", borderBottom: `1px solid ${cfg.color}33`,
-        background: "#0b1120",
-      }}>
-        <div style={{ width: 164, height: 164, flexShrink: 0 }}>
-          <HolographicAvatar agentId={agenteId} agentColor={cfg.color} isSpeaking={isSpeaking} isListening={sttActivo} size={164} />
+
+      {/*  HEADER  */}
+      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between",
+        padding:"8px 16px", borderBottom:`1px solid ${C}44`, background:"#000c1a",
+        flexShrink:0 }}>
+        <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+          <span style={{ color:C, fontSize:20, filter:`drop-shadow(0 0 6px ${C})` }}></span>
+          <span style={{ color:C, fontWeight:"bold", fontSize:13, letterSpacing:3 }}>SANTI NEXUS</span>
+          <span style={{ fontSize:9, opacity:0.5, marginLeft:4 }}>v3.1  SSPC</span>
         </div>
-        <div style={{ flex: 1 }}>
-          <div style={{ color: cfg.color, fontWeight: "bold", fontSize: "1rem", letterSpacing: "0.1em" }}>
-            {cfg.nombre}
-          </div>
-          <div style={{ color: "#475569", fontSize: "0.72rem" }}>
-            DIVISIÓN: {cfg.division} · {cfg.personalidad.split(".")[0]}
-          </div>
+        {/* Selector de idioma */}
+        <div style={{ display:"flex", gap:4 }}>
+          {IDIOMAS.map((id,i) => (
+            <button key={id.code} onClick={() => setIdiomaIdx(i)}
+              style={{ background: i===idiomaIdx ? C+"33" : "transparent",
+                border:`1px solid ${i===idiomaIdx ? C : C+"44"}`,
+                color: i===idiomaIdx ? C : "#888", cursor:"pointer",
+                borderRadius:4, padding:"2px 6px", fontSize:10, fontFamily:"monospace" }}>
+              {id.label}
+            </button>
+          ))}
         </div>
-        <button
-          onClick={() => setSilenciado(s => !s)}
-          style={{
-            background: "transparent", border: `1px solid ${silenciado ? "#ef444466" : "#22c55e66"}`,
-            color: silenciado ? "#ef4444" : "#22c55e",
-            borderRadius: "6px", padding: "5px 12px", cursor: "pointer", fontSize: "0.78rem",
-          }}
-        >
-          {silenciado ? "🔇 SILENCIO" : "🔊 VOZ"}
-        </button>
       </div>
 
-      {/* Mensajes */}
-      <div style={{ flex: 1, overflowY: "auto", padding: "14px", display: "flex", flexDirection: "column", gap: "10px" }}>
-        {mensajes.map((m, i) => (
-          <div key={i} style={{
-            alignSelf: m.rol === "user" ? "flex-end" : "flex-start",
-            maxWidth: "82%",
-            background: m.rol === "user" ? "#1e3a5f" : "#111827",
-            border: `1px solid ${m.rol === "user" ? "#3b82f644" : cfg.color + "33"}`,
-            borderRadius: m.rol === "user" ? "12px 12px 2px 12px" : "2px 12px 12px 12px",
-            padding: "10px 14px", fontSize: "0.83rem", lineHeight: 1.6,
-          }}>
-            {m.rol === "agent" && m.texto !== "..." && (
-              <span style={{ color: cfg.color, fontWeight: "bold", marginRight: "6px", fontSize: "0.75rem" }}>
-                {cfg.nombre}
-              </span>
+      {/*  MAIN AREA  */}
+      <div style={{ display:"flex", flex:1, overflow:"hidden" }}>
+
+        {/* Panel lateral de agentes */}
+        <div style={{ width: sideOpen ? 140 : 44, flexShrink:0, borderRight:`1px solid ${C}33`,
+          background:"#000c1a", overflow:"hidden", transition:"width 0.3s",
+          display:"flex", flexDirection:"column" }}>
+          <button onClick={() => setSideOpen(o => !o)}
+            style={{ background:"transparent", border:"none", color:C, cursor:"pointer",
+              padding:"8px", fontSize:14, alignSelf:"flex-end" }}>
+            {sideOpen ? "" : ""}
+          </button>
+          {AGENTS.map(a => (
+            <button key={a.key} onClick={() => selectAgent(a)}
+              style={{
+                background: a.key===ag.key ? a.accent+"22" : "transparent",
+                border:"none", borderLeft:`3px solid ${a.key===ag.key ? a.accent : "transparent"}`,
+                color: a.key===ag.key ? a.accent : "#666",
+                cursor:"pointer", padding:"10px 8px", textAlign:"left",
+                fontFamily:"monospace", fontSize:10, whiteSpace:"nowrap",
+                width:"100%", transition:"all 0.2s"
+              }}>
+              <div style={{ color: a.accent, fontSize:16 }}></div>
+              {sideOpen && <>
+                <div style={{ fontWeight:"bold", fontSize:10 }}>{a.name}</div>
+                <div style={{ fontSize:8, opacity:0.6, marginTop:2 }}>{a.role}</div>
+              </>}
+            </button>
+          ))}
+        </div>
+
+        {/* Centro: avatar + chat */}
+        <div style={{ flex:1, display:"flex", flexDirection:"column", overflow:"hidden" }}>
+
+          {/* Avatar + info del agente */}
+          <div style={{ display:"flex", alignItems:"center", gap:16,
+            padding:"12px 20px", borderBottom:`1px solid ${C}22`, flexShrink:0 }}>
+            <HoloAvatar agent={ag} speaking={speaking} listening={listening}/>
+            <div style={{ flex:1 }}>
+              <div style={{ color:C, fontSize:22, fontWeight:"bold",
+                letterSpacing:4, filter:`drop-shadow(0 0 10px ${C})` }}>
+                {ag.name}
+              </div>
+              <div style={{ fontSize:11, opacity:0.7, marginTop:2 }}>{ag.role}</div>
+              <div style={{ display:"flex", gap:8, marginTop:8 }}>
+                <span style={{ fontSize:9, background:C+"22", color:C,
+                  border:`1px solid ${C}44`, borderRadius:3, padding:"2px 6px" }}>
+                  {speaking ? " TRANSMITIENDO" : listening ? " ESCUCHANDO" : " EN LNEA"}
+                </span>
+                {loading && <span style={{ fontSize:9, color:"#40c4ff", animation:"pulse 1s infinite" }}> PROCESANDO</span>}
+              </div>
+              {/* Controles de voz */}
+              <div style={{ display:"flex", gap:8, marginTop:10 }}>
+                <button onClick={() => { unlockSpeech(); listening ? stopListening() : startListening(); }}
+                  style={{ background: listening ? "#f0023322" : C+"22",
+                    border:`1px solid ${listening ? "#f00" : C}`,
+                    color: listening ? "#f00" : C, cursor:"pointer",
+                    padding:"6px 14px", borderRadius:4, fontSize:12, fontFamily:"monospace",
+                    filter: listening ? "drop-shadow(0 0 6px #f00)" : `drop-shadow(0 0 4px ${C})` }}>
+                  {listening ? " ESCUCHANDO..." : " HABLAR"}
+                </button>
+                <button onClick={toggleModeChat}
+                  style={{ background: modeChat ? C+"33" : "transparent",
+                    border:`1px solid ${modeChat ? C : C+"55"}`,
+                    color: modeChat ? C : "#666", cursor:"pointer",
+                    padding:"6px 12px", borderRadius:4, fontSize:11, fontFamily:"monospace" }}>
+                  {modeChat ? " PAUSAR CHARLA" : " INICIAR CHARLA"}
+                </button>
+                <button onClick={stopAll}
+                  style={{ background:"#1a0000", border:"1px solid #f0023366",
+                    color:"#f00", cursor:"pointer",
+                    padding:"6px 12px", borderRadius:4, fontSize:11, fontFamily:"monospace" }}>
+                   SILENCIO
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Historial de chat */}
+          <div style={{ flex:1, overflowY:"auto", padding:"12px 20px",
+            display:"flex", flexDirection:"column", gap:8 }}>
+            {historial.length === 0 && (
+              <div style={{ textAlign:"center", opacity:0.3, fontSize:11, marginTop:40 }}>
+                <div style={{ fontSize:30, marginBottom:8 }}></div>
+                Haz clic en {ag.name} para iniciar  {idioma.label}
+              </div>
             )}
-            {m.texto === "..." ? (
-              <span style={{ color: cfg.color, letterSpacing: "0.3em" }}>● ● ●</span>
-            ) : m.texto}
+            {historial.map((m, i) => (
+              <div key={i} style={{
+                alignSelf: m.role==="user" ? "flex-end" : "flex-start",
+                maxWidth:"75%"
+              }}>
+                {m.role !== "user" && (
+                  <div style={{ fontSize:9, color:C, opacity:0.7, marginBottom:2,
+                    letterSpacing:2 }}>{ag.name}</div>
+                )}
+                <div style={{
+                  background: m.role==="user" ? "#0a1a2a" : C+"11",
+                  border: `1px solid ${m.role==="user" ? "#1a3a5a" : C+"33"}`,
+                  borderRadius: m.role==="user" ? "12px 12px 2px 12px" : "2px 12px 12px 12px",
+                  padding:"8px 12px", fontSize:12, lineHeight:1.5,
+                  color: m.role==="user" ? "#c0d8f0" : "#e8f4ff"
+                }}>
+                  {m.text}
+                </div>
+              </div>
+            ))}
+            {inputInterim && (
+              <div style={{ alignSelf:"flex-end", maxWidth:"75%" }}>
+                <div style={{ background:"#050e18", border:"1px solid #40c4ff44",
+                  borderRadius:"12px 12px 2px 12px", padding:"8px 12px",
+                  fontSize:12, color:"#40c4ff88", fontStyle:"italic" }}>
+                  {inputInterim}
+                </div>
+              </div>
+            )}
+            <div ref={chatEndRef}/>
           </div>
-        ))}
-        <div ref={endRef} />
-      </div>
 
-      {/* Input */}
-      <div style={{
-        padding: "10px 14px", borderTop: "1px solid #1e293b",
-        display: "flex", gap: "8px", background: "#0b1120",
-      }}>
-        <button
-          onClick={() => setSttActivo(s => !s)}
-          title={sttActivo ? "Micrófono activo — clic para detener" : "Activar micrófono continuo"}
-          style={{
-            background: sttActivo ? "#5b21b6" : "#1e293b",
-            color: sttActivo ? "#c4b5fd" : "#64748b",
-            border: `1px solid ${sttActivo ? "#7c3aed" : "#334155"}`,
-            borderRadius: "6px", padding: "8px 12px", cursor: "pointer", fontSize: "1rem",
-            boxShadow: sttActivo ? "0 0 10px #7c3aed66" : "none",
-            transition: "all 0.2s",
-          }}
-        >
-          {sttActivo ? "🎙️" : "🎤"}
-        </button>
-        <input
-          value={input}
-          onChange={e => setInput(e.target.value)}
-          onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); enviarMensaje(input); } }}
-          placeholder={`Consulta táctica a ${cfg.nombre}...`}
-          disabled={cargando}
-          style={{
-            flex: 1, background: "#1e293b", color: "#e2e8f0",
-            border: "1px solid #334155", borderRadius: "6px",
-            padding: "8px 12px", fontSize: "0.83rem", outline: "none",
-            transition: "border-color 0.2s",
-          }}
-          onFocus={e => { e.target.style.borderColor = cfg.color + "88"; }}
-          onBlur={e => { e.target.style.borderColor = "#334155"; }}
-        />
-        <button
-          onClick={() => enviarMensaje(input)}
-          disabled={cargando || !input.trim()}
-          style={{
-            background: (cargando || !input.trim()) ? "#0f172a" : "#14532d",
-            color: (cargando || !input.trim()) ? "#334155" : "#22c55e",
-            border: `1px solid ${(cargando || !input.trim()) ? "#1e293b" : "#22c55e44"}`,
-            borderRadius: "6px", padding: "8px 16px",
-            cursor: (cargando || !input.trim()) ? "not-allowed" : "pointer",
-            fontWeight: "bold", fontSize: "0.83rem", transition: "all 0.2s",
-          }}
-        >
-          {cargando ? "●●●" : "ENVIAR"}
-        </button>
+          {/* Input */}
+          <div style={{ padding:"10px 16px", borderTop:`1px solid ${C}22`,
+            display:"flex", gap:8, background:"#000a14", flexShrink:0 }}>
+            <input value={input}
+              onChange={e => setInput(e.target.value)}
+              onKeyDown={e => { if (e.key==="Enter" && !e.shiftKey) { e.preventDefault(); unlockSpeech(); sendMessage(input, ag); } }}
+              placeholder={`Mensaje para ${ag.name}  ${idioma.label}  Enter para enviar...`}
+              style={{ flex:1, background:"#050e18", border:`1px solid ${C}44`,
+                color:"#e0f0ff", padding:"8px 12px", borderRadius:6,
+                fontFamily:"monospace", fontSize:12, outline:"none" }}/>
+            <button onClick={() => { unlockSpeech(); sendMessage(input, ag); }}
+              disabled={loading || speaking}
+              style={{ background: loading||speaking ? "#111" : C+"22",
+                border:`1px solid ${loading||speaking ? "#333" : C}`,
+                color: loading||speaking ? "#555" : C,
+                cursor: loading||speaking ? "not-allowed" : "pointer",
+                padding:"8px 16px", borderRadius:6, fontFamily:"monospace", fontSize:12 }}>
+              {loading ? "..." : "ENVIAR "}
+            </button>
+          </div>
+        </div>
       </div>
-
       <style>{`
-        @keyframes pulse {
-          0%, 100% { box-shadow: 0 0 14px ${cfg.color}55; }
-          50%       { box-shadow: 0 0 24px ${cfg.color}99; }
-        }
+        @keyframes pulse { 0%,100%{opacity:0.5} 50%{opacity:1} }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #000a14; }
+        ::-webkit-scrollbar-thumb { background: ${C}66; border-radius: 2px; }
       `}</style>
     </div>
   );
-});
-
-AgenteAvatar.displayName = "AgenteAvatar";
-export default AgenteAvatar;
+}

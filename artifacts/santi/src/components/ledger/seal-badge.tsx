@@ -1,11 +1,11 @@
-import { Lock, ShieldAlert } from "lucide-react";
+﻿import { Lock, ShieldAlert } from "lucide-react";
 import { Link } from "wouter";
 import { useGetRecordLedger, getGetRecordLedgerQueryKey } from "@workspace/api-client-react";
 
 export function SealView({ integrity, detail }: { integrity: boolean; detail?: string }) {
   return integrity ? (
     <span className="lg-seal" data-testid="ledger-integrity" title="La cadena de hashes coincide con el registro original. No certifica la veracidad del contenido.">
-      <span className="lg-seal-icon"><Lock size={11} /></span> Sellado · cadena íntegra
+      <span className="lg-seal-icon"><Lock size={11} /></span> Sellado · cadena integra
     </span>
   ) : (
     <span className="lg-seal lg-warn" data-testid="ledger-integrity" role="alert" title={detail}>
@@ -16,7 +16,7 @@ export function SealView({ integrity, detail }: { integrity: boolean; detail?: s
 
 export function SealBadge({ kind, id, enabled = true }: { kind: "tactical" | "nexus"; id: string; enabled?: boolean }) {
   const q = useGetRecordLedger(kind, id, { query: { queryKey: getGetRecordLedgerQueryKey(kind, id), enabled: enabled && !!id, retry: false } });
-  if (!enabled) return <span className="lg-seal lg-pending">Consulta de sello con sesión oficial</span>;
+  if (!enabled) return <span className="lg-seal lg-pending">Consulta de sello con sesiOn oficial</span>;
   if (q.isLoading) return <span className="lg-seal lg-pending">Verificando sello…</span>;
   if (!q.data) return <span className="lg-seal lg-pending">Sello no disponible</span>;
   return <SealView integrity={q.data.integrity} detail={q.data.integrityDetail} />;

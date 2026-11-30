@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from "react";
+﻿﻿import { useEffect, useRef, useState, useCallback } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import {
@@ -33,25 +33,25 @@ delete (L.Icon.Default.prototype as unknown as Record<string, unknown>)._getIcon
 /* ─── CONSTANTS ────────────────────────────────────────────── */
 
 const AGENTS = {
-  santi:    { name: "SANTI",       emoji: "👮", color: "#C8A84B", role: "Asistente de IA · Demo", lang: "Español" },
-  emiliano: { name: "EMILIANO",    emoji: "⚔️",  color: "#1E88E5", role: "Asistente de IA · Demo", lang: "Español" },
-  maxi:     { name: "MAXIMILIANO", emoji: "🔎", color: "#9C27B0", role: "Asistente de IA · Demo", lang: "Español" },
-  santiago: { name: "SANTIAGO",    emoji: "🏫", color: "#00897B", role: "Asistente de IA · Demo", lang: "Español" },
-  katering: { name: "KATERING",    emoji: "🦋", color: "#E91E8C", role: "Asistente de IA · Demo", lang: "Español" },
-  lorena:   { name: "LORENA",      emoji: "L",  color: "#FF8A65", role: "Asistente de IA · Demo", lang: "Español" },
+  santi:    { name: "SANTI",       emoji: "", color: "#C8A84B", role: "Asistente de IA · Demo", lang: "Espanol" },
+  emiliano: { name: "EMILIANO",    emoji: "⚔️",  color: "#1E88E5", role: "Asistente de IA · Demo", lang: "Espanol" },
+  maxi:     { name: "MAXIMILIANO", emoji: "", color: "#9C27B0", role: "Asistente de IA · Demo", lang: "Espanol" },
+  santiago: { name: "SANTIAGO",    emoji: "", color: "#00897B", role: "Asistente de IA · Demo", lang: "Espanol" },
+  katering: { name: "KATERINE",    emoji: "", color: "#E91E8C", role: "Asistente de IA · Demo", lang: "Espanol" },
+  lorena:   { name: "LORENA",      emoji: "L",  color: "#FF8A65", role: "Asistente de IA · Demo", lang: "Espanol" },
 } as const;
 type AgentId = keyof typeof AGENTS;
 
 const CRIME_TYPES = [
   "Robo / asalto", "Violencia familiar", "Narcomenudeo",
-  "Extorsión", "Arma o disparos", "Persona no localizada",
-  "Seguridad escolar", "Amenazas", "Otra observación",
+  "ExtorsiOn", "Arma o disparos", "Persona no localizada",
+  "Seguridad escolar", "Amenazas", "Otra observaciOn",
 ];
 
 const TYPE_AGENT: Record<string, AgentId> = {
   "Violencia familiar": "katering", "Seguridad escolar": "santiago",
   "Narcomenudeo": "maxi", "Arma o disparos": "emiliano",
-  "Extorsión": "maxi", "Persona no localizada": "santi",
+  "ExtorsiOn": "maxi", "Persona no localizada": "santi",
 };
 
 function genFolio() {
@@ -143,7 +143,7 @@ function AgentChatModal({
   return (
     <div onClick={e => { if (e.target === e.currentTarget) onClose(); }}
       style={{ position:"fixed",inset:0,zIndex:2000,background:"rgba(0,0,0,.82)",backdropFilter:"blur(10px)",display:"flex",alignItems:"center",justifyContent:"center",padding:12 }}>
-      <div role="dialog" aria-modal="true" aria-label={`Conversación con ${ag.name}`}
+      <div role="dialog" aria-modal="true" aria-label={`ConversaciOn con ${ag.name}`}
         style={{ width:"min(520px, 100%)",maxHeight:"82vh",display:"flex",flexDirection:"column",background:"#040F1D",border:`1px solid ${ag.color}30`,borderRadius:16,overflow:"hidden",boxShadow:`0 0 40px ${ag.color}20` }}>
         {/* Header */}
         <div style={{ display:"flex",alignItems:"center",gap:12,padding:"14px 16px",background:`${ag.color}10`,borderBottom:`1px solid ${ag.color}20`,flexShrink:0 }}>
@@ -151,7 +151,7 @@ function AgentChatModal({
           <div>
             <div style={{ fontFamily:"'Orbitron',monospace",fontSize:13,fontWeight:700,color:ag.color,letterSpacing:1 }}>{ag.name}</div>
             <div style={{ fontSize:10,color:"#3A5A7A",fontFamily:"'Share Tech Mono',monospace",marginTop:2 }}>{ag.role}</div>
-            <div style={{ fontSize:9,color:`${ag.color}80`,fontFamily:"'Share Tech Mono',monospace",marginTop:1 }}>🌐 {language.label}</div>
+            <div style={{ fontSize:9,color:`${ag.color}80`,fontFamily:"'Share Tech Mono',monospace",marginTop:1 }}> {language.label}</div>
           </div>
           <div style={{ marginLeft:"auto",display:"flex",gap:6,alignItems:"center" }}>
             <span style={{ fontFamily:"'Share Tech Mono',monospace",fontSize:8,color:"#C8A84B" }}>IA · DEMO</span>
@@ -237,7 +237,7 @@ export default function SantiCommand() {
   const [selectedCoords, setSelectedCoords] = useState<{ lat: number; lng: number }|null>(null);
 
   /* Speech */
-  const [speechText, setSpeechText] = useState("Bienvenido a SANTI NEXUS. Demostración interactiva con asistentes de IA y datos simulados.");
+  const [speechText, setSpeechText] = useState("Bienvenido a SANTI NEXUS. DemostraciOn interactiva con asistentes de IA y datos simulados.");
   const [speechAgent, setSpeechAgent] = useState<AgentId>("santi");
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [voiceEnabled, setVoiceEnabled] = useState(false);
@@ -347,7 +347,7 @@ export default function SantiCommand() {
       if (requestId !== translationRequestRef.current) return;
       const keys = Object.keys(DEFAULT_UI_STRINGS) as SantiUiKey[];
       if (!keys.every((key) => typeof result.translations[key] === "string" && result.translations[key].trim())) {
-        throw new Error("La traducción no contiene todas las etiquetas.");
+        throw new Error("La traducciOn no contiene todas las etiquetas.");
       }
       const translated = Object.fromEntries(
         keys.map((key) => [key, result.translations[key].trim()]),
@@ -431,11 +431,11 @@ export default function SantiCommand() {
     map.on("click",event=>{
       const point={lat:event.latlng.lat,lng:event.latlng.lng};
       setSelectedCoords(point);
-      setCoords(`Selección manual · ${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}`);
+      setCoords(`SelecciOn manual · ${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}`);
       selectedLocationMarkerRef.current?.remove();
       selectedLocationMarkerRef.current=L.circleMarker(event.latlng,{
         radius:7,color:"#00E5FF",fillColor:"#00E5FF",fillOpacity:.8,weight:2,
-      }).addTo(map).bindPopup("Ubicación elegida manualmente para esta demostración").openPopup();
+      }).addTo(map).bindPopup("UbicaciOn elegida manualmente para esta demostraciOn").openPopup();
     });
     return ()=>{map.remove();mapInst.current=null;selectedLocationMarkerRef.current=null;};
   },[]);
@@ -456,13 +456,13 @@ export default function SantiCommand() {
     setIsSpeaking(started);
     if (!started) {
       setVoiceEnabled(false);
-      setSpeechText("La voz no está disponible en este navegador. Puedes continuar por escrito.");
+      setSpeechText("La voz no esta disponible en este navegador. Puedes continuar por escrito.");
     }
   },[voiceEnabled,language.speechLocale]);
 
   /* ── Send Report ── */
   const sendReport=useCallback(async()=>{
-    if(reportListening){alert("Detén el dictado antes de registrar el reporte.");return;}
+    if(reportListening){alert("Deten el dictado antes de registrar el reporte.");return;}
     if(!rtype){ alert("Selecciona el tipo de incidente."); return; }
     playNewReport();
     const folio=genFolio();
@@ -477,31 +477,31 @@ export default function SantiCommand() {
     };
     setCurrentFolio(entry);
     setTraceLog([
-      {time:tm,event:`${folio} · Borrador de demostración creado`},
-      {time:tm,event:"Resumen neutral pendiente; sin evaluación de riesgo ni despacho"},
+      {time:tm,event:`${folio} · Borrador de demostraciOn creado`},
+      {time:tm,event:"Resumen neutral pendiente; sin evaluaciOn de riesgo ni despacho"},
     ]);
     setActiveTab("analysis");
     setAnalyzing(true);
-    speak(`${ag.name} preparará un resumen de demostración para ${folio}. No se enviará una alerta ni se asignarán unidades.`,agentId);
+    speak(`${ag.name} preparara un resumen de demostraciOn para ${folio}. No se enviara una alerta ni se asignaran unidades.`,agentId);
 
     let analysis:AnalysisResult={
       agente:agentId,
-      analisis:"No se pudo generar un resumen en este momento. La información permanece sin verificar.",
+      analisis:"No se pudo generar un resumen en este momento. La informaciOn permanece sin verificar.",
       nivelRiesgo:"NO EVALUADO",
       accionesRecomendadas:[
-        "Esta es una demostración y no verifica los datos.",
+        "Esta es una demostraciOn y no verifica los datos.",
         "Ante una emergencia real, contacta directamente al 911 o a las autoridades competentes.",
       ],
       unidadesRequeridas:0,
-      protocolo:"No aplica — demostración",
-      coordinacion:"No se inició coordinación ni despacho real.",
+      protocolo:"No aplica — demostraciOn",
+      coordinacion:"No se iniciO coordinaciOn ni despacho real.",
     };
     try {
       analysis=await analyzeIncident.mutateAsync({
         data:{tipo:rtype,descripcion,sector,folio,agente:agentId,languageCode:language.code},
       });
     } catch {
-      setTraceLog(previous=>[...previous,{time:nowStr(),event:"Resumen IA no disponible; se conserva como información no verificada"}]);
+      setTraceLog(previous=>[...previous,{time:nowStr(),event:"Resumen IA no disponible; se conserva como informaciOn no verificada"}]);
     }
     setAiAnalysis(analysis);
 
@@ -521,8 +521,8 @@ export default function SantiCommand() {
       setCurrentFolio(previous=>previous&&previous.folio===savedEntry.folio?savedEntry:previous);
       setStats(previous=>({...previous,reports:previous.reports+1}));
       setActivity(previous=>[{time:nowStr(),color:"#8AAAC8",msg:`${folio} · ${rtype} · guardado en demo; no verificado`},...previous].slice(0,20));
-      setTraceLog(previous=>[...previous,{time:nowStr(),event:"Registro guardado en la base de datos de demostración"},{time:nowStr(),event:"Sin notificación, despacho ni enlace institucional"}]);
-      speak(`El borrador ${folio} se guardó en la base de datos de demostración. No se envió a servicios oficiales.`,agentId);
+      setTraceLog(previous=>[...previous,{time:nowStr(),event:"Registro guardado en la base de datos de demostraciOn"},{time:nowStr(),event:"Sin notificaciOn, despacho ni enlace institucional"}]);
+      speak(`El borrador ${folio} se guardO en la base de datos de demostraciOn. No se enviO a servicios oficiales.`,agentId);
       setRtype("");
       setRdesc("");
       setRSector("");
@@ -531,8 +531,8 @@ export default function SantiCommand() {
       selectedLocationMarkerRef.current?.remove();
       selectedLocationMarkerRef.current=null;
     } catch {
-      setTraceLog(previous=>[...previous,{time:nowStr(),event:"No se pudo guardar en la base de datos de demostración"}]);
-      alert("No se pudo guardar el borrador en la demo. No se envió a autoridades ni servicios oficiales.");
+      setTraceLog(previous=>[...previous,{time:nowStr(),event:"No se pudo guardar en la base de datos de demostraciOn"}]);
+      alert("No se pudo guardar el borrador en la demo. No se enviO a autoridades ni servicios oficiales.");
     } finally {
       setAnalyzing(false);
     }
@@ -591,7 +591,7 @@ export default function SantiCommand() {
               <button type="button" onClick={()=>{
                 setShowWelcome(false);
                 setVoiceEnabled(true);
-                speak("Bienvenido a SANTI NEXUS. Esta es una demostración interactiva con asistentes de inteligencia artificial y datos simulados.", "santi", true);
+                speak("Bienvenido a SANTI NEXUS. Esta es una demostraciOn interactiva con asistentes de inteligencia artificial y datos simulados.", "santi", true);
               }}
                  style={{padding:"12px 20px",borderRadius:9,border:"1px solid rgba(200,168,75,.65)",background:"rgba(200,168,75,.16)",color:"#F1D47B",fontFamily:"'Orbitron',monospace",fontSize:11,fontWeight:700,letterSpacing:1,cursor:"pointer"}}>
                  {t("listenWelcome")}
@@ -620,7 +620,7 @@ export default function SantiCommand() {
           <div style={{position:"absolute",bottom:0,left:0,right:0,height:1,background:"linear-gradient(90deg,transparent,rgba(200,168,75,.25) 30%,rgba(200,168,75,.25) 70%,transparent)"}}/>
           {/* Logo */}
           <div style={{display:"flex",alignItems:"center",gap:10,flexShrink:0}}>
-            <div style={{width:34,height:34,borderRadius:7,background:"linear-gradient(135deg,rgba(200,168,75,.15),rgba(10,79,212,.1))",border:"1px solid rgba(200,168,75,.2)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:18}}>🛡️</div>
+            <div style={{width:34,height:34,borderRadius:7,background:"linear-gradient(135deg,rgba(200,168,75,.15),rgba(10,79,212,.1))",border:"1px solid rgba(200,168,75,.2)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:18}}>️</div>
             <div>
               <div style={{fontFamily:"'Orbitron',monospace",fontWeight:900,fontSize:13,letterSpacing:4,background:"linear-gradient(90deg,#C8A84B,#E2C46A)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>SANTI · C.M.O.</div>
                <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:8,color:"#2A4A6A",letterSpacing:1.5,marginTop:1}}>{t("demoBadge")}</div>
@@ -748,7 +748,7 @@ export default function SantiCommand() {
             <div className="santi-map-area" style={{flex:1,position:"relative",minHeight:0}}>
               {/* HUD */}
               <div style={{position:"absolute",top:10,left:10,display:"flex",gap:7,zIndex:400,pointerEvents:"all"}}>
-                {["📍 TEMIXCO · MAPA BASE","CAPAS OPERATIVAS: NINGUNA","UBICACIÓN: SELECCIÓN MANUAL"].map(l=>(
+                {[" TEMIXCO · MAPA BASE","CAPAS OPERATIVAS: NINGUNA","UBICACIÓN: SELECCIÓN MANUAL"].map(l=>(
                   <div key={l} style={{padding:"4px 10px",borderRadius:999,background:"rgba(1,8,20,.88)",border:"1px solid rgba(200,168,75,.1)",fontFamily:"'Share Tech Mono',monospace",fontSize:8,color:"#6A90B8",backdropFilter:"blur(8px)",letterSpacing:.5}}>
                     {l}
                   </div>
@@ -785,14 +785,14 @@ export default function SantiCommand() {
                         </div>
                         <div style={{display:"flex",gap:5,alignItems:"stretch"}}>
                            <textarea className="rtexta" rows={2} style={{fontSize:12,flex:1,minWidth:0}} placeholder={t("reportDescription")} value={rdesc} onChange={e=>setRdesc(e.target.value)}/>
-                          <button type="button" onClick={toggleReportDictation} aria-label={reportListening?"Detener dictado del reporte":"Dictar descripción del reporte"} aria-pressed={reportListening}
+                          <button type="button" onClick={toggleReportDictation} aria-label={reportListening?"Detener dictado del reporte":"Dictar descripciOn del reporte"} aria-pressed={reportListening}
                             style={{minWidth:58,padding:"6px",background:reportListening?"rgba(255,23,68,.12)":"rgba(0,229,255,.06)",border:`1px solid ${reportListening?"rgba(255,23,68,.55)":"rgba(0,229,255,.22)"}`,borderRadius:6,color:reportListening?"#FF6D6D":"#00E5FF",fontFamily:"'Share Tech Mono',monospace",fontSize:8,cursor:"pointer"}}>
                              {reportListening?t("stopDictation"):t("startDictation")}
                           </button>
                         </div>
                         {reportVoiceError&&<div role="status" style={{fontSize:9,color:"#FF8C8C"}}>{reportVoiceError}</div>}
                         <div style={{fontSize:9,color:"#526A80",lineHeight:1.35}}>
-                          Solo datos ficticios. Al registrar, el borrador y su descripción se guardan en la base de datos de esta demo y se envían a Gemini para un resumen neutral.
+                          Solo datos ficticios. Al registrar, el borrador y su descripciOn se guardan en la base de datos de esta demo y se envian a Gemini para un resumen neutral.
                         </div>
                         <button onClick={sendReport} disabled={analyzing||!rtype||reportListening}
                           style={{padding:"8px",background:analyzing?"rgba(200,168,75,.06)":"linear-gradient(135deg,#C8A84B,#8A6A20)",border:"none",borderRadius:6,cursor:analyzing||!rtype?"not-allowed":"pointer",fontFamily:"'Orbitron',monospace",fontSize:9,fontWeight:700,letterSpacing:1,color:analyzing?"#3A5A7A":"#000",transition:"all .2s",opacity:!rtype?.5:1}}>
@@ -803,7 +803,7 @@ export default function SantiCommand() {
                     <div style={{padding:"8px 12px",borderRight:"1px solid rgba(200,168,75,.08)"}}>
                       <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:7,color:"#2A4A6A",letterSpacing:1.5,marginBottom:7}}>LÍMITES DE LA DEMO</div>
                       <div style={{display:"flex",flexDirection:"column",gap:7,fontSize:10,color:"#8AAAC8",lineHeight:1.45}}>
-                        <div>El tipo y la descripción son datos proporcionados por el usuario; no se verifican.</div>
+                        <div>El tipo y la descripciOn son datos proporcionados por el usuario; no se verifican.</div>
                         <div>El resumen de IA no determina riesgo, culpabilidad ni acciones.</div>
                         <div>No se contactan autoridades ni se asignan unidades.</div>
                       </div>
@@ -812,9 +812,9 @@ export default function SantiCommand() {
                       <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:7,color:"#2A4A6A",letterSpacing:1.5,marginBottom:7}}>REGISTRO DE DEMOSTRACIÓN</div>
                       <div style={{fontSize:10,color:"#8AAAC8",lineHeight:1.6}}>
                         <div>ID: <span style={{color:"#C8A84B"}}>SANTI-DEMO-…</span></div>
-                        <div>Conexión institucional: ninguna</div>
+                        <div>ConexiOn institucional: ninguna</div>
                         <div>Unidades: no conectadas</div>
-                        <div>Evaluación de riesgo: no disponible</div>
+                        <div>EvaluaciOn de riesgo: no disponible</div>
                       </div>
                     </div>
                   </div>
@@ -837,7 +837,7 @@ export default function SantiCommand() {
                           <div>
                             <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:7,color:"#2A4A6A",letterSpacing:1.5,marginBottom:5}}>RESUMEN DE IA · NO VERIFICADO</div>
                             <div style={{fontSize:11,color:"#8AAAC8",lineHeight:1.65,marginBottom:8}}>{aiAnalysis.analisis}</div>
-                            <div style={{fontSize:9,color:"#7189A0",lineHeight:1.5}}>El resumen no verifica hechos, evalúa riesgo ni activa servicios. Si existe una emergencia real, contacta directamente al 911.</div>
+                            <div style={{fontSize:9,color:"#7189A0",lineHeight:1.5}}>El resumen no verifica hechos, evalua riesgo ni activa servicios. Si existe una emergencia real, contacta directamente al 911.</div>
                           </div>
                           <div>
                             <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:7,color:"#2A4A6A",letterSpacing:1.5,marginBottom:5}}>NOTAS DE SEGURIDAD</div>
@@ -852,7 +852,7 @@ export default function SantiCommand() {
                       </div>
                     ):(
                       <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:9,color:"#2A4A6A",textAlign:"center",marginTop:30,lineHeight:1.8}}>
-                        El análisis ejecutivo Gemini aparecerá aquí<br/>después de registrar un reporte
+                        El analisis ejecutivo Gemini aparecera aqui<br/>despues de registrar un reporte
                       </div>
                     )}
                   </div>
@@ -880,10 +880,10 @@ export default function SantiCommand() {
                         <div style={{display:"flex",flexDirection:"column",gap:5}}>
                           {[
                             ["ID",currentFolio.folio],
-                            ["Categoría",currentFolio.tipo],
+                            ["Categoria",currentFolio.tipo],
                             ["Sector",currentFolio.sector],
                             ["Hora",currentFolio.horaEntrada],
-                            ["Ubicación",currentFolio.lat!==undefined&&currentFolio.lng!==undefined?`${currentFolio.lat.toFixed(5)}, ${currentFolio.lng.toFixed(5)}`:"No proporcionada"],
+                            ["UbicaciOn",currentFolio.lat!==undefined&&currentFolio.lng!==undefined?`${currentFolio.lat.toFixed(5)}, ${currentFolio.lng.toFixed(5)}`:"No proporcionada"],
                             ["Resumen",AGENTS[currentFolio.agente].name],
                             ["Estado","No verificado · Demo"],
                           ].map(([l,v])=>(
@@ -951,7 +951,7 @@ export default function SantiCommand() {
             </div>
 
             <div style={{margin:"10px 12px",padding:10,background:"rgba(0,0,0,.22)",border:"1px solid rgba(200,168,75,.1)",borderRadius:8,color:"#7189A0",fontSize:10,lineHeight:1.5}}>
-              No hay consultas de placas, unidades, geolocalización automática ni servicios oficiales conectados.
+              No hay consultas de placas, unidades, geolocalizaciOn automatica ni servicios oficiales conectados.
             </div>
           </aside>
         </div>

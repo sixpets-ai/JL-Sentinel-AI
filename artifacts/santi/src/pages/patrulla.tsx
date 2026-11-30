@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+﻿import { useMemo } from "react";
 import { useGetPatrolAssignments, getGetPatrolAssignmentsQueryKey } from "@workspace/api-client-react";
 import { RefreshCw } from "lucide-react";
 import { errorMessage } from "@/components/global/utils";
@@ -23,7 +23,7 @@ function PatrolPortal() {
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="gc-glass p-3 min-w-0">
-        <p className="gc-label mb-2">Unidad asignada · <span data-testid="text-unit-label" style={{ color: "hsl(var(--gc-amber))" }}>{q.data?.unitLabel}</span> · simulación</p>
+        <p className="gc-label mb-2">Unidad asignada · <span data-testid="text-unit-label" style={{ color: "hsl(var(--gc-amber))" }}>{q.data?.unitLabel}</span> · simulaciOn</p>
         <CaseMap points={points} fitKey={fitKey} label="Mapa simulado de alertas asignadas" height={460} />
         <p className="gc-mono text-[10.5px] pt-2" style={{ color: "hsl(var(--gc-dim))" }}>Posiciones simuladas sin GPS real. Solo se muestran alertas asignadas a tu unidad.</p>
       </div>

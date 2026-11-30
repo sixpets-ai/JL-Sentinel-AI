@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+﻿import { useMemo, useState } from "react";
 import { Link, Redirect } from "wouter";
 import { isRestricted, portalFor } from "@/lib/session";
 import { useQueryClient } from "@tanstack/react-query";
@@ -128,7 +128,7 @@ function Workspace({ user }: { user: GlobalUser }) {
           </button>
         </div>
       </header>
-      {logout.isError && <p role="alert" className="px-4 py-2 text-sm">No se pudo cerrar la sesión. Reintenta con conexión.</p>}
+      {logout.isError && <p role="alert" className="px-4 py-2 text-sm">No se pudo cerrar la sesiOn. Reintenta con conexiOn.</p>}
 
       <div className="gc-grid">
         <div className="space-y-3 min-w-0">
@@ -138,7 +138,7 @@ function Workspace({ user }: { user: GlobalUser }) {
             <button className="gc-chip" aria-pressed={showDemo} onClick={() => setShowDemo((v) => !v)} data-testid="toggle-layer-demo">Demo local Nexus</button>
             <button className="gc-chip" aria-pressed={showIntensity} onClick={() => setShowIntensity((v) => !v)} data-testid="toggle-layer-intensity">Intensidad de menciones</button>
             <span className="gc-mono text-[11px] ml-auto" style={{ color: "hsl(var(--gc-dim))" }}>
-              {snap.data ? `${mapped.length} en mapa · ${unmapped} sin coordenadas · ${snap.data.cached ? "caché" : "fresco"} ${fmtTime(snap.data.fetchedAt)}` : ""}
+              {snap.data ? `${mapped.length} en mapa · ${unmapped} sin coordenadas · ${snap.data.cached ? "cache" : "fresco"} ${fmtTime(snap.data.fetchedAt)}` : ""}
             </span>
           </div>
           {showIntensity && (
@@ -188,7 +188,7 @@ function Workspace({ user }: { user: GlobalUser }) {
                       <div className="min-w-0 flex-1">
                         <p className="text-[14px] leading-snug">{e.title}</p>
                         <p className="gc-mono text-[11px] mt-0.5" style={{ color: "hsl(var(--gc-dim))" }}>
-                          {KIND_LABEL[e.kind]} · {e.source} · {fmtTime(e.publishedAt ?? e.observedAt)} · {e.mentions} menciones{!hasGeo && " · sin ubicación"}
+                          {KIND_LABEL[e.kind]} · {e.source} · {fmtTime(e.publishedAt ?? e.observedAt)} · {e.mentions} menciones{!hasGeo && " · sin ubicaciOn"}
                           {url && <> · <a href={url} target="_blank" rel="noopener noreferrer nofollow">fuente</a></>}
                         </p>
                       </div>
@@ -233,28 +233,28 @@ function Workspace({ user }: { user: GlobalUser }) {
                         {history.data.map(saved => <option key={saved.id} value={saved.id}>#{saved.id} · {fmtTime(saved.createdAt)}</option>)}
                       </select>
                     </label>}
-                    <p className="gc-mono text-[11px]" style={{ color: "hsl(var(--gc-dim))" }}>#{brief.id} · {fmtTime(brief.createdAt)} · auditoría: {brief.auditStatus}</p>
+                    <p className="gc-mono text-[11px]" style={{ color: "hsl(var(--gc-dim))" }}>#{brief.id} · {fmtTime(brief.createdAt)} · auditoria: {brief.auditStatus}</p>
                     <div className="text-[13px] leading-relaxed whitespace-pre-wrap gc-scroll !max-h-[260px] pr-1">{brief.text}</div>
                     {brief.sourceUrls.length > 0 && (
-                      <div><p className="gc-label mb-1">Atribución</p>
+                      <div><p className="gc-label mb-1">AtribuciOn</p>
                         <ol className="list-decimal pl-5 space-y-0.5 text-[12px]">
                           {brief.sourceUrls.map((u, i) => {
                             const s = safeHttpUrl(u);
-                            return <li key={i} className="break-all">{s ? <a href={s} target="_blank" rel="noopener noreferrer nofollow">{new URL(s).hostname}</a> : <span style={{ color: "hsl(var(--gc-dim))" }}>enlace no válido omitido</span>}</li>;
+                            return <li key={i} className="break-all">{s ? <a href={s} target="_blank" rel="noopener noreferrer nofollow">{new URL(s).hostname}</a> : <span style={{ color: "hsl(var(--gc-dim))" }}>enlace no valido omitido</span>}</li>;
                           })}
                         </ol>
                       </div>
                     )}
                     <div className="pt-2 border-t space-y-2" style={{ borderColor: "hsl(var(--gc-line) / .1)" }}>
                       <p className="text-[12px]" style={{ color: "hsl(var(--gc-dim))" }}>
-                        Enviar a IBM comparte el texto de este informe con el monitor configurado. El monitor evalúa respuestas acumuladas; no certifica este informe ni garantiza ausencia de sesgos o alucinaciones.
+                        Enviar a IBM comparte el texto de este informe con el monitor configurado. El monitor evalua respuestas acumuladas; no certifica este informe ni garantiza ausencia de sesgos o alucinaciones.
                       </p>
                       <label className="flex items-center gap-2 text-[12px]">
                         <input type="checkbox" checked={auditAck} onChange={(e) => setAuditAck(e.target.checked)} data-testid="checkbox-audit-consent" />
                         Entiendo que el texto se comparte con IBM
                       </label>
                       <button className="gc-btn gc-btn-amber w-full" onClick={sendAudit} disabled={!auditAck || audit.isPending} data-testid="button-submit-audit">
-                        <Send size={14} /> {audit.isPending ? "Enviando…" : "Enviar a IBM para auditoría"}
+                        <Send size={14} /> {audit.isPending ? "Enviando…" : "Enviar a IBM para auditoria"}
                       </button>
                       {audit.isError && <p role="alert" className="text-[12px]" style={{ color: "hsl(var(--gc-rose))" }}>{errorMessage(audit.error)}</p>}
                       {audit.data && <GovernanceView g={audit.data} />}
@@ -267,10 +267,10 @@ function Workspace({ user }: { user: GlobalUser }) {
 
           <section className="gc-glass p-4 space-y-3" aria-labelledby="route-h">
             <h2 id="route-h" className="gc-label flex items-center gap-2"><RouteIcon size={13} /> Ruta ilustrativa</h2>
-            <p className="gc-mono text-[11px]" style={{ color: "hsl(var(--gc-amber))" }}>Simulación clásica, no QPU. Conexiones en línea recta; no es navegación vial ni optimización de respuesta.</p>
+            <p className="gc-mono text-[11px]" style={{ color: "hsl(var(--gc-amber))" }}>SimulaciOn clasica, no QPU. Conexiones en linea recta; no es navegaciOn vial ni optimizaciOn de respuesta.</p>
             {!canOperate ? <Locked need="oficial o director" /> : (
               <>
-                <p className="text-[12px]" style={{ color: "hsl(var(--gc-dim))" }}>Selecciona 2–8 eventos con ubicación (mapa o lista). Seleccionados: {selected.length}/8</p>
+                <p className="text-[12px]" style={{ color: "hsl(var(--gc-dim))" }}>Selecciona 2–8 eventos con ubicaciOn (mapa o lista). Seleccionados: {selected.length}/8</p>
                 <div className="flex gap-2">
                   <button className="gc-btn flex-1" onClick={runRoute} disabled={selected.length < 2 || simulate.isPending} data-testid="button-simulate-route">
                     {simulate.isPending ? "Calculando…" : "Simular"}

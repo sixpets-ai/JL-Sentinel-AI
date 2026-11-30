@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+﻿import React, { useState, useEffect, useRef } from "react";
 const VOICES = { SANTI:"es-ES_EnriqueV3Voice", LORENA:"es-LA_SofiaV3Voice", KATERINE:"es-ES_LauraV3Voice" };
 export const AgenteAvatar: React.FC = () => {
   const [msg, setMsg] = useState("");
@@ -36,7 +36,7 @@ export const AgenteAvatar: React.FC = () => {
 
   return (
     <div style={{ padding: 20, color: "white", background: "#000" }}>
-      <h2>SANTI NEXUS {speaking && "🔊"}</h2>
+      <h2>SANTI NEXUS {speaking && ""}</h2>
       <div>{text}</div>
       <input value={msg} onChange={e => setMsg(e.target.value)} placeholder="Consulta..." />
       <button onClick={send}>Enviar</button>

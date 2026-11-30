@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+﻿﻿import React, { useState, useRef, useEffect } from "react";
 
 // ── CSS injected once ────────────────────────────────────────────────────────
 if (typeof document !== "undefined") {
@@ -44,19 +44,19 @@ const CONTACTS: Array<{
 const TARGET_POS = { x: 300, y: 225 };
 
 const BAYESIAN: Array<{ label: string; value: number; color: string }> = [
-  { label: "Probabilidad de localización",         value: 0.874, color: "#00ffcc" },
+  { label: "Probabilidad de localizaciOn",         value: 0.874, color: "#00ffcc" },
   { label: "Red de complicidad (p)",                value: 0.612, color: "#ff6d00" },
   { label: "Cruce OSINT positivo",                  value: 0.790, color: "#c8a84b" },
-  { label: "Patrón de pernocta consistente",        value: 0.930, color: "#00e676" },
-  { label: "Anomalía en sábana (llamadas nocturnas)",value: 0.543, color: "#ff4fc8" },
-  { label: "Índice cuántico de riesgo (IQR)",       value: 0.874, color: "#7c4dff" },
+  { label: "PatrOn de pernocta consistente",        value: 0.930, color: "#00e676" },
+  { label: "Anomalia en sabana (llamadas nocturnas)",value: 0.543, color: "#ff4fc8" },
+  { label: "Índice cuantico de riesgo (IQR)",       value: 0.874, color: "#7c4dff" },
 ];
 
 // ── ForensicView ─────────────────────────────────────────────────────────────
 export const ForensicView = () => {
   const [selected, setSelected] = useState<typeof CONTACTS[0] | null>(null);
   const [analysisLog, setAnalysisLog] = useState<string[]>([
-    "[00:00:01] Iniciando análisis de sábana telefónica…",
+    "[00:00:01] Iniciando analisis de sabana telefOnica…",
     "[00:00:02] Cargando base OSINT · 1,450 nodos verificados.",
     "[00:00:03] Cruces con FGR y CNDH completados.",
     "[00:00:04] Motor Bayesiano inicializado. IQR: 0.874.",
@@ -218,7 +218,7 @@ export const ForensicView = () => {
           position: "absolute", bottom: 12, left: 12,
           fontSize: "8px", color: "#00ffcc40", letterSpacing: "1px",
         }}>
-          📍 ZONA DE PERNOCTA: {TARGET.zone}<br />
+           ZONA DE PERNOCTA: {TARGET.zone}<br />
           Coord: 18.9310°N / 99.2300°W · 18.9180°N / 99.2100°W
         </div>
       </div>
@@ -248,10 +248,10 @@ export const ForensicView = () => {
           marginBottom: "12px",
         }}>
           <p style={{ fontSize: "9px", color: "#00ffcc", letterSpacing: "1px", margin: "0 0 6px" }}>
-            🎯 OBJETIVO ANALIZADO
+             OBJETIVO ANALIZADO
           </p>
           <p style={{ fontSize: "10px", color: "#e0ffe8", margin: "2px 0" }}>
-            Número: <code style={{ color: "#c8a84b" }}>{TARGET.number}</code>
+            Numero: <code style={{ color: "#c8a84b" }}>{TARGET.number}</code>
           </p>
           <p style={{ fontSize: "10px", color: "#e0ffe8", margin: "2px 0" }}>
             Alias: <strong>{TARGET.alias}</strong>
@@ -294,7 +294,7 @@ export const ForensicView = () => {
             border: `1px solid ${selected.color}40`,
           }}>
             <p style={{ fontSize: "9px", color: selected.color, letterSpacing: "1px", margin: "0 0 6px" }}>
-              🔍 NODO SELECCIONADO
+               NODO SELECCIONADO
             </p>
             <p style={{ fontSize: "10px", color: "#e0ffe8", margin: "2px 0" }}>
               Contacto: <strong style={{ color: selected.color }}>{selected.label}</strong>
@@ -335,7 +335,7 @@ export const ForensicView = () => {
         </div>
 
         <p style={{ fontSize: "7px", color: "#333", marginTop: "10px", textAlign: "center" }}>
-          © 2026 J&L Sentinel AI · Análisis probabilístico — no constituye prueba judicial
+          © 2026 J&L Sentinel AI · Analisis probabilistico — no constituye prueba judicial
         </p>
       </div>
     </div>

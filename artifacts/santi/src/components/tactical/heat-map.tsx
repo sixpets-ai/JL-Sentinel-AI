@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+﻿import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { GlobalRoute, TacticalHeatPoint, TacticalIncident } from "@workspace/api-client-react";
@@ -119,7 +119,7 @@ export function TacticalHeatMap({ incidents, heat, showHeat, selectedId, onSelec
     if (route && route.points.length > 1) {
       const ll = route.points.map((p) => [p.lat, p.lng] as [number, number]);
       L.polyline(ll, { color: "hsl(262 92% 76%)", weight: 3, dashArray: "2 9", lineCap: "round", opacity: 0.95 })
-        .bindTooltip("Trayecto ilustrativo en línea recta, no ruta vial").addTo(g);
+        .bindTooltip("Trayecto ilustrativo en linea recta, no ruta vial").addTo(g);
       route.points.forEach((p, i) => {
         L.circleMarker([p.lat, p.lng], { radius: 4, color: "hsl(262 92% 80%)", fillOpacity: 1, weight: 1 })
           .bindTooltip(`${i + 1}. ${p.name}`).addTo(g);
@@ -133,5 +133,5 @@ export function TacticalHeatMap({ incidents, heat, showHeat, selectedId, onSelec
     if (m && inc) m.panTo([inc.lat, inc.lng], { animate: true });
   }, [selectedId, incidents]);
 
-  return <div ref={el} className="td-map" role="region" aria-label="Mapa táctico simulado de la Ciudad de México" data-testid="map-tactical" />;
+  return <div ref={el} className="td-map" role="region" aria-label="Mapa tactico simulado de la Ciudad de Mexico" data-testid="map-tactical" />;
 }

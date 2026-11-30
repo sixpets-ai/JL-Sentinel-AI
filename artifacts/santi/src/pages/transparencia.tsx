@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import {
   useGetGlobalSession, getGetGlobalSessionQueryKey, useListSealedRecords, getListSealedRecordsQueryKey,
@@ -11,7 +11,7 @@ import { CatalogBrowser } from "@/components/ledger/catalog-browser";
 import { LedgerPanel } from "@/components/ledger/ledger-panel";
 import { STATUS_LABEL, fmtDate } from "@/components/ledger/utils";
 
-const DISCLAIMER = "Plataforma de Inteligencia Preliminar. Requiere validación humana y respeto a los Derechos Humanos.";
+const DISCLAIMER = "Plataforma de Inteligencia Preliminar. Requiere validaciOn humana y respeto a los Derechos Humanos.";
 const dim = { color: "hsl(var(--td-dim))" };
 
 export default function Transparencia() {
@@ -39,7 +39,7 @@ export default function Transparencia() {
   const locked = (
     <div className="td-glass p-5 space-y-2" data-testid="text-ledger-locked">
       <p className="text-[13px] flex items-start gap-2"><Lock size={14} className="mt-0.5 shrink-0" />
-        {user ? "Tu rol (ciudadano) no permite consultar expedientes sellados. El catálogo público sigue disponible." : <span>Los expedientes requieren rol oficial o director. <Link href="/global" style={{ color: "hsl(var(--td-uv))" }} data-testid="link-ledger-login">Inicia sesión en Global</Link>.</span>}
+        {user ? "Tu rol (ciudadano) no permite consultar expedientes sellados. El catalogo publico sigue disponible." : <span>Los expedientes requieren rol oficial o director. <Link href="/global" style={{ color: "hsl(var(--td-uv))" }} data-testid="link-ledger-login">Inicia sesiOn en Global</Link>.</span>}
       </p>
     </div>
   );
@@ -55,24 +55,24 @@ export default function Transparencia() {
         </div>
         <div className="ml-auto td-mono text-[12px] min-w-0 [overflow-wrap:anywhere]">
           {session.isLoading ? <span className="td-skel h-6 w-28 inline-block" /> : user ? <span data-testid="text-user">{user.username} <span className="td-badge" style={{ color: "hsl(var(--td-uv))" }}>{user.role}</span></span>
-            : <Link href="/global" className="td-btn td-btn-ghost !min-h-[38px]" data-testid="link-login"><LogIn size={14} /> Iniciar sesión</Link>}
+            : <Link href="/global" className="td-btn td-btn-ghost !min-h-[38px]" data-testid="link-login"><LogIn size={14} /> Iniciar sesiOn</Link>}
         </div>
       </header>
       <div className="px-4 pt-3">
-        <p className="td-banner" role="note" data-testid="text-disclaimer"><strong>{DISCLAIMER}</strong> Ningún software certifica la verdad de un registro: el sello solo muestra que la cadena de hashes no fue alterada. Todo es ficticio.</p>
+        <p className="td-banner" role="note" data-testid="text-disclaimer"><strong>{DISCLAIMER}</strong> Ningun software certifica la verdad de un registro: el sello solo muestra que la cadena de hashes no fue alterada. Todo es ficticio.</p>
       </div>
 
       <div className="lg-grid">
         <aside className="space-y-3">
           <section className="td-glass p-3 space-y-2" aria-labelledby="rec-h">
             <h2 id="rec-h" className="td-label px-1">Expedientes sellados{allowed && list.data ? ` · ${list.data.length}` : ""}</h2>
-            {session.isLoading ? <div className="td-skel h-24" /> : !allowed ? <p className="text-[12px] px-1" style={dim}>Bloqueado para tu sesión.</p> : (
+            {session.isLoading ? <div className="td-skel h-24" /> : !allowed ? <p className="text-[12px] px-1" style={dim}>Bloqueado para tu sesiOn.</p> : (
               <>
                 <input className="lg-input" placeholder="Filtrar por folio" value={filter} onChange={(e) => setFilter(e.target.value)} data-testid="input-ledger-filter" />
                 {list.isLoading && <div className="space-y-2">{[0, 1, 2].map((i) => <div key={i} className="td-skel h-12" />)}</div>}
                 {list.isError && <div role="alert" className="space-y-2"><p className="text-[12px]" style={{ color: "hsl(var(--td-rose))" }}>{errorMessage(list.error)}</p>
                   <button className="td-btn td-btn-ghost" onClick={() => list.refetch()} data-testid="button-retry-records"><RefreshCw size={13} /> Reintentar</button></div>}
-                {list.data && records.length === 0 && <p className="text-[12px] p-2" style={dim}>Sin expedientes sellados todavía.</p>}
+                {list.data && records.length === 0 && <p className="text-[12px] p-2" style={dim}>Sin expedientes sellados todavia.</p>}
                 <ul className="td-scroll !max-h-[60vh] space-y-1" data-testid="ledger-list">
                   {records.map((r) => (
                     <li key={`${r.kind}-${r.id}`}>
@@ -80,7 +80,7 @@ export default function Transparencia() {
                         <span className="mt-1.5 h-2 w-2 rotate-45 shrink-0" style={{ background: r.status === "cancellation_recorded" ? "hsl(var(--td-rose))" : r.status === "amended" ? "hsl(var(--td-sodium))" : "hsl(var(--td-mint))" }} aria-hidden />
                         <span className="min-w-0">
                           <span className="block td-mono text-[11.5px] [overflow-wrap:anywhere]">{r.folio}</span>
-                          <span className="block text-[11px]" style={dim}>{r.kind === "tactical" ? "Táctico" : "Nexus"} · {STATUS_LABEL[r.status]} · {r.entryCount} entradas · {fmtDate(r.createdAt)}</span>
+                          <span className="block text-[11px]" style={dim}>{r.kind === "tactical" ? "Tactico" : "Nexus"} · {STATUS_LABEL[r.status]} · {r.entryCount} entradas · {fmtDate(r.createdAt)}</span>
                         </span>
                       </button>
                     </li>
@@ -97,7 +97,7 @@ export default function Transparencia() {
           ) : (
             <div className="td-glass p-8 text-center space-y-2">
               <p className="td-display text-xl">Selecciona un expediente</p>
-              <p className="text-[13px]" style={dim}>{rawKind && !kind ? "Tipo de expediente no válido en el enlace." : "Verás el original inmutable, su sello y cada anotación posterior en orden."}</p>
+              <p className="text-[13px]" style={dim}>{rawKind && !kind ? "Tipo de expediente no valido en el enlace." : "Veras el original inmutable, su sello y cada anotaciOn posterior en orden."}</p>
             </div>
           )}
         </main>

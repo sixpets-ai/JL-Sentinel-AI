@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+﻿import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { GlobalEvent, GlobalPoint } from "@workspace/api-client-react";
@@ -71,7 +71,7 @@ export function GlobalMap({ events, showIntensity, selected, onToggle, route }: 
     if (route && route.length > 1) {
       L.polyline(route.map((p) => [p.lat, p.lng] as [number, number]), {
         color: "hsl(41 86% 66%)", weight: 2, dashArray: "6 8", opacity: 0.9,
-      }).bindTooltip("Línea recta ilustrativa — no es ruta vial").addTo(g);
+      }).bindTooltip("Linea recta ilustrativa — no es ruta vial").addTo(g);
     }
   }, [events, showIntensity, selected, route]);
 

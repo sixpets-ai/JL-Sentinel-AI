@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+﻿import { useMemo, useState } from "react";
 import { useGetCrimeCatalog, getGetCrimeCatalogQueryKey } from "@workspace/api-client-react";
 import { BookOpen, RefreshCw } from "lucide-react";
 import { errorMessage } from "@/components/global/utils";
@@ -14,15 +14,15 @@ export function CatalogBrowser() {
 
   return (
     <section className="td-glass p-4 space-y-3" aria-labelledby="cat-h" data-testid="panel-catalog">
-      <h2 id="cat-h" className="td-label flex items-center gap-2"><BookOpen size={13} /> Catálogo de referencia · público</h2>
+      <h2 id="cat-h" className="td-label flex items-center gap-2"><BookOpen size={13} /> Catalogo de referencia · publico</h2>
       {cat.isLoading && <div className="space-y-2"><div className="td-skel h-10" /><div className="td-skel h-40" /></div>}
       {cat.isError && <div role="alert" className="space-y-2"><p className="text-[12px]" style={{ color: "hsl(var(--td-rose))" }}>{errorMessage(cat.error)}</p>
         <button className="td-btn td-btn-ghost" onClick={() => cat.refetch()} data-testid="button-retry-catalog"><RefreshCw size={13} /> Reintentar</button></div>}
       {cat.data && (
         <>
-          <p className="td-mono text-[11px]" data-testid="text-catalog-version">Versión {cat.data.version}</p>
+          <p className="td-mono text-[11px]" data-testid="text-catalog-version">VersiOn {cat.data.version}</p>
           <p className="text-[12px]" style={{ color: "hsl(var(--td-sodium))" }}>{cat.data.warning}</p>
-          <p className="text-[11px]" style={{ color: "hsl(var(--td-dim))" }}>RNID e ICCS se muestran por separado. No existe correspondencia inferida entre sistemas, ni catálogo de Interpol, ni pretensión de exhaustividad legal.</p>
+          <p className="text-[11px]" style={{ color: "hsl(var(--td-dim))" }}>RNID e ICCS se muestran por separado. No existe correspondencia inferida entre sistemas, ni catalogo de Interpol, ni pretensiOn de exhaustividad legal.</p>
           <details className="lg-disc">
             <summary className="td-label">Fuentes · {cat.data.sources.length}</summary>
             <ul className="space-y-2 mt-2">
@@ -37,7 +37,7 @@ export function CatalogBrowser() {
             </ul>
           </details>
           <div className="flex flex-wrap gap-2">
-            <input className="lg-input flex-1 min-w-[160px]" placeholder="Buscar código o categoría" value={q} onChange={(e) => setQ(e.target.value)} data-testid="input-catalog-search" />
+            <input className="lg-input flex-1 min-w-[160px]" placeholder="Buscar cOdigo o categoria" value={q} onChange={(e) => setQ(e.target.value)} data-testid="input-catalog-search" />
             {(["all", "RNID", "ICCS"] as const).map((s) => (
               <button key={s} className="td-chip" aria-pressed={sys === s} onClick={() => setSys(s)} data-testid={`button-catalog-${s}`}>{s === "all" ? "Todos" : s}</button>
             ))}

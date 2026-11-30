@@ -1,11 +1,11 @@
-import { Link, useParams } from "wouter";
+﻿import { Link, useParams } from "wouter";
 import { useGetOnboardingPolicy, getGetOnboardingPolicyQueryKey } from "@workspace/api-client-react";
 import { ArrowLeft, RefreshCw } from "lucide-react";
 import "@/styles/global-command.css";
 import { errorMessage } from "@/components/global/utils";
 import { DISCLAIMER, useDocumentTitle } from "@/lib/session";
 
-const SECTIONS = { terminos: "Términos de uso", privacidad: "Aviso de privacidad", aviso: "Aviso legal" } as const;
+const SECTIONS = { terminos: "Terminos de uso", privacidad: "Aviso de privacidad", aviso: "Aviso legal" } as const;
 type Section = keyof typeof SECTIONS;
 
 export default function Legal() {
@@ -27,7 +27,7 @@ export default function Legal() {
             : policy.isError ? <div role="alert" className="space-y-2"><p style={{ color: "hsl(var(--gc-rose))" }}>{errorMessage(policy.error)}</p>
                 <button className="gc-btn gc-btn-ghost" onClick={() => policy.refetch()} data-testid="button-retry-policy"><RefreshCw size={14} /> Reintentar</button></div>
             : <>
-                <p className="gc-label">Versión {policy.data!.version}</p>
+                <p className="gc-label">VersiOn {policy.data!.version}</p>
                 <div className="text-[14.5px] leading-relaxed whitespace-pre-wrap" data-testid="text-legal-body">{text}</div>
                 {section === "privacidad" && <div className="text-[13.5px] whitespace-pre-wrap" style={{ color: "hsl(var(--gc-dim))" }}>{policy.data!.biometricNotice}</div>}
               </>}

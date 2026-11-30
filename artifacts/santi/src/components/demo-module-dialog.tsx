@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+﻿import { useState, type CSSProperties } from "react";
 import { DEMO_MODULES, type DemoModuleId } from "./demo-modules";
 
 function localDateAndTime() {
@@ -29,18 +29,18 @@ export function DemoModuleDialog({
   const downloadDraft = () => {
     const text = [
       "BORRADOR DE DEMOSTRACIÓN — NO ES UN DOCUMENTO OFICIAL",
-      "No sustituye una denuncia, un IPH, una cadena de custodia ni asesoría jurídica.",
-      "No se envió a autoridades ni se transmitió a un servidor.",
+      "No sustituye una denuncia, un IPH, una cadena de custodia ni asesoria juridica.",
+      "No se enviO a autoridades ni se transmitiO a un servidor.",
       "",
-      `Categoría: ${module.category}`,
+      `Categoria: ${module.category}`,
       `Nombre o alias (opcional): ${alias || "No proporcionado"}`,
       `Fecha: ${date || "No proporcionada"}`,
       `Hora: ${time || "No proporcionada"}`,
-      `Ubicación manual: ${location || "No proporcionada"}`,
-      `Descripción no verificada: ${description || "No proporcionada"}`,
+      `UbicaciOn manual: ${location || "No proporcionada"}`,
+      `DescripciOn no verificada: ${description || "No proporcionada"}`,
       `Adjunto local (solo nombre): ${evidenceName || "Ninguno"}`,
       "",
-      "Generado localmente por una demostración. Verifica cualquier información con autoridades competentes.",
+      "Generado localmente por una demostraciOn. Verifica cualquier informaciOn con autoridades competentes.",
     ].join("\n");
     const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
     const link = document.createElement("a");
@@ -73,7 +73,7 @@ export function DemoModuleDialog({
         </header>
 
         <div role="note" style={{ padding: 10, marginBottom: 12, background: "rgba(255,193,7,.07)", border: "1px solid rgba(255,193,7,.2)", borderRadius: 8, color: "#E4C979", fontSize: 11, lineHeight: 1.5 }}>
-          Usa datos ficticios. No se solicita GPS ni se envía información a autoridades o servidores. El archivo adjunto solo se selecciona localmente; no se carga.
+          Usa datos ficticios. No se solicita GPS ni se envia informaciOn a autoridades o servidores. El archivo adjunto solo se selecciona localmente; no se carga.
         </div>
         <p style={{ color: "#8AAAC8", fontSize: 11, lineHeight: 1.55, margin: "0 0 12px" }}>{module.guidance}</p>
 
@@ -83,7 +83,7 @@ export function DemoModuleDialog({
             <input value={alias} onChange={(event) => setAlias(event.target.value)} maxLength={80} placeholder="Usa un alias ficticio" style={inputStyle} />
           </label>
           <label style={labelStyle}>
-            Ubicación manual (opcional)
+            UbicaciOn manual (opcional)
             <input value={location} onChange={(event) => setLocation(event.target.value)} maxLength={120} placeholder="Sector general o coordenadas de demo" style={inputStyle} />
           </label>
           <label style={labelStyle}>
@@ -97,8 +97,8 @@ export function DemoModuleDialog({
         </div>
 
         <label style={{ ...labelStyle, display: "block", marginTop: 9 }}>
-          Descripción no verificada
-          <textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={1500} rows={4} placeholder="Escribe una descripción ficticia para probar el formulario." style={{ ...inputStyle, resize: "vertical" }} />
+          DescripciOn no verificada
+          <textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={1500} rows={4} placeholder="Escribe una descripciOn ficticia para probar el formulario." style={{ ...inputStyle, resize: "vertical" }} />
         </label>
 
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10, flexWrap: "wrap" }}>
@@ -106,7 +106,7 @@ export function DemoModuleDialog({
             Adjuntar archivo (solo local)
             <input type="file" accept="image/*,.pdf,.txt" onChange={(event) => setEvidenceName(event.target.files?.[0]?.name ?? "")} style={{ display: "none" }} />
           </label>
-          <span style={{ color: "#7189A0", fontSize: 10, overflowWrap: "anywhere" }}>{evidenceName || "No se seleccionó archivo"}</span>
+          <span style={{ color: "#7189A0", fontSize: 10, overflowWrap: "anywhere" }}>{evidenceName || "No se seleccionO archivo"}</span>
         </div>
 
         <footer style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16, flexWrap: "wrap" }}>
@@ -129,7 +129,7 @@ export function PanicDemoDialog({ onClose }: { onClose: () => void }) {
       <section role="dialog" aria-modal="true" aria-labelledby="panic-demo-title" style={{ width: "min(460px,100%)", background: "#120817", border: "1px solid rgba(233,30,140,.55)", borderRadius: 16, padding: 22, boxShadow: "0 0 35px rgba(233,30,140,.16)" }}>
         <div style={{ fontFamily: "'Orbitron',monospace", color: "#F48FB1", fontSize: 14, fontWeight: 700 }} id="panic-demo-title">SIMULACIÓN · CÓDIGO VIOLETA</div>
         <p style={{ color: "#D6C4D0", fontSize: 12, lineHeight: 1.65 }}>
-          No solicita ubicación, no vibra ni reproduce sirenas, no contacta a unidades o autoridades y no envía alertas a nadie.
+          No solicita ubicaciOn, no vibra ni reproduce sirenas, no contacta a unidades o autoridades y no envia alertas a nadie.
         </p>
         <p style={{ color: "#FFD6E5", fontSize: 12, lineHeight: 1.65, fontWeight: 600 }}>
           No uses esta demo para pedir ayuda real. Si existe peligro inmediato, llama al 911 directamente.

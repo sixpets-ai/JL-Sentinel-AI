@@ -1,6 +1,6 @@
-/**
+﻿/**
  * ApiStatusBar.tsx
- * Semáforo en tiempo real de Gemini, Watsonx e IBM Telegram.
+ * Semaforo en tiempo real de Gemini, Watsonx e IBM Telegram.
  * Se monta en la esquina superior izquierda de la app (fija, no invasiva).
  */
 import React, { useState } from "react";
@@ -148,7 +148,7 @@ const DetailPanel: React.FC<{ services: ServiceHealth[]; onRefresh: () => void }
           </p>
           {svc.lastCheck && (
             <p style={{ fontSize: 7, color: "#2a4a3a", margin: "2px 0 0", fontFamily: "monospace" }}>
-              Última verificación: {new Date(svc.lastCheck).toLocaleTimeString("es-MX")}
+              Última verificaciOn: {new Date(svc.lastCheck).toLocaleTimeString("es-MX")}
             </p>
           )}
         </div>

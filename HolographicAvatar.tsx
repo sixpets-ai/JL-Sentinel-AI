@@ -1,114 +1,234 @@
-// HolographicAvatar.tsx — SANTI NEXUS v5.0 — THREE.JS 3D
-// Nivel cinematográfico: Blade Runner / Ex Machina / Soul Machines
-import React, { useEffect, useRef } from "react";
+import React, { useRef, useEffect, useState, useMemo, Suspense } from "react";
+import { Canvas, useFrame, useLoader } from "@react-three/fiber";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as THREE from "three";
 
-interface HolographicAvatarProps {
-  agentId: string; agentColor: string; isSpeaking: boolean; isListening?: boolean; size?: number;
-}
-
-const AGENT_CFG: Record<string, { geoType: string; rings: number; pts: number; scale: number }> = {
-  SANTI:       { geoType: "icosahedron", rings: 4, pts: 800, scale: 1.0 },
-  LORENA:      { geoType: "sphere",      rings: 3, pts: 600, scale: 0.9 },
-  JOSEMANUEL:  { geoType: "octahedron",  rings: 4, pts: 700, scale: 1.0 },
-  MAXIMILIANO: { geoType: "torus",       rings: 5, pts: 900, scale: 1.1 },
-  EMILIANO:    { geoType: "octahedron",  rings: 3, pts: 650, scale: 0.95 },
-  KATERINE:    { geoType: "sphere",      rings: 3, pts: 600, scale: 0.88 },
-  SANTIAGO:    { geoType: "icosahedron", rings: 4, pts: 750, scale: 1.0 },
+const PALETA: Record<string, THREE.Color> = {
+  SANTI:       new THREE.Color(0x00aaff),
+  LORENA:      new THREE.Color(0x00ff88),
+  JOSEMANUEL:  new THREE.Color(0xff8800),
+  MAXIMILIANO: new THREE.Color(0xaa44ff),
+  EMILIANO:    new THREE.Color(0xffcc00),
+  KATERINE:    new THREE.Color(0xff44aa),
+  SANTIAGO:    new THREE.Color(0x44ffcc),
 };
 
-export default function HolographicAvatar({ agentId, agentColor, isSpeaking, isListening = false, size = 300 }: HolographicAvatarProps) {
-  const mountRef = useRef<HTMLDivElement>(null);
-  const speakRef = useRef(isSpeaking);
-  const listenRef = useRef(isListening);
-  speakRef.current = isSpeaking;
-  listenRef.current = isListening;
+const vert = `
+attribute float aAlpha;
+attribute vec3  aScatter;
+uniform   float uT;
+uniform   float uAssembly;
+uniform   float uMouth;
+varying   float vA;
+varying   float vG;
+
+void main(){
+  vec3 p = mix(aScatter, position, uAssembly);
+  float mouth = step(-0.08, p.y)*(1.0-step(0.02,p.y))*step(-0.06,p.z)*(1.0-step(0.0,p.z));
+  p.y += mouth * uMouth * 0.015;
+  p.z -= mouth * uMouth * 0.008;
+  float ang = sin(uT*0.3)*0.07;
+  float c2=cos(ang),s2=sin(ang);
+  p.xz = vec2(c2*p.x-s2*p.z, s2*p.x+c2*p.z);
+  vA = aAlpha * uAssembly;
+  vG = mouth * uMouth;
+  gl_PointSize = clamp((mix(2.0,4.0,vG)) * (600.0 / (-modelViewMatrix[3][2] + 0.001)), 1.0, 8.0);
+  gl_Position  = projectionMatrix * modelViewMatrix * vec4(p,1.0);
+}
+`;
+
+const frag = `
+uniform vec3  uColor;
+varying float vA;
+varying float vG;
+void main(){
+  vec2  uv = gl_PointCoord - 0.5;
+  float d  = length(uv);
+  if(d > 0.5) discard;
+  float core  = 1.0 - smoothstep(0.0, 0.22, d);
+  float halo  = 1.0 - smoothstep(0.1,  0.5,  d);
+  float bloom = mix(halo * 0.7, core + halo*1.2, vG);
+  float scan  = 0.93 + 0.07*sin(gl_FragCoord.y * 3.14159 * 1.0);
+  gl_FragColor = vec4(uColor * bloom * scan, vA * bloom * scan);
+}
+`;
+
+function extractPoints(scene: THREE.Group, N: number): Float32Array {
+  const all: number[] = [];
+  scene.traverse((obj: any) => {
+    if (obj.isMesh) {
+      const geo = obj.geometry as THREE.BufferGeometry;
+      const pos = geo.attributes.position;
+      const mat = obj.matrixWorld;
+      for (let i = 0; i < pos.count; i++) {
+        const v = new THREE.Vector3(pos.getX(i), pos.getY(i), pos.getZ(i));
+        v.applyMatrix4(mat);
+        all.push(v.x, v.y, v.z);
+      }
+    }
+  });
+  if (all.length === 0) {
+    console.error("[HoloAvatar] GLB vacio - 0 vertices, usando esfera fallback");
+    for (let i = 0; i < N; i++) {
+      const th = Math.random() * Math.PI * 2;
+      const ph = Math.acos(2 * Math.random() - 1);
+      all.push(Math.sin(ph)*Math.cos(th), Math.cos(ph), Math.sin(ph)*Math.sin(th));
+    }
+  }
+  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity,minZ=Infinity,maxZ=-Infinity;
+  for (let i = 0; i < all.length; i+=3) {
+    if(all[i]<minX)minX=all[i]; if(all[i]>maxX)maxX=all[i];
+    if(all[i+1]<minY)minY=all[i+1]; if(all[i+1]>maxY)maxY=all[i+1];
+    if(all[i+2]<minZ)minZ=all[i+2]; if(all[i+2]>maxZ)maxZ=all[i+2];
+  }
+  const cx=(minX+maxX)/2, cy=(minY+maxY)/2, cz=(minZ+maxZ)/2;
+  const sx=maxX-minX, sy=maxY-minY, sz=maxZ-minZ;
+  const sc = 1.8 / Math.max(sx, sy, sz, 0.001);
+  console.log("[HoloAvatar] verts:", all.length/3, "bbox:", sx.toFixed(3), sy.toFixed(3), sz.toFixed(3), "scale:", sc.toFixed(4));
+  const out = new Float32Array(N * 3);
+  const src = all.length / 3;
+  for (let i = 0; i < N; i++) {
+    const j = Math.floor(Math.random() * src) * 3;
+    out[i*3]   = (all[j]   - cx) * sc + (Math.random()-0.5)*0.012;
+    out[i*3+1] = (all[j+1] - cy) * sc + (Math.random()-0.5)*0.012;
+    out[i*3+2] = (all[j+2] - cz) * sc + (Math.random()-0.5)*0.012;
+  }
+  return out;
+}
+
+interface PCProps { agente: string; mouthOpen: number; }
+
+function PointCloud({ agente, mouthOpen }: PCProps) {
+  const color = PALETA[agente] || PALETA["SANTI"];
+  const N = 18000;
+  const gltf = useLoader(GLTFLoader, "/head.glb");
+
+  const { geo, mat } = useMemo(() => {
+    gltf.scene.updateMatrixWorld(true);
+    const pts = extractPoints(gltf.scene, N);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pts.slice(), 3));
+    const sc = new Float32Array(N * 3);
+    for (let i = 0; i < N; i++) {
+      sc[i*3]=(Math.random()-0.5)*5; sc[i*3+1]=(Math.random()-0.5)*5; sc[i*3+2]=(Math.random()-0.5)*5;
+    }
+    geo.setAttribute("aScatter", new THREE.BufferAttribute(sc, 3));
+    const al = new Float32Array(N);
+    for (let i = 0; i < N; i++) al[i] = 0.55 + Math.random()*0.45;
+    geo.setAttribute("aAlpha", new THREE.BufferAttribute(al, 1));
+    const mat = new THREE.ShaderMaterial({
+      vertexShader: vert, fragmentShader: frag,
+      uniforms: {
+        uColor: { value: color.clone() }, uT: { value: 0 },
+        uAssembly: { value: 0 }, uMouth: { value: 0 }, uBreath: { value: 0 },
+      },
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+    return { geo, mat };
+  }, [gltf, color]);
+
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
+    const u = mat.uniforms;
+    u.uT.value = t;
+    u.uAssembly.value = Math.min(1, t / 3.5);
+    u.uMouth.value = THREE.MathUtils.lerp(u.uMouth.value, mouthOpen, 0.2);
+  });
+
+  // rotation Y=PI gira la cara hacia la camara (modelo Lee Perry Smith mira -Z)
+  return <points geometry={geo} material={mat} rotation={[0, Math.PI, 0]} />;
+}
+
+export interface HolographicAvatarProps {
+  agente?: string;
+  isHablando?: boolean;
+  audioRef?: React.RefObject<HTMLAudioElement | null>;
+}
+
+export const HolographicAvatar: React.FC<HolographicAvatarProps> = ({
+  agente = "SANTI", isHablando = false, audioRef,
+}) => {
+  const color  = PALETA[agente] || PALETA["SANTI"];
+  const hex    = "#" + color.getHexString();
+  const nombre = agente.charAt(0) + agente.slice(1).toLowerCase();
+  const [mouthOpen, setMouthOpen] = useState(0);
+  const analyserRef  = useRef<AnalyserNode|null>(null);
+  const rafRef       = useRef<number>(0);
+  const audioCtxRef  = useRef<AudioContext|null>(null);
+  const srcRef       = useRef<MediaElementAudioSourceNode|null>(null);
 
   useEffect(() => {
-    const mount = mountRef.current;
-    if (!mount) return;
-    const cfg = AGENT_CFG[agentId] || AGENT_CFG.SANTI;
-    const color = new THREE.Color(agentColor);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
-    renderer.setSize(size, size);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setClearColor(0x000000, 0);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.4;
-    mount.appendChild(renderer.domElement);
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-    camera.position.set(0, 0, 5.5);
-    scene.add(new THREE.AmbientLight(color, 0.4));
-    const keyLight = new THREE.PointLight(color, 3, 12);
-    keyLight.position.set(2, 3, 3); scene.add(keyLight);
-    scene.add(new THREE.PointLight(0xffffff, 0.6, 10)).position.set(-3, -1, 2);
-    const rimLight = new THREE.PointLight(color, 2, 8);
-    rimLight.position.set(0, 0, -4); scene.add(rimLight);
-    let coreGeo: THREE.BufferGeometry;
-    if (cfg.geoType === "icosahedron") coreGeo = new THREE.IcosahedronGeometry(0.9 * cfg.scale, 1);
-    else if (cfg.geoType === "octahedron") coreGeo = new THREE.OctahedronGeometry(0.9 * cfg.scale, 0);
-    else if (cfg.geoType === "torus") coreGeo = new THREE.TorusGeometry(0.7 * cfg.scale, 0.28, 10, 48);
-    else coreGeo = new THREE.SphereGeometry(0.9 * cfg.scale, 48, 48);
-    const coreMat = new THREE.MeshPhongMaterial({ color, emissive: color, emissiveIntensity: 0.5, transparent: true, opacity: 0.18, side: THREE.DoubleSide });
-    const core = new THREE.Mesh(coreGeo, coreMat); scene.add(core);
-    const wire = new THREE.Mesh(coreGeo.clone(), new THREE.MeshBasicMaterial({ color, wireframe: true, transparent: true, opacity: 0.65 }));
-    wire.scale.setScalar(1.03); scene.add(wire);
-    const glowMat = new THREE.ShaderMaterial({
-      uniforms: { uColor: { value: new THREE.Vector3(color.r, color.g, color.b) }, uTime: { value: 0 } },
-      vertexShader: `varying vec3 vNormal; void main(){ vNormal=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-      fragmentShader: `uniform vec3 uColor; uniform float uTime; varying vec3 vNormal; void main(){ float f=pow(1.0-abs(dot(vNormal,vec3(0,0,1))),2.5); float p=0.75+0.25*sin(uTime*2.5); gl_FragColor=vec4(uColor*f*p,f*0.6); }`,
-      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide,
-    });
-    const glow = new THREE.Mesh(new THREE.SphereGeometry(1.15 * cfg.scale, 32, 32), glowMat); scene.add(glow);
-    const rings: THREE.Mesh[] = [];
-    for (let i = 0; i < cfg.rings; i++) {
-      const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.45 - i * 0.06 });
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.5 + i * 0.5, 0.014, 8, 128), mat);
-      ring.rotation.x = Math.PI / 2 + i * 0.45; ring.rotation.y = i * 0.7;
-      scene.add(ring); rings.push(ring);
-    }
-    const pGeo = new THREE.BufferGeometry();
-    const pPos = new Float32Array(cfg.pts * 3);
-    for (let i = 0; i < cfg.pts; i++) {
-      const th = Math.random()*Math.PI*2, ph = Math.acos(2*Math.random()-1), r = 1.3+Math.random()*2.8;
-      pPos[i*3]=r*Math.sin(ph)*Math.cos(th); pPos[i*3+1]=r*Math.sin(ph)*Math.sin(th); pPos[i*3+2]=r*Math.cos(ph);
-    }
-    pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
-    const pMat = new THREE.PointsMaterial({ color, size: 0.028, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false });
-    const particles = new THREE.Points(pGeo, pMat); scene.add(particles);
-    const scanMat = new THREE.ShaderMaterial({
-      uniforms: { uTime: { value: 0 }, uColor: { value: new THREE.Vector3(color.r, color.g, color.b) } },
-      vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-      fragmentShader: `uniform float uTime; uniform vec3 uColor; varying vec2 vUv; void main(){ float s=sin(vUv.y*150.0+uTime*4.0)*0.5+0.5; float e=smoothstep(0.0,0.08,vUv.x)*smoothstep(0.0,0.08,1.0-vUv.x)*smoothstep(0.0,0.08,vUv.y)*smoothstep(0.0,0.08,1.0-vUv.y); gl_FragColor=vec4(uColor,s*e*0.07); }`,
-      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
-    });
-    const scanPlane = new THREE.Mesh(new THREE.PlaneGeometry(5, 5), scanMat);
-    scanPlane.position.z = -0.8; scene.add(scanPlane);
-    let t = 0, speakPhase = 0, animId = 0;
-    const animate = () => {
-      animId = requestAnimationFrame(animate); t += 0.016;
-      const speaking = speakRef.current, listening = listenRef.current;
-      if (speaking) speakPhase += 0.14;
-      core.rotation.y = t*0.35; core.rotation.x = Math.sin(t*0.25)*0.25;
-      wire.rotation.y = t*0.35; wire.rotation.x = Math.sin(t*0.25)*0.25;
-      const sc = speaking ? 1+Math.abs(Math.sin(speakPhase))*0.2 : 1+Math.sin(t*1.4)*0.03;
-      core.scale.setScalar(sc); wire.scale.setScalar(sc*1.03); glow.scale.setScalar(sc);
-      rings.forEach((ring,i) => {
-        ring.rotation.z += (0.004+i*0.002)*(speaking?2.8:1); ring.rotation.x += 0.001*(i%2?1:-1);
-        (ring.material as THREE.MeshBasicMaterial).opacity = speaking ? 0.3+Math.abs(Math.sin(speakPhase+i*1.2))*0.5 : 0.25+Math.sin(t*0.8+i)*0.12;
-        if (listening && i===rings.length-1) ring.scale.setScalar(1+Math.abs(Math.sin(t*3.5))*0.18);
-      });
-      particles.rotation.y += speaking?0.007:0.002; particles.rotation.x += 0.0005;
-      pMat.opacity = speaking?0.9:0.6; pMat.size = speaking?0.038:0.022;
-      (glowMat.uniforms.uTime as any).value = t; (scanMat.uniforms.uTime as any).value = t;
-      keyLight.intensity = speaking ? 2+Math.abs(Math.sin(speakPhase))*3 : 2+Math.sin(t*1.8)*0.4;
-      rimLight.intensity = speaking ? 1.5+Math.abs(Math.sin(speakPhase*1.3))*1.5 : 1.2;
-      renderer.render(scene, camera);
+    const data = new Uint8Array(128);
+    const loop = () => {
+      rafRef.current = requestAnimationFrame(loop);
+      if (!analyserRef.current || !isHablando) { setMouthOpen(v => Math.max(0, v*0.8)); return; }
+      analyserRef.current.getByteFrequencyData(data);
+      let sum = 0; for (let i=4;i<22;i++) sum+=data[i];
+      setMouthOpen(Math.min(1,(sum/18)/110));
     };
-    animate();
-    return () => { cancelAnimationFrame(animId); renderer.dispose(); if (mount.contains(renderer.domElement)) mount.removeChild(renderer.domElement); };
-  }, [agentId, agentColor, size]);
+    rafRef.current = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(rafRef.current);
+  }, [isHablando]);
 
-  return <div ref={mountRef} style={{ width: size, height: size, display: "block" }} />;
-}
+  useEffect(() => {
+    const audio = audioRef?.current;
+    if (!audio) return;
+    const onPlay = () => {
+      try {
+        if (!audioCtxRef.current) audioCtxRef.current = new AudioContext();
+        const ctx = audioCtxRef.current;
+        if (ctx.state==="suspended") ctx.resume();
+        if (!srcRef.current) {
+          const src = ctx.createMediaElementSource(audio);
+          const an  = ctx.createAnalyser();
+          an.fftSize=256; an.smoothingTimeConstant=0.65;
+          src.connect(an); an.connect(ctx.destination);
+          analyserRef.current=an; srcRef.current=src;
+        }
+      } catch(e){ console.warn("[HoloAvatar]",e); }
+    };
+    audio.addEventListener("play", onPlay);
+    return () => audio.removeEventListener("play", onPlay);
+  }, [audioRef]);
+
+  return (
+    <div style={{ width:"100%", height:"100%", position:"relative", background:"#000308", borderRadius:"12px", overflow:"hidden" }}>
+      <Canvas
+        camera={{ position:[0, 0, 2.2], fov:45, near:0.01, far:100 }}
+        gl={{ antialias:true, alpha:false, powerPreference:"high-performance" }}
+        style={{ width:"100%", height:"100%" }}
+        onCreated={({ gl }) => { console.log("[HoloAvatar] Canvas creado:", gl.domElement.width, "x", gl.domElement.height); }}
+      >
+        <color attach="background" args={["#000308"]} />
+        <Suspense fallback={null}>
+          <PointCloud agente={agente} mouthOpen={mouthOpen} />
+        </Suspense>
+      </Canvas>
+      <div style={{ position:"absolute", inset:0, pointerEvents:"none", display:"flex", flexDirection:"column", justifyContent:"space-between", padding:"14px 16px" }}>
+        <div style={{ display:"flex", justifyContent:"space-between" }}>
+          <span style={{ fontSize:"10px", letterSpacing:"3px", color:hex, fontFamily:"monospace", opacity:0.8, textShadow:`0 0 8px ${hex}` }}>&#9670; AGENTE IA &middot; SSPC</span>
+          <span style={{ fontSize:"9px", letterSpacing:"2px", color:hex, fontFamily:"monospace", opacity:0.6 }}>{isHablando ? "● TRANSMITIENDO" : "○ EN ESPERA"}</span>
+        </div>
+        <div style={{ textAlign:"center" }}>
+          <div style={{ fontSize:"22px", fontWeight:700, letterSpacing:"6px", color:hex, fontFamily:"monospace", textShadow:`0 0 20px ${hex}, 0 0 40px ${hex}66` }}>{nombre}</div>
+          <div style={{ fontSize:"9px", letterSpacing:"4px", color:hex, fontFamily:"monospace", opacity:0.5, marginTop:"2px" }}>COMANDANTE IA &middot; NEXUS</div>
+        </div>
+        <div style={{ display:"flex", justifyContent:"space-between" }}>
+          {["SYS:OK","ENC:AES","NET:SSPC"].map(t => (
+            <span key={t} style={{ fontSize:"8px", letterSpacing:"2px", color:hex, fontFamily:"monospace", opacity:0.5 }}>{t}</span>
+          ))}
+        </div>
+      </div>
+      {[
+        {top:0,left:0,borderTop:`2px solid ${hex}`,borderLeft:`2px solid ${hex}`},
+        {top:0,right:0,borderTop:`2px solid ${hex}`,borderRight:`2px solid ${hex}`},
+        {bottom:0,left:0,borderBottom:`2px solid ${hex}`,borderLeft:`2px solid ${hex}`},
+        {bottom:0,right:0,borderBottom:`2px solid ${hex}`,borderRight:`2px solid ${hex}`},
+      ].map((s,i)=>(
+        <div key={i} style={{ position:"absolute", width:16, height:16, opacity:0.7, ...s }} />
+      ))}
+    </div>
+  );
+};
+
+export default HolographicAvatar;

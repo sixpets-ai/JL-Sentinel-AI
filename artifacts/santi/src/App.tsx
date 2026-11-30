@@ -1,4 +1,4 @@
-import { Link, Route, Switch } from "wouter";
+﻿import { Link, Route, Switch } from "wouter";
 import { lazy, Suspense } from "react";
 import type { ComponentType } from "react";
 import SantiCommand from "@/pages/santi-command";
@@ -24,10 +24,10 @@ function Loading({ label }: { label: string }) {
   return <div role="status" style={{ padding: 32, color: "#7fd8dc", background: "#081019", minHeight: "100dvh" }}>{label}</div>;
 }
 function DemoWithLoading() {
-  return <Suspense fallback={<div role="status" style={{padding:32,color:"#ffb057",background:"#0b0918",minHeight:"100dvh"}}>Cargando demo táctica…</div>}><TacticalDemo /></Suspense>;
+  return <Suspense fallback={<div role="status" style={{padding:32,color:"#ffb057",background:"#0b0918",minHeight:"100dvh"}}>Cargando demo tactica…</div>}><TacticalDemo /></Suspense>;
 }
 function GlobalWithLoading() {
-  return <Suspense fallback={<div role="status" style={{padding:32,color:"#C8A84B",background:"#000509",minHeight:"100dvh"}}>Cargando Centro Global…</div>}><GlobalCommand /><Link href="/demo" data-testid="link-demo-global" style={demoLinkStyle}>Demo táctica</Link><Link href="/transparencia" data-testid="link-transparencia-global" style={{ ...demoLinkStyle, left: 150, color: "#bff5e4", borderColor: "rgba(80,220,180,.5)" }}>Transparencia</Link><PortalEntryLink style={portalLinkStyle} /></Suspense>;
+  return <Suspense fallback={<div role="status" style={{padding:32,color:"#C8A84B",background:"#000509",minHeight:"100dvh"}}>Cargando Centro Global…</div>}><GlobalCommand /><Link href="/demo" data-testid="link-demo-global" style={demoLinkStyle}>Demo tactica</Link><Link href="/transparencia" data-testid="link-transparencia-global" style={{ ...demoLinkStyle, left: 150, color: "#bff5e4", borderColor: "rgba(80,220,180,.5)" }}>Transparencia</Link><PortalEntryLink style={portalLinkStyle} /></Suspense>;
 }
 function TransparenciaWithLoading() {
   return <Suspense fallback={<div role="status" style={{padding:32,color:"#7ee8c8",background:"#0b0918",minHeight:"100dvh"}}>Cargando transparencia…</div>}><Transparencia /></Suspense>;

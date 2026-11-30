@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+﻿import type { CSSProperties, ReactNode } from "react";
 import { Link, Redirect, useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLogoutGlobalUser } from "@workspace/api-client-react";
@@ -26,7 +26,7 @@ export function PortalShell({ user, title, kicker, children }: { user: GlobalUse
           <p className="gc-label">{kicker}</p>
           <h1 className="gc-display text-xl font-bold leading-tight">{title}</h1>
         </div>
-        <nav className="flex flex-wrap gap-1.5 md:ml-6" aria-label="Navegación por rol">
+        <nav className="flex flex-wrap gap-1.5 md:ml-6" aria-label="NavegaciOn por rol">
           {navFor(user.role).map((n) => (
             <Link key={n.href} href={n.href} className="gc-chip no-underline" aria-pressed={location === n.href} data-testid={`link-nav-${n.label.toLowerCase().replace(/\s+/g, "-")}`}>{n.label}</Link>
           ))}
@@ -36,10 +36,10 @@ export function PortalShell({ user, title, kicker, children }: { user: GlobalUse
           <button className="gc-btn gc-btn-ghost" onClick={() => logout.mutate()} disabled={logout.isPending} data-testid="button-logout"><LogOut size={14} /> Salir</button>
         </div>
       </header>
-      {logout.isError && <p role="alert" className="px-4 py-2 text-[13px]" style={{ color: "hsl(var(--gc-rose))" }}>{errorMessage(logout.error, "No se pudo cerrar la sesión.")}</p>}
+      {logout.isError && <p role="alert" className="px-4 py-2 text-[13px]" style={{ color: "hsl(var(--gc-rose))" }}>{errorMessage(logout.error, "No se pudo cerrar la sesiOn.")}</p>}
       <p className="mx-4 mt-3 px-3 py-2 rounded-lg text-[12.5px]" role="note" data-testid="text-disclaimer"
         style={{ background: "hsl(var(--gc-amber) / .08)", border: "1px solid hsl(var(--gc-amber) / .3)", color: "hsl(var(--gc-amber))" }}>
-        <strong>{DISCLAIMER}</strong> Ejercicio simulado: unidades, posiciones y elementos son ficticios. No se despacha policía real.
+        <strong>{DISCLAIMER}</strong> Ejercicio simulado: unidades, posiciones y elementos son ficticios. No se despacha policia real.
       </p>
       <main className="p-4">{children}</main>
     </div>

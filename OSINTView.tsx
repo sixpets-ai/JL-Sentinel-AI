@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+﻿import React, { useEffect, useRef } from "react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
@@ -64,7 +64,7 @@ export const OSINTView = () => {
           <div style={{ background: "rgba(0,255,200,0.1)", padding: 10, borderRadius: 6, border: "1px solid #00ffcc" }}><p style={{ margin: 0, fontSize: 10, color: "#8aa" }}>Operativos</p><p style={{ margin: 0, fontSize: 16, color: "#00ffcc", fontWeight: "bold" }}>142</p></div>
           <div style={{ background: "rgba(0,255,200,0.1)", padding: 10, borderRadius: 6, border: "1px solid #00ffcc" }}><p style={{ margin: 0, fontSize: 10, color: "#8aa" }}>Ahorro Comb.</p><p style={{ margin: 0, fontSize: 16, color: "#00ffcc", fontWeight: "bold" }}>2.4M L</p></div>
         </div>
-        <h3 style={{ color: "#ff1744", fontSize: 13 }}>🎯 PLANES OPERATIVOS</h3>
+        <h3 style={{ color: "#ff1744", fontSize: 13 }}> PLANES OPERATIVOS</h3>
         <div style={{ borderLeft: "3px solid #ff1744", paddingLeft: 10, marginBottom: 15 }}>
           <p style={{ margin: 0, fontWeight: "bold", fontSize: 12 }}>Operativo "Tormenta"</p>
           <p style={{ margin: "3px 0", fontSize: 10, color: "#8aa" }}>Zona: Sierra de Tamaulipas</p>

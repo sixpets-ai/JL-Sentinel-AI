@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import "leaflet/dist/leaflet.css";
@@ -18,7 +18,7 @@ L.Icon.Default.mergeOptions({
 
 const queryClient = new QueryClient();
 
-// ── ErrorBoundary — atrapa cualquier excepción de render ─────────────────────
+// ── ErrorBoundary — atrapa cualquier excepciOn de render ─────────────────────
 class ErrorBoundary extends React.Component<
   { children: React.ReactNode },
   { error: Error | null }

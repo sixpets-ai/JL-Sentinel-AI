@@ -211,8 +211,8 @@ const SabanaAnalyzer: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <MapContainer key={`map-${Date.now()}`} center={center} zoom={13} style={{height:"calc(100vh - 220px)",width:"100%"}} attributionControl={false}>
-                <TileLayer url='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'  maxZoom={19}/>
+              <MapContainer key={`map-${Date.now()}`} center={center} zoom={13} style={{height:"calc(100vh - 220px)",width:"100%",filter:"brightness(0.85) saturate(1.2)"}} attributionControl={false}>
+                <TileLayer url='https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png' attribution='CartoDB' maxZoom={19} subdomains='abcd'/>
                 {filtered.map((r,i)=>(
                   <React.Fragment key={i}>
                     {icon && (
@@ -243,7 +243,7 @@ const SabanaAnalyzer: React.FC = () => {
         {tab==='graph' && (
           <div style={{height:'100%',display:'flex',flexDirection:'column'}}>
             <div style={{padding:'8px 16px',fontSize:9,color:'#3a6a5a',borderBottom:'1px solid rgba(0,255,200,0.06)'}}>
-              RED TECNICA â€” {graph.nodes.length} nodos Â· {graph.links.length} enlaces
+              RED TECNICA â€” {graph.nodes.length} nodos · {graph.links.length} enlaces
             </div>
             <div style={{flex:1,overflow:'hidden'}}>
               {graph.nodes.length===0 ? (

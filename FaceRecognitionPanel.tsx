@@ -1,4 +1,4 @@
-/**
+﻿﻿/**
  * FaceRecognitionPanel.tsx — SANTI NEXUS
  * ─────────────────────────────────────────────────────────────────────────────
  * M3: Reconocimiento Facial simulado + Control de Detenidos
@@ -31,10 +31,10 @@ interface Detainee {
 
 // ── Simulated DB — realistic aliases linked to crimes ─────────────────────────
 const SIM_DB: Array<{ alias: string; crime: string; source: string; riskLevel: ScanResult["riskLevel"]; riskColor: string }> = [
-  { alias: "El Kevin",     crime: "Homicidio Calificado · Extorsión",  source: "RENAPO / Facebook",     riskLevel: "CRÍTICO", riskColor: "#ff1744" },
-  { alias: "El Brayan",    crime: "Narcomenudeo · Portación de arma",  source: "Instagram / SEIDO",     riskLevel: "ALTO",    riskColor: "#ff6d00" },
-  { alias: "La Jaroza",    crime: "Extorsión · Lavado de dinero",      source: "TikTok / FGR",           riskLevel: "ALTO",    riskColor: "#ff6d00" },
-  { alias: "El Diablo",    crime: "Secuestro · Privación ilegal",      source: "Telegram / FEADS",       riskLevel: "CRÍTICO", riskColor: "#ff1744" },
+  { alias: "El Kevin",     crime: "Homicidio Calificado · ExtorsiOn",  source: "RENAPO / Facebook",     riskLevel: "CRÍTICO", riskColor: "#ff1744" },
+  { alias: "El Brayan",    crime: "Narcomenudeo · PortaciOn de arma",  source: "Instagram / SEIDO",     riskLevel: "ALTO",    riskColor: "#ff6d00" },
+  { alias: "La Jaroza",    crime: "ExtorsiOn · Lavado de dinero",      source: "TikTok / FGR",           riskLevel: "ALTO",    riskColor: "#ff6d00" },
+  { alias: "El Diablo",    crime: "Secuestro · PrivaciOn ilegal",      source: "Telegram / FEADS",       riskLevel: "CRÍTICO", riskColor: "#ff1744" },
   { alias: "La Chuleta",   crime: "Robo calificado · Lesiones",        source: "WhatsApp / SSPC",        riskLevel: "MEDIO",   riskColor: "#c8a84b" },
   { alias: "El Pantera",   crime: "Amenazas · Abuso de autoridad",     source: "Redes sociales",         riskLevel: "MEDIO",   riskColor: "#c8a84b" },
   { alias: "Desconocido",  crime: "Sin antecedentes en base de datos", source: "RENAPO",                 riskLevel: "BAJO",    riskColor: "#00e676" },
@@ -105,7 +105,7 @@ function newDetaineeId() {
 const SCAN_PHASES = [
   { pct: 12, label: "Inicializando red neuronal…" },
   { pct: 28, label: "Detectando puntos faciales (68 landmarks)…" },
-  { pct: 47, label: "Vectorizando características biométricas…" },
+  { pct: 47, label: "Vectorizando caracteristicas biometricas…" },
   { pct: 64, label: "Consultando RENAPO / INTERPOL…" },
   { pct: 81, label: "Cruzando con redes sociales TikTok/IG…" },
   { pct: 93, label: "Verificando base de datos penal nacional…" },
@@ -177,7 +177,7 @@ export const FaceRecognitionPanel: React.FC = () => {
         timestamp: new Date().toISOString(),
       });
       setProgress(100);
-      setPhaseLabel("✅ Análisis completado");
+      setPhaseLabel("✅ Analisis completado");
       setScanPhase("done");
     }, 2500);
 
@@ -245,7 +245,7 @@ export const FaceRecognitionPanel: React.FC = () => {
               fontFamily: "monospace", fontSize: 9, letterSpacing: "1px",
             }}
           >
-            {t === "scan" ? "🔎 RECONOCIMIENTO FACIAL" : `📋 DETENIDOS (${detainees.length})`}
+            {t === "scan" ? " RECONOCIMIENTO FACIAL" : ` DETENIDOS (${detainees.length})`}
           </button>
         ))}
       </div>
@@ -254,7 +254,7 @@ export const FaceRecognitionPanel: React.FC = () => {
       {panelTab === "scan" && (
         <div style={{ flex: 1, overflowY: "auto", padding: "16px" }}>
           <p style={{ color: "#3a6a5a", fontSize: 9, marginBottom: 14, letterSpacing: "1px" }}>
-            Sube una foto del sospechoso. El sistema consultará la base de datos nacional y redes sociales.
+            Sube una foto del sospechoso. El sistema consultara la base de datos nacional y redes sociales.
           </p>
 
           {/* Upload button */}
@@ -264,7 +264,7 @@ export const FaceRecognitionPanel: React.FC = () => {
             background: "rgba(0,255,200,0.08)", border: "1px solid rgba(0,255,200,0.3)",
             color: "#00ffcc", fontSize: 10, letterSpacing: "1px",
           }}>
-            📷 SUBIR FOTO / CAPTURA
+             SUBIR FOTO / CAPTURA
             <input
               ref={fileRef}
               type="file"
@@ -335,7 +335,7 @@ export const FaceRecognitionPanel: React.FC = () => {
                   border: `2px solid ${scanResult.riskColor}50`,
                 }}>
                   <p style={{ color: scanResult.riskColor, fontSize: 9, letterSpacing: "2px", margin: "0 0 10px", fontWeight: "bold" }}>
-                    🔬 RESULTADO — BASE DE DATOS NACIONAL
+                     RESULTADO — BASE DE DATOS NACIONAL
                   </p>
                   {[
                     { label: "Coincidencia",   value: `${scanResult.match}%` },
@@ -369,7 +369,7 @@ export const FaceRecognitionPanel: React.FC = () => {
               background: "rgba(0,255,200,0.03)", border: "1px solid rgba(0,255,200,0.1)",
             }}>
               <p style={{ color: "#00ffcc", fontSize: 9, letterSpacing: "2px", margin: "0 0 10px" }}>
-                📋 REGISTRAR COMO DETENIDO
+                 REGISTRAR COMO DETENIDO
               </p>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 8 }}>
                 <input value={detFolio}   onChange={(e) => setDetFolio(e.target.value)}   placeholder="Folio del caso" style={inputSt} />
@@ -380,7 +380,7 @@ export const FaceRecognitionPanel: React.FC = () => {
                 background: "rgba(0,255,200,0.06)", border: "1px solid rgba(0,255,200,0.2)",
                 cursor: "pointer", fontSize: 9, color: "#00ffcc",
               }}>
-                {detImageUrl ? "✅ Foto del detenido cargada" : "📸 Subir foto del detenido"}
+                {detImageUrl ? "✅ Foto del detenido cargada" : " Subir foto del detenido"}
                 <input ref={detFileRef} type="file" accept="image/*" onChange={handleDetaineeUpload} style={{ display: "none" }} />
               </label>
               <button onClick={registerDetainee} style={{
@@ -400,7 +400,7 @@ export const FaceRecognitionPanel: React.FC = () => {
         <div style={{ flex: 1, overflowY: "auto", padding: "12px 14px" }}>
           {detainees.length === 0 ? (
             <p style={{ color: "#2a4a3a", fontSize: 9, marginTop: 40, textAlign: "center" }}>
-              Sin detenidos registrados. Usa la pestaña de Reconocimiento Facial.
+              Sin detenidos registrados. Usa la pestana de Reconocimiento Facial.
             </p>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+﻿import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useRequestCitizenUpload, useAppendCitizenEvidence, useGetOnboardingPolicy, getGetOnboardingPolicyQueryKey,
@@ -62,7 +62,7 @@ export function EvidenceUploader({ caseId, disabled }: { caseId: string; disable
         }
         setPhase("uploading");
         const res = await fetch(p.ticket.uploadURL, { method: "PUT", body: file, headers: { "Content-Type": file.type }, credentials: "omit" });
-        if (!res.ok) { p.ticket = null; throw new Error(`El almacenamiento rechazó la subida (${res.status}).`); }
+        if (!res.ok) { p.ticket = null; throw new Error(`El almacenamiento rechazO la subida (${res.status}).`); }
         p.uploaded = true;
       }
       setPhase("finalizing");
@@ -87,14 +87,14 @@ export function EvidenceUploader({ caseId, disabled }: { caseId: string; disable
       <p className="gc-label">Agregar evidencia privada</p>
       {unavailable ? (
         <p role="status" className="text-[12.5px]" style={{ color: "hsl(var(--gc-amber))" }} data-testid="text-storage-unavailable">
-          El almacenamiento privado no está disponible en este momento. No se aceptan archivos hasta que se restablezca; nada se guarda de forma simulada.
+          El almacenamiento privado no esta disponible en este momento. No se aceptan archivos hasta que se restablezca; nada se guarda de forma simulada.
         </p>
       ) : (
         <>
           <input ref={inputRef} type="file" className="gc-input pt-2.5" disabled={disabled || busy}
             accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,audio/mpeg,audio/wav,audio/ogg,audio/webm,audio/mp4"
             onChange={(e) => pick(e.target.files?.[0] ?? null)} data-testid="input-evidence-file" />
-          <p className="text-[11.5px]" style={{ color: "hsl(var(--gc-dim))" }}>Máx. 20 MB. Solo tú y personal autorizado pueden descargarla. El servidor recalcula el SHA-256 y verifica el tipo real.</p>
+          <p className="text-[11.5px]" style={{ color: "hsl(var(--gc-dim))" }}>Max. 20 MB. Solo tu y personal autorizado pueden descargarla. El servidor recalcula el SHA-256 y verifica el tipo real.</p>
           {file && (
             <div className="flex flex-wrap items-center gap-2 gc-mono text-[12px]">
               <span className="[overflow-wrap:anywhere]" data-testid="text-evidence-selected">{file.name} · {fmtBytes(file.size)}</span>

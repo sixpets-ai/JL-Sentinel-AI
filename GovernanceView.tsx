@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from "react";
+﻿﻿import React, { useState, useEffect } from "react";
 
 // ============================================================
 // GOVERNANCE VIEW — IBM Watson Governance / Responsible AI
-// Muestra métricas de IA Responsable en tiempo real
+// Muestra metricas de IA Responsable en tiempo real
 // Compatible con IBM OpenScale / Watson Governance
 // ============================================================
 
@@ -26,18 +26,18 @@ interface GovernanceAlert {
 const RISK_METRICS: RiskMetric[] = [
   {
     id: "bias",
-    name: "Sesgo Algorítmico",
+    name: "Sesgo Algoritmico",
     score: 12,
     status: "bajo",
-    description: "Desviación en predicciones por grupo demográfico",
-    ibmPrinciple: "Equidad & No Discriminación"
+    description: "DesviaciOn en predicciones por grupo demografico",
+    ibmPrinciple: "Equidad & No DiscriminaciOn"
   },
   {
     id: "drift",
     name: "Deriva del Modelo",
     score: 8,
     status: "bajo",
-    description: "Variación del modelo respecto a línea base original",
+    description: "VariaciOn del modelo respecto a linea base original",
     ibmPrinciple: "Confiabilidad & Robustez"
   },
   {
@@ -45,7 +45,7 @@ const RISK_METRICS: RiskMetric[] = [
     name: "Explicabilidad",
     score: 91,
     status: "bajo",
-    description: "Porcentaje de decisiones con justificación auditable",
+    description: "Porcentaje de decisiones con justificaciOn auditable",
     ibmPrinciple: "Transparencia & Explicabilidad"
   },
   {
@@ -53,15 +53,15 @@ const RISK_METRICS: RiskMetric[] = [
     name: "Equidad",
     score: 94,
     status: "bajo",
-    description: "Distribución equitativa de recursos y alertas",
-    ibmPrinciple: "Equidad & No Discriminación"
+    description: "DistribuciOn equitativa de recursos y alertas",
+    ibmPrinciple: "Equidad & No DiscriminaciOn"
   },
   {
     id: "privacy",
     name: "Privacidad de Datos",
     score: 97,
     status: "bajo",
-    description: "Protección de datos personales y sensibles",
+    description: "ProtecciOn de datos personales y sensibles",
     ibmPrinciple: "Privacidad & Seguridad"
   },
   {
@@ -69,18 +69,18 @@ const RISK_METRICS: RiskMetric[] = [
     name: "Control Humano",
     score: 100,
     status: "bajo",
-    description: "Supervisión humana en decisiones críticas",
-    ibmPrinciple: "Supervisión Humana"
+    description: "SupervisiOn humana en decisiones criticas",
+    ibmPrinciple: "SupervisiOn Humana"
   }
 ];
 
 const IBM_PRINCIPLES = [
-  { icon: "⚖️", name: "Equidad", desc: "Sin discriminación por raza, género o clase" },
-  { icon: "🔍", name: "Transparencia", desc: "Decisiones auditables y explicables" },
-  { icon: "🛡️", name: "Privacidad", desc: "Protección de datos personales" },
-  { icon: "🤝", name: "Inclusividad", desc: "Accesible para todos los ciudadanos" },
-  { icon: "👁️", name: "Supervisión", desc: "Humanos siempre en control final" },
-  { icon: "📋", name: "Responsabilidad", desc: "Trazabilidad completa de decisiones" }
+  { icon: "⚖️", name: "Equidad", desc: "Sin discriminaciOn por raza, genero o clase" },
+  { icon: "", name: "Transparencia", desc: "Decisiones auditables y explicables" },
+  { icon: "️", name: "Privacidad", desc: "ProtecciOn de datos personales" },
+  { icon: "", name: "Inclusividad", desc: "Accesible para todos los ciudadanos" },
+  { icon: "️", name: "SupervisiOn", desc: "Humanos siempre en control final" },
+  { icon: "", name: "Responsabilidad", desc: "Trazabilidad completa de decisiones" }
 ];
 
 function RiskGauge({ score, status }: { score: number; status: string }) {
@@ -132,7 +132,7 @@ export default function GovernanceView() {
       {
         id: "2",
         type: "explainability",
-        message: "91% de predicciones con justificación SHAP disponible",
+        message: "91% de predicciones con justificaciOn SHAP disponible",
         timestamp: new Date().toLocaleTimeString("es-MX"),
         severity: "info"
       }
@@ -141,7 +141,7 @@ export default function GovernanceView() {
 
     const initialLog = [
       `[${new Date().toLocaleTimeString("es-MX")}] Sistema iniciado — IBM Watson Governance activo`,
-      `[${new Date().toLocaleTimeString("es-MX")}] Conexión con watsonx.ai establecida`,
+      `[${new Date().toLocaleTimeString("es-MX")}] ConexiOn con watsonx.ai establecida`,
       `[${new Date().toLocaleTimeString("es-MX")}] Monitoreo de sesgo en tiempo real activado`,
       `[${new Date().toLocaleTimeString("es-MX")}] 6/6 servicios IBM verificados`
     ];
@@ -151,7 +151,7 @@ export default function GovernanceView() {
     const interval = setInterval(() => {
       setLastCheck(new Date().toLocaleTimeString("es-MX"));
       setAuditLog(prev => [
-        `[${new Date().toLocaleTimeString("es-MX")}] Verificación automática IBM OpenScale completada`,
+        `[${new Date().toLocaleTimeString("es-MX")}] VerificaciOn automatica IBM OpenScale completada`,
         ...prev.slice(0, 19)
       ]);
     }, 30000);
@@ -187,10 +187,10 @@ export default function GovernanceView() {
             IBM WATSON GOVERNANCE · RESPONSIBLE AI
           </div>
           <h1 style={{ margin: 0, fontSize: 22, color: C.cyan, fontWeight: 700 }}>
-            🛡️ Panel de Gobernanza IA
+            ️ Panel de Gobernanza IA
           </h1>
           <div style={{ fontSize: 11, color: C.dim, marginTop: 4 }}>
-            Última verificación: {lastCheck} · Motor: IBM OpenScale v3
+            Última verificaciOn: {lastCheck} · Motor: IBM OpenScale v3
           </div>
         </div>
 
@@ -211,7 +211,7 @@ export default function GovernanceView() {
         </div>
       </div>
 
-      {/* Métricas de riesgo */}
+      {/* Metricas de riesgo */}
       <div style={{
         display: "grid",
         gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
@@ -284,7 +284,7 @@ export default function GovernanceView() {
         </div>
       </div>
 
-      {/* Log de auditoría + Alertas */}
+      {/* Log de auditoria + Alertas */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
         {/* Alertas */}
         <div style={{
@@ -314,7 +314,7 @@ export default function GovernanceView() {
           )}
         </div>
 
-        {/* Log de auditoría */}
+        {/* Log de auditoria */}
         <div style={{
           padding: 16,
           background: C.card,

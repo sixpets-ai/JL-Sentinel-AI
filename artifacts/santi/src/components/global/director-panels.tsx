@@ -1,4 +1,4 @@
-import { useQueryClient } from "@tanstack/react-query";
+﻿import { useQueryClient } from "@tanstack/react-query";
 import {
   useGetGlobalGovernance, getGetGlobalGovernanceQueryKey,
   useListGlobalUsers, getListGlobalUsersQueryKey, useUpdateGlobalRole, GlobalRole,
@@ -17,7 +17,7 @@ export function GovernanceView({ g }: { g: GlobalGovernance }) {
       <span className="gc-badge" style={{ color: GOV_COLOR[g.status] }}>{g.status.replace("_", " ")}</span>
       <p>{g.detail}</p>
       {g.missing.length > 0 && <p className="gc-mono text-[11px]" style={{ color: "hsl(var(--gc-dim))" }}>Falta configurar: {g.missing.join(", ")}</p>}
-      {g.metrics && <p className="gc-mono text-[11px]" style={{ color: "hsl(var(--gc-dim))" }}>Métricas: {g.metrics}</p>}
+      {g.metrics && <p className="gc-mono text-[11px]" style={{ color: "hsl(var(--gc-dim))" }}>Metricas: {g.metrics}</p>}
       {g.runId && <p className="gc-mono text-[11px]">Run: {g.runId}</p>}
       <p className="gc-mono text-[11px]" style={{ color: "hsl(var(--gc-dim))" }}>Verificado {fmtTime(g.checkedAt)}</p>
     </div>
@@ -49,7 +49,7 @@ export function UsersPanel({ me }: { me: GlobalUser }) {
   });
   return (
     <section className="gc-glass p-4 space-y-3" aria-labelledby="users-h">
-      <h3 id="users-h" className="gc-label">Gestión de roles</h3>
+      <h3 id="users-h" className="gc-label">GestiOn de roles</h3>
       {q.isLoading && <div className="space-y-2">{[0, 1, 2].map((i) => <div key={i} className="gc-skel h-9" />)}</div>}
       {q.isError && (
         <div role="alert" className="text-[13px] space-y-2" style={{ color: "hsl(var(--gc-rose))" }}>
@@ -62,7 +62,7 @@ export function UsersPanel({ me }: { me: GlobalUser }) {
         <ul className="gc-scroll !max-h-[260px] space-y-1.5">
           {q.data.map((u) => (
             <li key={u.id} className="flex items-center justify-between gap-2 py-1.5 border-b" style={{ borderColor: "hsl(var(--gc-line) / .08)" }} data-testid={`row-user-${u.id}`}>
-              <span className="gc-mono text-[13px] truncate">{u.username}{u.id === me.id && " (tú)"}</span>
+              <span className="gc-mono text-[13px] truncate">{u.username}{u.id === me.id && " (tu)"}</span>
               <select
                 className="gc-input !w-auto !min-h-[34px] !text-[12px]"
                 value={u.role}

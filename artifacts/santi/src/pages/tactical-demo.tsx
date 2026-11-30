@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -20,12 +20,12 @@ import { ShieldCheck } from "lucide-react";
 import { generateHeatmap } from "@/lib/tactical-heat";
 import { portalFor } from "@/lib/session";
 
-const DISCLAIMER = "Plataforma de Inteligencia Preliminar. Requiere validación humana y respeto a los Derechos Humanos.";
+const DISCLAIMER = "Plataforma de Inteligencia Preliminar. Requiere validaciOn humana y respeto a los Derechos Humanos.";
 const fmt = (s: string) => { const d = new Date(s); return isNaN(d.getTime()) ? s : d.toLocaleString("es-MX", { dateStyle: "short", timeStyle: "short" }); };
 const byNewest = (a: TacticalAlert, b: TacticalAlert) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
 
 const REPORT_LABEL: Record<string, string> = { pending: "Informe pendiente", ready: "Informe listo", failed: "Informe fallido" };
-const ROUTE_LABEL: Record<string, string> = { not_required: "Sin ruta automática", ready: "Ruta simulada", failed: "Ruta fallida" };
+const ROUTE_LABEL: Record<string, string> = { not_required: "Sin ruta automatica", ready: "Ruta simulada", failed: "Ruta fallida" };
 
 export default function TacticalDemo() {
   const qc = useQueryClient();
@@ -33,7 +33,7 @@ export default function TacticalDemo() {
     const prev = document.title;
     const description = document.querySelector('meta[name="description"]');
     const prevDescription = description?.getAttribute("content") ?? "";
-    document.title = "SANTI · Demo táctica simulada";
+    document.title = "SANTI · Demo tactica simulada";
     description?.setAttribute("content", "Centro de mando SANTI: mapa de calor, correlaciones e informes preliminares de un ejercicio completamente simulado.");
     return () => { document.title = prev; description?.setAttribute("content", prevDescription); };
   }, []);
@@ -151,14 +151,14 @@ export default function TacticalDemo() {
         <Link href="/global" className="td-btn td-btn-ghost !min-h-[38px]" data-testid="link-back-global"><ArrowLeft size={15} /> Global</Link>
         <div className="min-w-0">
           <h1 className="td-display text-lg font-bold leading-none">SANTI<span style={{ color: "hsl(var(--td-uv))" }}>::</span>TÁCTICO</h1>
-          <p className="td-label mt-1">Escenario sintético · CDMX · solo demostración</p>
+          <p className="td-label mt-1">Escenario sintetico · CDMX · solo demostraciOn</p>
         </div>
-        <span className="td-badge" style={{ color: "hsl(var(--td-sodium))" }} data-testid="status-simulation">Simulación</span>
+        <span className="td-badge" style={{ color: "hsl(var(--td-sodium))" }} data-testid="status-simulation">SimulaciOn</span>
         <div className="ml-auto flex flex-wrap min-w-0 max-w-full items-center gap-2 td-mono text-[12px] [overflow-wrap:anywhere]">
           {session.isLoading ? <span className="td-skel h-6 w-28" /> : user ? (
             <span data-testid="text-user">{user.username} <span className="td-badge" style={{ color: "hsl(var(--td-uv))" }}>{user.role}</span></span>
           ) : (
-            <Link href="/global" className="td-btn td-btn-ghost !min-h-[38px]" data-testid="link-login"><LogIn size={14} /> Iniciar sesión</Link>
+            <Link href="/global" className="td-btn td-btn-ghost !min-h-[38px]" data-testid="link-login"><LogIn size={14} /> Iniciar sesiOn</Link>
           )}
         </div>
       </header>
@@ -178,15 +178,15 @@ export default function TacticalDemo() {
         {/* incidents */}
         <section className="td-glass p-3 min-w-0 td-rise order-2 lg:order-none" aria-labelledby="inc-h">
           <h2 id="inc-h" className="td-label px-1 mb-2">Incidentes ficticios · {incidents.length}</h2>
-          <label className="block px-1 mb-2 text-[11px]" style={{ color: "hsl(var(--td-dim))" }}>Filtro RNID (estadístico)
+          <label className="block px-1 mb-2 text-[11px]" style={{ color: "hsl(var(--td-dim))" }}>Filtro RNID (estadistico)
             <select className="td-select mt-1" value={rnid} onChange={(e) => changeRnid(e.target.value)} disabled={catalog.isLoading} data-testid="select-rnid-filter">
-              <option value="all">Todas las categorías</option>
+              <option value="all">Todas las categorias</option>
               {rnidEntries.map((e) => <option key={e.code} value={e.code}>{e.code} · {e.label}</option>)}
             </select>
           </label>
-          {catalog.isError && <p className="text-[11px] px-1 mb-2" style={{ color: "hsl(var(--td-rose))" }}>Catálogo no disponible; se muestran todos.</p>}
+          {catalog.isError && <p className="text-[11px] px-1 mb-2" style={{ color: "hsl(var(--td-rose))" }}>Catalogo no disponible; se muestran todos.</p>}
           {scenario.isLoading && <div className="space-y-2">{[0, 1, 2, 3, 4].map((i) => <div key={i} className="td-skel h-14" />)}</div>}
-          {data && incidents.length === 0 && <p className="text-sm p-3" style={{ color: "hsl(var(--td-dim))" }} data-testid="text-incidents-empty">{rnid === "all" ? "El escenario no contiene incidentes." : "Cero incidentes con esta categoría RNID. Es un resultado válido."}</p>}
+          {data && incidents.length === 0 && <p className="text-sm p-3" style={{ color: "hsl(var(--td-dim))" }} data-testid="text-incidents-empty">{rnid === "all" ? "El escenario no contiene incidentes." : "Cero incidentes con esta categoria RNID. Es un resultado valido."}</p>}
           <ul className="space-y-1">
             {sorted.map((inc) => (
               <li key={inc.id}>
@@ -209,7 +209,7 @@ export default function TacticalDemo() {
           <div className="td-glass p-2 td-rise">
             <div className="flex flex-wrap items-center gap-2 px-1 pb-2">
               <span className="td-label">Capas</span>
-              <button className="td-chip" aria-pressed={showHeat} onClick={() => setShowHeat((v) => !v)} data-testid="toggle-heat">Calor sintético</button>
+              <button className="td-chip" aria-pressed={showHeat} onClick={() => setShowHeat((v) => !v)} data-testid="toggle-heat">Calor sintetico</button>
               <span className="ml-auto flex items-center gap-1.5 td-mono text-[10px]" style={{ color: "hsl(var(--td-dim))" }} aria-hidden>
                 baja <span className="inline-block h-2 w-20 rounded" style={{ background: "linear-gradient(90deg, rgb(110,60,230), rgb(220,60,170), rgb(255,150,50), rgb(255,240,200))" }} /> alta
               </span>
@@ -218,23 +218,23 @@ export default function TacticalDemo() {
               <TacticalHeatMap incidents={incidents} heat={heat} showHeat={showHeat} selectedId={incidentId} onSelect={selectIncident} route={route} />
               {scenario.isLoading && <div className="absolute inset-0 td-skel !rounded-2xl z-[500]" aria-label="Cargando mapa" />}
             </div>
-            <p className="td-mono text-[10.5px] px-1 pt-2" style={{ color: "hsl(var(--td-dim))" }}>La intensidad agrega pesos sintéticos de demostración; no mide delito, riesgo ni personas.</p>
+            <p className="td-mono text-[10.5px] px-1 pt-2" style={{ color: "hsl(var(--td-dim))" }}>La intensidad agrega pesos sinteticos de demostraciOn; no mide delito, riesgo ni personas.</p>
           </div>
 
           <section className="td-glass p-3 td-rise" aria-labelledby="graph-h">
             <div className="flex items-center gap-2 mb-2">
               <Share2 size={14} style={{ color: "hsl(var(--td-uv))" }} />
-              <h2 id="graph-h" className="td-label">Grafo de líneas de indagación</h2>
+              <h2 id="graph-h" className="td-label">Grafo de lineas de indagaciOn</h2>
             </div>
-            <p className="text-[12px] mb-2" style={{ color: "hsl(var(--td-sodium))" }}>Las correlaciones son líneas de indagación ficticias, no evidencia.</p>
+            <p className="text-[12px] mb-2" style={{ color: "hsl(var(--td-sodium))" }}>Las correlaciones son lineas de indagaciOn ficticias, no evidencia.</p>
             <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-[minmax(0,1fr)_220px]">
               {!canOperate ? (
-                <div className="h-[200px] grid place-items-center text-sm text-center gap-2" data-testid="text-graph-restricted"><p style={{ color: "hsl(var(--td-dim))" }}>El grafo requiere sesión y rol analista, oficial o director.</p><Link href={user ? portalFor(user.role) : "/acceso"} className="td-btn td-btn-ghost">{user ? "Ir a mi portal" : "Iniciar sesión"}</Link></div>
+                <div className="h-[200px] grid place-items-center text-sm text-center gap-2" data-testid="text-graph-restricted"><p style={{ color: "hsl(var(--td-dim))" }}>El grafo requiere sesiOn y rol analista, oficial o director.</p><Link href={user ? portalFor(user.role) : "/acceso"} className="td-btn td-btn-ghost">{user ? "Ir a mi portal" : "Iniciar sesiOn"}</Link></div>
               ) : scenario.isLoading ? <div className="td-skel h-[340px]" /> : nodes.length === 0 ? (
                 <div className="h-[200px] grid place-items-center text-sm" style={{ color: "hsl(var(--td-dim))" }}>Sin nodos en el escenario.</div>
               ) : <SourceGraph nodes={nodes} edges={edges} selectedNodeId={nodeId} onSelectNode={selectNode} />}
               <div className="min-w-0" data-testid="panel-connections">
-                <p className="td-label mb-2">Inspección</p>
+                <p className="td-label mb-2">InspecciOn</p>
                 {!focusNode ? <p className="text-[12px]" style={{ color: "hsl(var(--td-dim))" }}>Toca un nodo para ver sus conexiones.</p> : (
                   <div className="space-y-2">
                     <p className="text-[13px] font-medium">{focusNode.label} <span className="td-mono text-[10px]" style={{ color: "hsl(var(--td-dim))" }}>· {focusNode.kind}</span></p>
@@ -263,19 +263,19 @@ export default function TacticalDemo() {
                 <p className="td-display text-lg leading-tight">{incident.title}</p>
                 <p className="td-mono text-[11px] mt-1" style={{ color: "hsl(var(--td-dim))" }}>Unidad ficticia {incident.unit} · {incident.lat.toFixed(3)}, {incident.lng.toFixed(3)}</p>
                 <p className="text-[12px] mt-1" style={{ color: "hsl(var(--td-dim))" }}>
-                  {incident.impact === "alto" ? "Impacto alto: incluirá ruta simulada automática e informe preliminar." : "Impacto medio/bajo: solo informe preliminar, sin ruta automática."}
+                  {incident.impact === "alto" ? "Impacto alto: incluira ruta simulada automatica e informe preliminar." : "Impacto medio/bajo: solo informe preliminar, sin ruta automatica."}
                 </p>
               </div>
             ) : <p className="text-[13px]" style={{ color: "hsl(var(--td-dim))" }}>Selecciona un incidente en la lista, el mapa o el grafo.</p>}
             {session.isLoading ? <div className="td-skel h-10" /> : !canOperate ? (
               <p className="text-[12px] flex items-start gap-2" style={{ color: "hsl(var(--td-dim))" }} data-testid="text-locked">
                 <Lock size={13} className="mt-0.5 shrink-0" />
-                {user ? "Tu rol (ciudadano) permite solo consulta. Generar alertas requiere rol oficial o director." : <span>Modo lectura anónimo. <Link href="/global" style={{ color: "hsl(var(--td-uv))" }}>Inicia sesión</Link> con rol oficial o director para generar alertas.</span>}
+                {user ? "Tu rol (ciudadano) permite solo consulta. Generar alertas requiere rol oficial o director." : <span>Modo lectura anOnimo. <Link href="/global" style={{ color: "hsl(var(--td-uv))" }}>Inicia sesiOn</Link> con rol oficial o director para generar alertas.</span>}
               </p>
             ) : (
               <>
                 <button className="td-btn w-full" onClick={runCreate} disabled={!incident || create.isPending} data-testid="button-create-alert">
-                  <Siren size={15} /> {create.isPending ? "Procesando simulación…" : "Generar alerta simulada"}
+                  <Siren size={15} /> {create.isPending ? "Procesando simulaciOn…" : "Generar alerta simulada"}
                 </button>
                 {create.isPending && <p className="td-mono text-[11px] td-pulse" role="status" style={{ color: "hsl(var(--td-sodium))" }}>Generando informe y ruta; puede tardar hasta 35 s.</p>}
                 {create.isError && <p role="alert" className="text-[12px]" style={{ color: "hsl(var(--td-rose))" }}>No se pudo crear la alerta: {errorMessage(create.error)}</p>}
@@ -294,7 +294,7 @@ export default function TacticalDemo() {
                   <button className="td-btn td-btn-ghost" onClick={() => alertsQ.refetch()} data-testid="button-retry-alerts">Reintentar</button>
                 </div>
               )}
-              {!alertsQ.isLoading && !alert && <p className="text-[12px]" style={{ color: "hsl(var(--td-dim))" }}>{incident ? "Este incidente aún no tiene alertas tuyas." : "Aún no has generado alertas."}</p>}
+              {!alertsQ.isLoading && !alert && <p className="text-[12px]" style={{ color: "hsl(var(--td-dim))" }}>{incident ? "Este incidente aun no tiene alertas tuyas." : "Aun no has generado alertas."}</p>}
               {alert && (
                 <div className="space-y-2" key={alert.id}>
                   <div className="flex flex-wrap items-center gap-2">
@@ -306,7 +306,7 @@ export default function TacticalDemo() {
                   </div>
                   <p className="td-mono text-[11px]" style={{ color: "hsl(var(--td-dim))" }}>{alert.incident.title} · {alert.unit} · {fmt(alert.createdAt)}</p>
                   {alert.reportStatus === "pending" && <div className="td-skel h-20" aria-label="Informe pendiente" />}
-                  {alert.reportStatus === "failed" && <p role="alert" className="text-[12px]" style={{ color: "hsl(var(--td-rose))" }}>La generación del informe falló.</p>}
+                  {alert.reportStatus === "failed" && <p role="alert" className="text-[12px]" style={{ color: "hsl(var(--td-rose))" }}>La generaciOn del informe fallO.</p>}
                   {alert.report && <div className="td-report" data-testid="text-report">{alert.report}</div>}
                   <div className="flex flex-wrap gap-2">
                     {alert.reportStatus !== "ready" && (
@@ -322,13 +322,13 @@ export default function TacticalDemo() {
                     <div className="pt-2 border-t space-y-1" style={{ borderColor: "hsl(var(--td-line) / .12)" }} data-testid="text-route">
                       <p className="td-label flex items-center gap-2"><RouteIcon size={12} /> Ruta simulada</p>
                       <p className="td-display text-3xl" style={{ color: "hsl(var(--td-uv))" }}>{alert.route.distanceKm.toFixed(2)} km</p>
-                      <p className="td-mono text-[11px]" style={{ color: "hsl(var(--td-dim))" }}>{alert.route.algorithm} · simulación clásica inspirada en cuántica, sin QPU</p>
+                      <p className="td-mono text-[11px]" style={{ color: "hsl(var(--td-dim))" }}>{alert.route.algorithm} · simulaciOn clasica inspirada en cuantica, sin QPU</p>
                       <ol className="list-decimal pl-5 text-[12px]">{alert.route.points.map((p, i) => <li key={i}>{p.name}</li>)}</ol>
                       <p className="text-[11px]" style={{ color: "hsl(var(--td-dim))" }}>{alert.route.disclaimer}</p>
                       {alert.incident.id !== incidentId && <button className="td-chip" onClick={() => selectAlert(alert.id)} data-testid="button-show-route">Mostrar en mapa</button>}
                     </div>
                   )}
-                  {alert.routeStatus === "failed" && <p className="text-[12px]" style={{ color: "hsl(var(--td-rose))" }}>La simulación de ruta falló para esta alerta.</p>}
+                  {alert.routeStatus === "failed" && <p className="text-[12px]" style={{ color: "hsl(var(--td-rose))" }}>La simulaciOn de ruta fallO para esta alerta.</p>}
                   <p className="text-[11px]" style={{ color: "hsl(var(--td-dim))" }}>{alert.disclaimer}</p>
                 </div>
               )}

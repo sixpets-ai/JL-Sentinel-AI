@@ -1,4 +1,4 @@
-﻿import { useState, useRef, useCallback, useEffect } from "react";
+﻿﻿import { useState, useRef, useCallback, useEffect } from "react";
 
 let _speechUnlocked = false;
 function unlockSpeech() {
@@ -12,26 +12,26 @@ function unlockSpeech() {
 const BASE = import.meta.env.VITE_IBM_BASE_URL || "http://localhost:3001";
 
 const AGENTES = [
-  { id:"SANTI",      nombre:"SANTI",      emoji:"ðŸ‘®", color:"#C8A84B", rol:"Comandante Nacional Â· IA TÃ¡ctica",           voz:"es-LA_JorgeV3Voice", pitch:0.80, rate:0.85, genero:"m" },
-  { id:"LORENA",     nombre:"LORENA",     emoji:"ðŸŒ¸", color:"#ff4fc8", rol:"Directora DDHH Â· AtenciÃ³n a VÃ­ctimas",       voz:"es-LA_SofiaV3Voice", pitch:1.05, rate:0.95, genero:"f" },
-  { id:"JOSEMANUEL", nombre:"JOSE MANUEL",emoji:"âš›",  color:"#00b0ff", rol:"CientÃ­fico de Datos Â· Motor CuÃ¡ntico Qiskit", voz:"es-LA_JorgeV3Voice", pitch:0.84, rate:0.90, genero:"m" },
-  { id:"MAXIMILIANO",nombre:"MAXI",       emoji:"ðŸ”Ž", color:"#9C27B0", rol:"Inteligencia Â· C2 Â· OSINT",                  voz:"es-LA_JorgeV3Voice", pitch:0.84, rate:0.87, genero:"m" },
-  { id:"EMILIANO",   nombre:"EMILIANO",   emoji:"âš”ï¸", color:"#1E88E5", rol:"Comandante TÃ¡ctico Â· Operaciones de Campo",  voz:"es-LA_JorgeV3Voice", pitch:0.88, rate:0.92, genero:"m" },
-  { id:"KATERINE",   nombre:"KATERINE",   emoji:"ðŸš¨", color:"#E91E8C", rol:"CÃ³digo Violeta Â· GestiÃ³n de Crisis",         voz:"es-LA_SofiaV3Voice", pitch:1.22, rate:0.83, genero:"f" },
-  { id:"SANTIAGO",   nombre:"SANTIAGO",   emoji:"ðŸ«", color:"#00897B", rol:"Escuela Segura Â· PrevenciÃ³n del Delito",     voz:"es-LA_JorgeV3Voice", pitch:0.96, rate:0.90, genero:"m" },
+  { id:"SANTI",      nombre:"SANTI",      emoji:"ðŸ‘®", color:"#C8A84B", rol:"Comandante Nacional · IA Tactica",           voz:"es-LA_JorgeV3Voice", pitch:0.80, rate:0.85, genero:"m" },
+  { id:"LORENA",     nombre:"LORENA",     emoji:"ðŸŒ¸", color:"#ff4fc8", rol:"Directora DDHH · AtenciOn a Victimas",       voz:"es-LA_SofiaV3Voice", pitch:1.05, rate:0.95, genero:"f" },
+  { id:"JOSEMANUEL", nombre:"JOSE MANUEL",emoji:"âš›",  color:"#00b0ff", rol:"Cientifico de Datos · Motor Cuantico Qiskit", voz:"es-LA_JorgeV3Voice", pitch:0.84, rate:0.90, genero:"m" },
+  { id:"MAXIMILIANO",nombre:"MAXI",       emoji:"ðŸ”Ž", color:"#9C27B0", rol:"Inteligencia · C2 · OSINT",                  voz:"es-LA_JorgeV3Voice", pitch:0.84, rate:0.87, genero:"m" },
+  { id:"EMILIANO",   nombre:"EMILIANO",   emoji:"âš”ï¸", color:"#1E88E5", rol:"Comandante Tactico · Operaciones de Campo",  voz:"es-LA_JorgeV3Voice", pitch:0.88, rate:0.92, genero:"m" },
+  { id:"KATERINE",   nombre:"KATERINE",   emoji:"ðŸš¨", color:"#E91E8C", rol:"Codigo Violeta · GestiOn de Crisis",         voz:"es-LA_SofiaV3Voice", pitch:1.22, rate:0.83, genero:"f" },
+  { id:"SANTIAGO",   nombre:"SANTIAGO",   emoji:"ðŸ«", color:"#00897B", rol:"Escuela Segura · PrevenciOn del Delito",     voz:"es-LA_JorgeV3Voice", pitch:0.96, rate:0.90, genero:"m" },
 ];
 
 const FALLBACKS: Record<string,string> = {
-  SANTI:      "SANTI en lÃ­nea. 1450 nodos OSINT activos. Â¿CuÃ¡l es su consulta tÃ¡ctica?",
-  LORENA:     "Lorena en lÃ­nea. EstÃ¡s en buenas manos. Protocolo ALBA disponible. Â¿QuÃ© necesitas?",
-  JOSEMANUEL: "JosÃ© Manuel en modo local. Motor cuÃ¡ntico Qiskit standby. 87.4% de certeza en prÃ³ximo anÃ¡lisis.",
-  MAXIMILIANO:"Maxi en local. Rastreo OSINT con 1450 nodos monitoreados. Listo para anÃ¡lisis.",
-  EMILIANO:   "Emiliano en local. Unidades desplegadas. Despliegue tÃ¡ctico autorizado bajo protocolo.",
-  KATERINE:   "Katerine en local. CÃ³digo Violeta en standby. Unidades de respuesta en alerta.",
+  SANTI:      "SANTI en linea. 1450 nodos OSINT activos. ¿Cual es su consulta tactica?",
+  LORENA:     "Lorena en linea. Estas en buenas manos. Protocolo ALBA disponible. ¿Que necesitas?",
+  JOSEMANUEL: "Jose Manuel en modo local. Motor cuantico Qiskit standby. 87.4% de certeza en prOximo analisis.",
+  MAXIMILIANO:"Maxi en local. Rastreo OSINT con 1450 nodos monitoreados. Listo para analisis.",
+  EMILIANO:   "Emiliano en local. Unidades desplegadas. Despliegue tactico autorizado bajo protocolo.",
+  KATERINE:   "Katerine en local. Codigo Violeta en standby. Unidades de respuesta en alerta.",
   SANTIAGO:   "Santiago en local. Programa Escuela Segura activo. 23 planteles monitoreados.",
 };
 
-const FIN_CONVERSACION = ["eso es todo","gracias","hasta luego","adiós","bye","hasta pronto","fin","terminar","cerrar","that's all","thank you","goodbye","hasta mañana","nos vemos"];
+const FIN_CONVERSACION = ["eso es todo","gracias","hasta luego","adiOs","bye","hasta pronto","fin","terminar","cerrar","that's all","thank you","goodbye","hasta manana","nos vemos"];
 
 const IDIOMAS = [
   { code:"es-MX", label:"ES Mexico",    flag:"MX" },
@@ -52,7 +52,7 @@ function useWatchdog(onRevive:()=>void) {
   },[]);
 }
 
-// â”€â”€ Avatar hologrÃ¡fico SVG â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// â”€â”€ Avatar holografico SVG â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const AvatarHolograma = ({ agente, isSpeaking, isListening, isThinking, modoChat }:
   { agente:any, isSpeaking:boolean, isListening:boolean, isThinking:boolean, modoChat:boolean }) => {
   const color = agente.color;
@@ -123,16 +123,16 @@ const AvatarHolograma = ({ agente, isSpeaking, isListening, isThinking, modoChat
           </clipPath>
         </defs>
 
-        {/* Fondo hologrÃ¡fico */}
+        {/* Fondo holografico */}
         <ellipse cx="70" cy="80" rx="62" ry="72" fill={`url(#fg${agente.id})`}/>
         <ellipse cx="70" cy="80" rx="62" ry="72" fill="none" stroke={color} strokeWidth="0.5" opacity="0.4"/>
 
-        {/* Scan line hologrÃ¡fico */}
+        {/* Scan line holografico */}
         <line x1="10" y1={scanY} x2="130" y2={scanY}
           stroke={color} strokeWidth="1" opacity="0.15"
           style={{transition:"none"}}/>
 
-        {/* Grid hologrÃ¡fico de fondo */}
+        {/* Grid holografico de fondo */}
         {[20,40,60,80,100,120].map(x=>(
           <line key={x} x1={x} y1="10" x2={x} y2="150" stroke={color} strokeWidth="0.3" opacity="0.06"/>
         ))}
@@ -238,7 +238,7 @@ const AvatarHolograma = ({ agente, isSpeaking, isListening, isThinking, modoChat
           IBM v4.1
         </text>
 
-        {/* LÃ­neas de datos laterales */}
+        {/* Lineas de datos laterales */}
         {[0,1,2,3].map(i=>(
           <rect key={i} x="10" y={30+i*8} width={8+Math.random()*15} height="2" rx="1"
             fill={color} opacity={isSpeaking?0.6:0.2}/>
@@ -269,7 +269,7 @@ const AvatarHolograma = ({ agente, isSpeaking, isListening, isThinking, modoChat
 };
 export const TacticalDashboard = () => {
   const [agente, setAgente] = useState(AGENTES[0]);
-  const [respuesta, setRespuesta] = useState("Sistema SANTI NEXUS v4.1 en lÃ­nea. 7 agentes IBM activos.");
+  const [respuesta, setRespuesta] = useState("Sistema SANTI NEXUS v4.1 en linea. 7 agentes IBM activos.");
   const [isListening, setIsListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isThinking, setIsThinking] = useState(false);
@@ -360,7 +360,7 @@ export const TacticalDashboard = () => {
     setEstados(e=>({...e,[ag.id]:"online"}));
     setIsThinking(false);
     await hablar(reply, ag);
-    // Ciclo continuo: si estÃ¡ en modo chat, vuelve a escuchar
+    // Ciclo continuo: si esta en modo chat, vuelve a escuchar
     if(cicloRef.current && !esFin(texto)){
       setTimeout(()=>{ if(cicloRef.current) escucharCiclo(ag); }, 400);
     } else if(esFin(texto)){
@@ -440,10 +440,10 @@ export const TacticalDashboard = () => {
 
   useWatchdog(()=>{
     setEstados(Object.fromEntries(AGENTES.map(a=>[a.id,"online"])));
-    setRespuesta("Sistema SANTI NEXUS recuperado. 7 agentes IBM en lÃ­nea.");
+    setRespuesta("Sistema SANTI NEXUS recuperado. 7 agentes IBM en linea.");
   });
 
-  const ACCESOS = ["Estado operativo","Incidentes activos","AnÃ¡lisis de riesgo","Protocolo de emergencia","Reporte OSINT","Escuela segura"];
+  const ACCESOS = ["Estado operativo","Incidentes activos","Analisis de riesgo","Protocolo de emergencia","Reporte OSINT","Escuela segura"];
 
   return (
     <div style={{width:"100%",height:"100%",background:"#030810",display:"flex",flexDirection:"column",fontFamily:"'Courier New',monospace",color:"#fff",overflow:"hidden"}}>
@@ -452,7 +452,7 @@ export const TacticalDashboard = () => {
       <div style={{padding:"8px 16px",borderBottom:"1px solid #C8A84B33",display:"flex",justifyContent:"space-between",alignItems:"center",background:"linear-gradient(90deg,rgba(200,168,75,0.08),transparent)"}}>
         <div>
           <div style={{color:"#C8A84B",fontWeight:"bold",fontSize:12,letterSpacing:3}}>â¬¡ SANTI NEXUS v4.1</div>
-          <div style={{color:"#ffffff33",fontSize:7,letterSpacing:2}}>CENTRO DE MANDO OPERATIVO Â· IBM WATSONX Â· 28 CEREBROS</div>
+          <div style={{color:"#ffffff33",fontSize:7,letterSpacing:2}}>CENTRO DE MANDO OPERATIVO · IBM WATSONX · 28 CEREBROS</div>
         </div>
         <div style={{display:"flex",alignItems:"center",gap:8}}>
           <div style={{position:"relative"}}>
@@ -493,7 +493,7 @@ export const TacticalDashboard = () => {
                 boxShadow:estados[a.id]==="online"?`0 0 5px ${a.color}`:"none"}}/>
               <span style={{fontSize:8,fontWeight:"bold",letterSpacing:1,color:agente.id===a.id?a.color:"#ffffff55"}}>{a.emoji} {a.id==="JOSEMANUEL"?"J.MANUEL":a.nombre}</span>
             </div>
-            <div style={{color:"#ffffff22",fontSize:6,letterSpacing:0.5,lineHeight:1.3,paddingLeft:9}}>{a.rol.split("Â·")[0].trim()}</div>
+            <div style={{color:"#ffffff22",fontSize:6,letterSpacing:0.5,lineHeight:1.3,paddingLeft:9}}>{a.rol.split("·")[0].trim()}</div>
           </div>
         ))}
       </div>
@@ -501,7 +501,7 @@ export const TacticalDashboard = () => {
       {/* Layout principal: avatar + panel */}
       <div style={{flex:1,display:"flex",overflow:"hidden",minHeight:0}}>
 
-        {/* Avatar hologrÃ¡fico */}
+        {/* Avatar holografico */}
         <div style={{width:160,flexShrink:0,borderRight:`1px solid ${agente.color}22`,
           background:"radial-gradient(ellipse at center, rgba(0,8,20,0.95) 0%, #030810 100%)",
           display:"flex",flexDirection:"column",overflow:"hidden"}}>
@@ -556,7 +556,7 @@ export const TacticalDashboard = () => {
           <div style={{flex:1,background:"rgba(255,255,255,0.02)",borderRadius:10,border:`1px solid ${agente.color}22`,padding:"10px 12px",overflowY:"auto",position:"relative",minHeight:0}}>
             <div style={{color:agente.color,fontSize:7,letterSpacing:2,marginBottom:6,display:"flex",alignItems:"center",gap:4}}>
               <span>{agente.emoji}</span><span>{agente.nombre}</span>
-              <span style={{color:"#ffffff22"}}>Â·</span>
+              <span style={{color:"#ffffff22"}}>·</span>
               <span style={{color:"#ffffff33"}}>{agente.rol}</span>
             </div>
             {isThinking?(

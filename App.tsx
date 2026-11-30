@@ -1,4 +1,4 @@
-import IbmNexusBar from './IbmNexusBar';
+﻿﻿import IbmNexusBar from './IbmNexusBar';
 import React, { useState } from "react";
 import { CitizenView }      from "./CitizenView";
 import CommandView      from "./CommandView";
@@ -6,7 +6,9 @@ import { ForensicView }     from "./ForensicView";
 import { AuthBiometrico }   from "./AuthBiometrico";
 import type { SessionAuth } from "./AuthBiometrico";
 import SabanaAnalyzer   from "./SabanaAnalyzer";
-import { AgenteAvatar }     from "./AgenteAvatar";
+import HolographicAvatar from "./HolographicAvatar";
+import AgenteAvatar from "./AgenteAvatar";
+import { Canvas } from '@react-three/fiber';
 import { OSINTView }        from "./OSINTView";
 import { CitizenGuardian }  from "./CitizenGuardian";
 import { EducationView }    from "./EducationView";
@@ -14,14 +16,14 @@ import { ApiStatusBar }     from "./ApiStatusBar";
 import { LinkAnalysisView } from "./LinkAnalysisView";
 import { CasesView }        from "./CasesView";
 import { TacticalMap3D }    from "./TacticalMap3D"; // �”¥ IMPORT 3D
-import GovernanceView from "./GovernanceView";  // 🛡️ IBM Responsible AI
+import GovernanceView from "./GovernanceView";  // ️ IBM Responsible AI
 
 type View =
   | "citizen" | "command" | "forensic"
   | "sabana"  | "agentes" | "osint"
   | "guardian" | "education" | "links" | "cases"
   | "map3d" // �”¥ NUEVO TIPO
-  | "governance"; // 🛡️ IBM Responsible AI
+  | "governance"; // ️ IBM Responsible AI
 
 interface Tab {
   id:      View;
@@ -33,17 +35,17 @@ interface Tab {
 }
 
 const TABS: Tab[] = [
-  { id: "citizen",   label: "C.M.O.",        icon: "🌍",   color: "#00ffcc", group: "ops"   },
-  { id: "command",   label: "Mando",          icon: "🛡",  color: "#c8a84b", group: "ops"   },
-  { id: "map3d",     label: "T\u00e1ctico 3D",icon: "🗺",    color: "#00ffcc", group: "ops"   },
-  { id: "guardian",  label: "Guardi\u00e1n",  icon: "👁",    color: "#cc44ff", group: "ops"   },
-  { id: "forensic",  label: "Forense",        icon: "🔬",  color: "#7c4dff", group: "intel" },
-  { id: "links",     label: "Redes i2",       icon: "🕸",    color: "#ff6d00", group: "intel" },
-  { id: "osint",     label: "OSINT",          icon: "📡",    color: "#9c27b0", group: "intel", gated: true },
-  { id: "cases",     label: "Carpetas",       icon: "📁", color: "#00e5ff", group: "intel", gated: true },
-  { id: "sabana",    label: "S\u00e1bana",    icon: "📱",  color: "#00e5ff", group: "field", gated: true },
-  { id: "agentes",   label: "Agentes IA",     icon: "🤖",  color: "#ff4fc8", group: "field", gated: true },
-  { id: "education", label: "Academia",       icon: "📚",   color: "#00e676", group: "field" },
+  { id: "citizen",   label: "C.M.O.",        icon: "",   color: "#00ffcc", group: "ops"   },
+  { id: "command",   label: "Mando",          icon: "",  color: "#c8a84b", group: "ops"   },
+  { id: "map3d",     label: "T\u00e1ctico 3D",icon: "",    color: "#00ffcc", group: "ops"   },
+  { id: "guardian",  label: "Guardi\u00e1n",  icon: "",    color: "#cc44ff", group: "ops"   },
+  { id: "forensic",  label: "Forense",        icon: "",  color: "#7c4dff", group: "intel" },
+  { id: "links",     label: "Redes i2",       icon: "",    color: "#ff6d00", group: "intel" },
+  { id: "osint",     label: "OSINT",          icon: "",    color: "#9c27b0", group: "intel", gated: true },
+  { id: "cases",     label: "Carpetas",       icon: "", color: "#00e5ff", group: "intel", gated: true },
+  { id: "sabana",    label: "S\u00e1bana",    icon: "",  color: "#00e5ff", group: "field", gated: true },
+  { id: "agentes",   label: "Agentes IA",     icon: "",  color: "#ff4fc8", group: "field", gated: true },
+  { id: "education", label: "Academia",       icon: "",   color: "#00e676", group: "field" },
   { id: "governance", label: "Gov. IA", icon: "\u{1F6E1}\uFE0F", color: "#00ffcc", group: "ops" },
 ]
 
@@ -193,8 +195,7 @@ function App() {
         {!isAuth && view === "forensic"  && <ForensicView />}
         {!isAuth && view === "links"     && <LinkAnalysisView />}
         {!isAuth && view === "sabana"    && <SabanaAnalyzer />}
-        {!isAuth && view === "agentes"   && <AgenteAvatar />}
-        {!isAuth && view === "osint"     && <OSINTView />}
+        {!isAuth && view === "agentes" && <AgenteAvatar />}
         {!isAuth && view === "guardian"  && <CitizenGuardian />}
         {!isAuth && view === "education" && <EducationView />}
         {!isAuth && view === "cases"     && <CasesView />}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+﻿import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -25,7 +25,7 @@ function useProximityAlert(cases: CitizenCase[] | undefined, voice: boolean) {
       if (announced.current.has(c.unit.dispatchId)) continue;
       if (haversineMeters(c.unit.position, c.reportPoint) >= 100) continue;
       announced.current.add(c.unit.dispatchId);
-      const text = `Simulación: Su unidad está a menos de 100 metros. El elemento a cargo es ${c.unit.officerName}. Por favor, manténgase en un lugar seguro.`;
+      const text = `SimulaciOn: Su unidad esta a menos de 100 metros. El elemento a cargo es ${c.unit.officerName}. Por favor, mantengase en un lugar seguro.`;
       setAlert({ folio: c.folio, text });
       if (voiceRef.current) speakAsAgent(text, "lorena", () => undefined);
     }
@@ -44,9 +44,9 @@ function NewCaseForm({ onCreated }: { onCreated: (id: string) => void }) {
   const [localErr, setLocalErr] = useState<string | null>(null);
   const submit = (e: FormEvent) => {
     e.preventDefault(); setLocalErr(null);
-    if (!categoryCode) return setLocalErr("Elige una categoría.");
+    if (!categoryCode) return setLocalErr("Elige una categoria.");
     const d = description.trim();
-    if (d.length < 15 || d.length > 3000) return setLocalErr("La descripción debe tener entre 15 y 3000 caracteres.");
+    if (d.length < 15 || d.length > 3000) return setLocalErr("La descripciOn debe tener entre 15 y 3000 caracteres.");
     create.mutate({ data: { categoryCode, description: d, zone } }, { onSuccess: (c) => {
       setDesc(""); setCat("");
       qc.invalidateQueries({ queryKey: getListCitizenCasesQueryKey() });
@@ -56,7 +56,7 @@ function NewCaseForm({ onCreated }: { onCreated: (id: string) => void }) {
   return (
     <form onSubmit={submit} className="gc-glass p-4 space-y-3" noValidate data-testid="form-new-case">
       <h2 className="gc-display text-lg font-semibold flex items-center gap-2"><Plus size={16} /> Nuevo reporte simulado</h2>
-      <label className="block space-y-1.5"><span className="gc-label">Categoría (RNID)</span>
+      <label className="block space-y-1.5"><span className="gc-label">Categoria (RNID)</span>
         {catalog.isLoading ? <div className="gc-skel h-11" /> : (
           <select className="gc-input" value={categoryCode} onChange={(e) => setCat(e.target.value)} data-testid="select-category">
             <option value="">Selecciona…</option>
@@ -68,7 +68,7 @@ function NewCaseForm({ onCreated }: { onCreated: (id: string) => void }) {
         <select className="gc-input" value={zone} onChange={(e) => setZone(e.target.value as CitizenCaseInputZone)} data-testid="select-zone">
           <option value="centro">Centro</option><option value="norte">Norte</option><option value="sur">Sur</option>
         </select></label>
-      <label className="block space-y-1.5"><span className="gc-label">Qué ocurrió ({description.trim().length}/3000)</span>
+      <label className="block space-y-1.5"><span className="gc-label">Que ocurriO ({description.trim().length}/3000)</span>
         <textarea className="gc-input py-2 min-h-[110px]" maxLength={3000} value={description} onChange={(e) => setDesc(e.target.value)} data-testid="input-description" /></label>
       {(localErr || create.isError) && <p role="alert" className="text-[12.5px]" style={{ color: "hsl(var(--gc-rose))" }}>{localErr ?? errorMessage(create.error)}{create.isError && (errorStatus(create.error) === 403 || errorStatus(create.error) === 409) && <> <Link href="/acceso" data-testid="link-complete-onboarding">Completa o actualiza tu alta y consentimiento.</Link></>}</p>}
       <button className="gc-btn w-full" disabled={create.isPending} data-testid="button-create-case">{create.isPending ? "Registrando…" : "Registrar reporte"}</button>
@@ -120,7 +120,7 @@ function CitizenPortal() {
           {list.isLoading ? <div className="space-y-2"><div className="gc-skel h-14" /><div className="gc-skel h-14" /></div>
             : list.isError ? <div role="alert" className="space-y-2"><p className="text-[12.5px]" style={{ color: "hsl(var(--gc-rose))" }}>{errorMessage(list.error)}</p>
                 <button className="gc-btn gc-btn-ghost" onClick={() => list.refetch()} data-testid="button-retry-cases"><RefreshCw size={14} /> Reintentar</button></div>
-            : (list.data ?? []).length === 0 ? <p className="text-[13px]" style={{ color: "hsl(var(--gc-dim))" }}>Aún no registras reportes. Usa el formulario para crear el primero; solo tú y personal autorizado lo verán.</p>
+            : (list.data ?? []).length === 0 ? <p className="text-[13px]" style={{ color: "hsl(var(--gc-dim))" }}>Aun no registras reportes. Usa el formulario para crear el primero; solo tu y personal autorizado lo veran.</p>
             : <CaseList cases={list.data!} selected={current} onSelect={setSelected} />}
         </section>
       </div>

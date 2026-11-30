@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import { Camera, CameraOff, RotateCcw } from "lucide-react";
 
 type State = "idle" | "requesting" | "live" | "captured" | "denied" | "unsupported" | "skipped";
@@ -71,27 +71,27 @@ export function CameraCapture({ onDone, enabled }: { onDone: (mode: "captured" |
 
   return (
     <div className="space-y-2 rounded-xl p-3" style={{ border: "1px dashed hsl(var(--gc-line) / .25)" }} data-testid="panel-camera">
-      <p className="gc-label">Verificación de identidad (simulada, opcional)</p>
+      <p className="gc-label">VerificaciOn de identidad (simulada, opcional)</p>
       <p className="text-[12px]" style={{ color: "hsl(var(--gc-dim))" }}>
-        La imagen permanece solo en este navegador y se descarta al terminar. No se envía, no se almacena y no verifica tu identidad: la comprobación es una simulación.
+        La imagen permanece solo en este navegador y se descarta al terminar. No se envia, no se almacena y no verifica tu identidad: la comprobaciOn es una simulaciOn.
       </p>
-      {state === "live" && <video ref={video} muted playsInline className="w-full max-w-[320px] rounded-lg" aria-label="Vista previa local de cámara" />}
+      {state === "live" && <video ref={video} muted playsInline className="w-full max-w-[320px] rounded-lg" aria-label="Vista previa local de camara" />}
       {state === "captured" && shot && <img src={shot} alt="Captura local, no enviada" className="w-full max-w-[320px] rounded-lg" />}
       {(state === "denied" || state === "unsupported") && (
         <p role="alert" className="text-[12px]" style={{ color: "hsl(var(--gc-amber))" }} data-testid="text-camera-error">
-          {state === "denied" ? "No se concedió acceso a la cámara. Puedes continuar con la simulación sin cámara." : "Este navegador no permite usar la cámara. Puedes continuar con la simulación sin cámara."}
+          {state === "denied" ? "No se concediO acceso a la camara. Puedes continuar con la simulaciOn sin camara." : "Este navegador no permite usar la camara. Puedes continuar con la simulaciOn sin camara."}
         </p>
       )}
-      {state === "skipped" && <p className="text-[12px]" role="status" style={{ color: "hsl(var(--gc-cyan))" }}>Continuarás con simulación sin cámara.</p>}
+      {state === "skipped" && <p className="text-[12px]" role="status" style={{ color: "hsl(var(--gc-cyan))" }}>Continuaras con simulaciOn sin camara.</p>}
       <div className="flex flex-wrap gap-2">
-        {(state === "idle" || state === "denied") && <button type="button" className="gc-btn gc-btn-ghost" disabled={!enabled} onClick={start} data-testid="button-camera-start"><Camera size={14} /> Activar cámara local</button>}
+        {(state === "idle" || state === "denied") && <button type="button" className="gc-btn gc-btn-ghost" disabled={!enabled} onClick={start} data-testid="button-camera-start"><Camera size={14} /> Activar camara local</button>}
         {state === "requesting" && <span className="gc-mono text-[12px]" role="status">Solicitando permiso…</span>}
         {state === "live" && <button type="button" className="gc-btn" onClick={capture} data-testid="button-camera-capture"><Camera size={14} /> Capturar</button>}
         {shot && <button type="button" className="gc-btn gc-btn-ghost" onClick={() => { revoke(); void start(); }} data-testid="button-camera-retake"><RotateCcw size={14} /> Repetir</button>}
         {state === "captured" && shot && <button type="button" className="gc-btn" onClick={() => finish("captured")} data-testid="button-camera-finish">Terminar y descartar imagen</button>}
-        {state !== "skipped" && <button type="button" className="gc-btn gc-btn-ghost" onClick={() => finish("skipped")} data-testid="button-camera-skip"><CameraOff size={14} /> Continuar con simulación sin cámara</button>}
+        {state !== "skipped" && <button type="button" className="gc-btn gc-btn-ghost" onClick={() => finish("skipped")} data-testid="button-camera-skip"><CameraOff size={14} /> Continuar con simulaciOn sin camara</button>}
       </div>
-      {!enabled && <p className="text-[12px]">Acepta los avisos antes de habilitar la cámara opcional.</p>}
+      {!enabled && <p className="text-[12px]">Acepta los avisos antes de habilitar la camara opcional.</p>}
     </div>
   );
 }
