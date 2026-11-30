@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from "react";
+﻿﻿import React, { useState, useRef, useEffect, useCallback } from "react";
 
 // ── Tipos ────────────────────────────────────────────────────────────────────
 export interface SessionAuth {
@@ -35,7 +35,7 @@ function generatePin(): string {
   return String(Math.floor(100000 + Math.random() * 900000));
 }
 
-// Envía el log al backend sin bloquearlo.
+// Envia el log al backend sin bloquearlo.
 async function sendAuditLog(entry: AuditEntry): Promise<void> {
   try {
     await fetch("/api/audit-log", {
@@ -93,7 +93,7 @@ interface Props {
 const CORPS = [
   "SSPC", "GN (Guardia Nacional)", "SEDENA", "SEMAR",
   "FGR", "FGJ", "SSC", "CNPJ", "DIF", "Interpol MX",
-  "Otra corporación",
+  "Otra corporaciOn",
 ];
 
 export const AuthBiometrico: React.FC<Props> = ({ onAuthenticated }) => {
@@ -133,14 +133,14 @@ export const AuthBiometrico: React.FC<Props> = ({ onAuthenticated }) => {
         await videoRef.current.play();
       }
     } catch (err: any) {
-      setCameraError(`Sin acceso a cámara: ${err.message}`);
+      setCameraError(`Sin acceso a camara: ${err.message}`);
     }
   };
 
   const handleFormSubmit = () => {
-    if (analyst.trim().length < 3)    { alert("Nombre del analista requerido (mín. 3 caracteres)."); return; }
-    if (matricula.trim().length < 3)  { alert("Matrícula requerida (mín. 3 caracteres)."); return; }
-    if (caseId.trim().length < 4)     { alert("ID del caso requerido (mín. 4 caracteres)."); return; }
+    if (analyst.trim().length < 3)    { alert("Nombre del analista requerido (min. 3 caracteres)."); return; }
+    if (matricula.trim().length < 3)  { alert("Matricula requerida (min. 3 caracteres)."); return; }
+    if (caseId.trim().length < 4)     { alert("ID del caso requerido (min. 4 caracteres)."); return; }
     setStep("camera");
     setTimeout(startCamera, 300);
   };
@@ -187,7 +187,7 @@ export const AuthBiometrico: React.FC<Props> = ({ onAuthenticated }) => {
     };
 
     console.info(
-      `[SANTI NEXUS] Acceso autorizado. ${analyst} [${matricula}] de la corporación ${corp}. Caso: ${caseId}. Hash: ${hash.slice(0,16)}…`,
+      `[SANTI NEXUS] Acceso autorizado. ${analyst} [${matricula}] de la corporaciOn ${corp}. Caso: ${caseId}. Hash: ${hash.slice(0,16)}…`,
     );
 
     setPin(newPin);
@@ -246,7 +246,7 @@ export const AuthBiometrico: React.FC<Props> = ({ onAuthenticated }) => {
             display: "flex", alignItems: "center", justifyContent: "center",
             fontSize: 40,
           }}>
-            🔐
+            
           </div>
         </div>
 
@@ -268,7 +268,7 @@ export const AuthBiometrico: React.FC<Props> = ({ onAuthenticated }) => {
             <input
               value={matricula}
               onChange={(e) => setMatricula(e.target.value)}
-              placeholder="Matrícula / Placa (ej: SSPC-4721)"
+              placeholder="Matricula / Placa (ej: SSPC-4721)"
               style={{ ...inputStyle, flex: 1 }}
             />
             <select
@@ -345,7 +345,7 @@ export const AuthBiometrico: React.FC<Props> = ({ onAuthenticated }) => {
             disabled={scanning}
             style={{ ...btnStyle("#00ffcc"), marginTop: 16, width: 320 }}
           >
-            {scanning ? "⏳ PROCESANDO BIOMETRÍA…" : "📸 CAPTURAR ROSTRO E IRIS"}
+            {scanning ? "⏳ PROCESANDO BIOMETRÍA…" : " CAPTURAR ROSTRO E IRIS"}
           </button>
         )}
       </div>
@@ -389,13 +389,13 @@ export const AuthBiometrico: React.FC<Props> = ({ onAuthenticated }) => {
           marginBottom: 20, textAlign: "center",
         }}>
           <p style={{ color: "#c8a84b", fontSize: 9, letterSpacing: "2px", margin: "0 0 8px" }}>
-            🔑 PIN TEMPORAL DE CASO
+             PIN TEMPORAL DE CASO
           </p>
           <div style={{ fontSize: 34, letterSpacing: "10px", color: "#c8a84b", fontWeight: "bold" }}>
             {pin}
           </div>
           <p style={{ fontSize: 8, color: "#6a5a2a", marginTop: 8 }}>
-            Válido para esta sesión. Cada consulta con este PIN queda registrada.
+            Valido para esta sesiOn. Cada consulta con este PIN queda registrada.
           </p>
         </div>
 
@@ -435,7 +435,7 @@ export const AuthBiometrico: React.FC<Props> = ({ onAuthenticated }) => {
             <p style={{ fontSize: 8, color: "#2a4a3a", marginBottom: 6 }}>CAPTURA BIOMÉTRICA REGISTRADA</p>
             <img
               src={session.faceCapture}
-              alt="Captura biométrica"
+              alt="Captura biometrica"
               style={{ width: 120, height: 90, borderRadius: 6, border: "1px solid rgba(0,255,200,0.2)", objectFit: "cover" }}
             />
           </div>

@@ -1,4 +1,4 @@
 ﻿const fs=require('fs');
-let c=fs.readFileSync('SabanaAnalyzer.tsx','utf8');
-const idx=c.indexOf('TOPOGRAF');
-console.log(c.slice(idx-200,idx+500));
+const c=fs.readFileSync('App.tsx','utf8');
+const i=c.indexOf('agentes');
+console.log(c.slice(Math.max(0,i-50),i+200));

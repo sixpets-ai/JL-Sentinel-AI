@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+﻿import { useState, useRef, useEffect, useCallback } from "react";
 
 //  AGENTS 
 interface Agent {
@@ -66,7 +66,7 @@ function speakNative(text: string, agent: Agent, lang: string, onEnd: () => void
 }
 
 function speakText(text: string, agent: Agent, lang: string, onEnd: () => void) {
-  fetch("/api/tts", { method:"POST", headers:{"Content-Type":"application/json"},
+  fetch("/api/tts", { method:"POST", signal:abortRef.current?.signal, headers:{"Content-Type":"application/json"},
     body: JSON.stringify({ agent: agent.key, text, lang }) })
     .then(async r => {
       const ct = r.headers.get("content-type") || "";
@@ -295,7 +295,9 @@ export default function AgenteAvatar() {
   const [activeAgent, setActiveAgent] = useState<Agent>(AGENTS[0]);
   const [input, setInput] = useState("");
   const [inputInterim, setInputInterim] = useState("");
+  const sentRef = useRef(false);
   const [historial, setHistorial] = useState<{role:string;text:string;agent:string}[]>([]);
+  const welcomedRef = useRef(false);
   const [speaking, setSpeaking] = useState(false);
   const [loading, setLoading] = useState(false);
   const [listening, setListening] = useState(false);
@@ -328,13 +330,31 @@ export default function AgenteAvatar() {
   }, [idioma.code]);
 
   // Enviar mensaje al backend
+  const fixSpelling = (t: string): string => {
+    const fixes: Record<string,string> = {
+      "k":"que","q":"que","xq":"porque","pq":"porque","porq":"porque",
+      "tb":"tambien","tmb":"tambien","tbn":"tambien","xfa":"por favor",
+      "pf":"por favor","xfavor":"por favor","grax":"gracias","grac":"gracias",
+      "sta":"esta","stas":"estas","ste":"este","stos":"estos",
+      "ay":"hay","ahy":"hay","cuand":"cuando","qe":"que","si":"si",
+      "mas":"mas","aki":"aqui","aca":"aca","alla":"alla","ahi":"ahi",
+      "dnd":"donde","dnde":"donde","cuanto":"cuanto","cuantos":"cuantos",
+      "pa":"para","x":"por","xa":"para","d":"de","dl":"del","ls":"los",
+      "nd":"nada","nda":"nada","toy":"estoy","tas":"estas","tamos":"estamos",
+      "bn":"bien","bien":"bien","mal":"mal","klr":"claro","ok":"de acuerdo",
+      "xd":"","jaja":"","jeje":"","jiji":""
+    };
+    return t.split(/\b/).map(w => fixes[w.toLowerCase()] !== undefined ? fixes[w.toLowerCase()] : w).join("").replace(/\s+/g," ").trim();
+  };
   const sendMessage = useCallback(async (txt: string, ag: Agent) => {
-    const text = txt.trim();
+    const text = fixSpelling(txt.trim());
     if (!text || loading || speakingRef.current) return;
+      if(sentRef.current) return; sentRef.current=true; setTimeout(()=>{sentRef.current=false;},500);
     setInput(""); setInputInterim("");
     setHistorial(h => [...h, { role:"user", text, agent:"user" }]);
     setLoading(true);
     try {
+      abortRef.current = new AbortController();
       const r = await fetch("/api/chat", { method:"POST",
         headers:{"Content-Type":"application/json"},
         body: JSON.stringify({ agent: ag.key, message: text,
@@ -348,12 +368,13 @@ export default function AgenteAvatar() {
         if (modeChatRef.current) setTimeout(() => startListening(), 400);
       });
     } catch (e) {
-      const err = "Error de conexin con el sistema.";
+      const err = "Error de conexion con el sistema.";
       setHistorial(h => [...h, { role:"assistant", text: err, agent: ag.key }]);
       setSpeaking(true); speakingRef.current = true;
       speakText(err, ag, idioma.code, () => { setSpeaking(false); speakingRef.current = false; });
     } finally { setLoading(false); }
   }, [loading, idioma.code]);
+
 
   //  MICRFONO 
   const startListening = useCallback(() => {
@@ -389,7 +410,9 @@ export default function AgenteAvatar() {
     setListening(false); setInputInterim("");
   }, []);
 
+  const abortRef = useRef<AbortController|null>(null);
   const stopAll = useCallback(() => {
+    if(abortRef.current){abortRef.current.abort();abortRef.current=null;}
     window.speechSynthesis?.cancel();
     stopListening();
     setSpeaking(false); speakingRef.current = false;

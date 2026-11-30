@@ -1,0 +1,1 @@
+const fs=require('fs'); fs.writeFileSync('HolographicAvatar.tsx', fs.readFileSync('HolographicAvatar_v8_downloaded.tsx','utf8')); console.log('ok');

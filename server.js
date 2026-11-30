@@ -434,7 +434,7 @@ app.post("/api/chat", async (req, res) => {
   const { agent = "SANTI", prompt = "", message = "" } = req.body; const _prompt = (prompt || message || "").trim();
   if (!_prompt) return res.json({ response: "Escribe algo.", brain_used:"local" });
   const result = await chatAgent(agent.toUpperCase(), _prompt);
-  res.json({...result, reply: result.reply||result.text||result.message||result.response||result.output||"Sin datos del agente"});
+  res.json({...result, reply: (result.reply||result.text||result.message||"").replace(/<\|reserved_special_token[^|]*\|>/g,"")||result.response||result.output||"Sin datos del agente"});
 });
 
 app.post("/api/tts", async (req, res) => {

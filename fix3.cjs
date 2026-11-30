@@ -1,1 +1,21 @@
-﻿const fs=require("fs");const f="C:/Users/Wyse/Desktop/J-L-Sentinel-AI/05_Respaldo_Codigo/Intelligent-Patrols/CommandView.tsx";let c=fs.readFileSync(f,"utf8");const oldStyle=c.substring(c.indexOf("<style>"),c.indexOf("</style>")+8);const newStyle="<style>{\"@keyframes pal{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(1.25)}}@keyframes blk{0%,100%{opacity:1}50%{opacity:0.2}}@keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes scn{0%{transform:translateY(-100%)}100%{transform:translateY(100vh)}}::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:#00e5ff33}\"}</style>";c=c.replace(oldStyle,newStyle);fs.writeFileSync(f,c,"utf8");console.log("STYLE FIXED chars:",c.length);
+﻿const fs=require('fs');
+let c=fs.readFileSync('App.tsx','utf8');
+console.log('ORIGINAL chars:',c.length);
+const lines=c.split('\n');
+const out=[];
+let i=0;
+while(i<lines.length){
+  if(lines[i].includes('view === "agentes"')&&lines[i].includes('Canvas')){
+    out.push('        {!isAuth && view === "agentes" && <AgenteAvatar />}');
+    i+=2;
+  }else{
+    out.push(lines[i]);
+    i++;
+  }
+}
+let r=out.join('\n');
+if(!r.includes('import AgenteAvatar')){
+  r=r.replace('import HolographicAvatar from "./HolographicAvatar";','import HolographicAvatar from "./HolographicAvatar";\nimport AgenteAvatar from "./AgenteAvatar";');
+}
+fs.writeFileSync('App.tsx',r,'utf8');
+console.log('NUEVO chars:',r.length,'Canvas:',(r.match(/Canvas/g)||[]).length);
