@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect, useCallback } from "react";
-
+﻿import { useState, useRef, useEffect, useCallback } from "react";  // v2 // v3 // v025655
+// SANTI NEXUS v4.1 - 02:17:48
 //  AGENTS 
 interface Agent {
   key: string; name: string; role: string; color: string; accent: string;
@@ -24,8 +24,9 @@ const IDIOMAS = [
 
 //  SPEECH 
 let speechUnlocked = false;
+const abortRef = { current: null as AbortController | null };
 function unlockSpeech() {
-  if (speechUnlocked || !window.speechSynthesis) return;
+  if (!window.speechSynthesis) return;
   const u = new SpeechSynthesisUtterance(" "); u.volume = 0;
   window.speechSynthesis.speak(u); speechUnlocked = true;
 }
@@ -52,6 +53,7 @@ function speakNative(text: string, agent: Agent, lang: string, onEnd: () => void
 }
 
 function speakText(text: string, agent: Agent, lang: string, onEnd: () => void) {
+  const ctrl = new AbortController();
   fetch("/api/tts", { method:"POST", headers:{"Content-Type":"application/json"},
     body: JSON.stringify({ agent: agent.key, text, lang }) })
     .then(async r => {
@@ -70,7 +72,7 @@ function speakText(text: string, agent: Agent, lang: string, onEnd: () => void) 
         return;
       }
       speakNative(text, agent, lang, onEnd);
-    }).catch(() => speakNative(text, agent, lang, onEnd));
+  }).catch(() => { onEnd?.(); });
 }
 
 //  HOLOGRAPHIC AVATAR SVG 
@@ -366,7 +368,7 @@ export default function AgenteAvatar() {
       setInput(prev => { if (prev.trim()) sendMessage(prev, activeAgent); return ""; });
     };
     r.onerror = () => { setListening(false); setInputInterim(""); };
-    recognRef.current = r;
+      const err = `;
     r.start();
   }, [idioma.code, activeAgent, sendMessage]);
 
@@ -576,3 +578,17 @@ export default function AgenteAvatar() {
     </div>
   );
 }
+
+
+
+
+
+
+
+// force-rebuild-001209
+
+
+
+
+
+// force-reload-012128

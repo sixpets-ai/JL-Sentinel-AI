@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 
 const API = '/api/chat';
 
@@ -7,7 +7,7 @@ async function askSANTI(q: string): Promise<string> {
     const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ agent: 'MAXIMILIANO', message: q, lang: 'es-MX' }) });
     const d = await r.json();
     return (d.reply || d.response || d.message || 'Sin datos').replace(/reserved_special_token/g, '').trim();
-  } catch { return 'Error de conexion.'; }
+  } catch { return ''; }
 }
 const KPI = ({ label, value, color }: any) => (<div style={{ background: 'rgba(0,20,10,0.9)', border: '1px solid ' + color, borderRadius: 8, padding: '12px 16px', minWidth: 160 }}><div style={{ color: '#8aa', fontSize: 10 }}>{label}</div><div style={{ color, fontSize: 20, fontWeight: 'bold' }}>{value}</div></div>);
 const Box = ({ title, content, color }: any) => (<div style={{ background: 'rgba(0,15,8,0.95)', border: '1px solid ' + color, borderRadius: 8, padding: 16 }}><div style={{ color, fontSize: 11, fontWeight: 'bold', marginBottom: 8 }}>{title}</div><pre style={{ color: '#cce', fontSize: 11, margin: 0, whiteSpace: 'pre-wrap' }}>{content}</pre></div>);

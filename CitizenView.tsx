@@ -154,7 +154,7 @@ export const CitizenView = () => {
       const data = await res.json();
       setChatHistory((h) => [...h, { role: "agent", text: data.response ?? "Sin respuesta." }]);
     } catch {
-      setChatHistory((h) => [...h, { role: "agent", text: "âš ï¸ Error de conexiOn con el servidor." }]);
+      setChatHistory((h) => [...h, { role: "agent", text: "âš ï¸ " }]);
     }
     setThinking(false);
   };

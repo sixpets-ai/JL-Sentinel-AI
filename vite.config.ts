@@ -6,7 +6,7 @@ export default defineConfig({
     exclude: ["maplibre-gl", "maplibre-gl/dist/maplibre-gl-csp-worker.js"],
   },
   worker: { format: "es" },
-  server: {
+  server: { watch: { usePolling: true, interval: 500 },
     port: 5174,
     host: "127.0.0.1",
     proxy: { "/api": { target: "http://127.0.0.1:3001", changeOrigin: true } }
