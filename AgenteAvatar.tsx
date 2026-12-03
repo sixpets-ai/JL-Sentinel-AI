@@ -64,7 +64,7 @@ function speakNative(text: string, agent: Agent, lang: string, onEnd: () => void
   };
   trySpeak();
 }
-
+const abortRef = { current: null as AbortController | null };
 function speakText(text: string, agent: Agent, lang: string, onEnd: () => void) {
   fetch("/api/tts", { method:"POST", signal:abortRef.current?.signal, headers:{"Content-Type":"application/json"},
     body: JSON.stringify({ agent: agent.key, text, lang }) })
@@ -410,7 +410,6 @@ export default function AgenteAvatar() {
     setListening(false); setInputInterim("");
   }, []);
 
-  const abortRef = useRef<AbortController|null>(null);
   const stopAll = useCallback(() => {
     if(abortRef.current){abortRef.current.abort();abortRef.current=null;}
     window.speechSynthesis?.cancel();
