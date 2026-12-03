@@ -9,8 +9,8 @@ interface Agent {
 const AGENTS: Agent[] = [
   { key:"SANTI",        name:"SANTI",        role:"Director Estrat\u00e9gico", color:"#b8860b", accent:"#ffd700", female:false, pitch:0.85, rate:0.90, intro:"SANTI NEXUS en lnea. Sistema operativo. Cul es la situacin tctica?" },
   { key:"LORENA",       name:"LORENA",       role:"Derechos Humanos",     color:"#c2185b", accent:"#ff4081", female:true,  pitch:1.60, rate:1.00, intro:"Lorena activa. Protocolos de derechos humanos habilitados. En qu te apoyo?" },
-  { key:"JOSE_MANUEL",  name:"JOS\u00c9 MANUEL",  role:"An\u00e1lisis de Datos",    color:"#1b5e20", accent:"#00e676", female:false, pitch:0.80, rate:0.88, intro:"Jos Manuel conectado. Bases de datos en lnea. Qu analizamos?" },
-  { key:"MAXIMILIAN",   name:"MAXIMILIAN",   role:"OSINT & Inteligencia", color:"#4a148c", accent:"#e040fb", female:false, pitch:0.75, rate:0.85, intro:"Maximilian operativo. Protocolos OSINT activos. Objetivo en espera." },
+  { key:"JOSEMANUEL",  name:"JOS\u00c9 MANUEL",  role:"An\u00e1lisis de Datos",    color:"#1b5e20", accent:"#00e676", female:false, pitch:0.80, rate:0.88, intro:"Jos Manuel conectado. Bases de datos en lnea. Qu analizamos?" },
+  { key:"MAXIMILIANO",   name:"MAXIMILIAN",   role:"OSINT & Inteligencia", color:"#4a148c", accent:"#e040fb", female:false, pitch:0.75, rate:0.85, intro:"Maximilian operativo. Protocolos OSINT activos. Objetivo en espera." },
   { key:"EMILIANO",     name:"EMILIANO",     role:"Coordinaci\u00f3n T\u00e1ctica", color:"#0d47a1", accent:"#40c4ff", female:false, pitch:0.90, rate:0.92, intro:"Emiliano en posicin. Coordinacin tctica lista. Esperando instrucciones." },
   { key:"KATERINE",     name:"KATERINE",     role:"Atenci\u00f3n a V\u00edctimas",  color:"#880e4f", accent:"#f48fb1", female:true,  pitch:1.70, rate:1.02, intro:"Katerine disponible. Protocolos de atencin activados. Estoy aqu para ayudarte." },
   { key:"SANTIAGO",     name:"SANTIAGO",     role:"Prevenci\u00f3n & Educaci\u00f3n",color:"#006064",accent:"#1de9b6", female:false, pitch:0.88, rate:0.90, intro:"Santiago listo. Programas de prevencin activos. En qu rea trabajamos hoy?" },
@@ -53,7 +53,7 @@ function speakNative(text: string, agent: Agent, lang: string, onEnd: () => void
     // Buscar voz por idioma y gnero
     const fem = agent.female;
     const femNames = /female|mujer|woman|femenin|zira|samantha|paulina|mnica|monica/i;
-    const masNames = /male|hombre|man|mascul|david|jorge|diego|pablo/i;
+    const masNames = /male|hombre|man|mascul|david|jorge|diego|pablo|raul|miguel|pedro|enrique|alvaro|carlos/i;
     let voice = voices.find(v => v.lang.startsWith(lang.split('-')[0]) && (fem ? femNames.test(v.name) : masNames.test(v.name)));
     if (!voice) voice = voices.find(v => v.lang === lang);
     if (!voice) voice = voices.find(v => v.lang.startsWith(lang.split('-')[0]));
@@ -65,7 +65,7 @@ function speakNative(text: string, agent: Agent, lang: string, onEnd: () => void
   trySpeak();
 }
 const abortRef = { current: null as AbortController | null };
-function speakText(text: string, agent: Agent, lang: string, onEnd: () => void) {
+function speakText(text: string, agent: Agent, lang: string, onEnd: () => void) { try{ window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){}
   fetch("/api/tts", { method:"POST", signal:abortRef.current?.signal, headers:{"Content-Type":"application/json"},
     body: JSON.stringify({ agent: agent.key, text, lang }) })
     .then(async r => {
