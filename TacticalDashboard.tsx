@@ -14,7 +14,7 @@ const BASE = import.meta.env.VITE_IBM_BASE_URL || "http://localhost:3001";
 const AGENTES = [
   { id:"SANTI",      nombre:"SANTI",      emoji:"👮", color:"#C8A84B", rol:"Comandante Nacional · IA Tactica",           voz:"es-LA_JorgeV3Voice", pitch:0.80, rate:0.85, genero:"m" },
   { id:"LORENA",     nombre:"LORENA",     emoji:"🌸", color:"#ff4fc8", rol:"Directora DDHH · Atención a Victimas",       voz:"es-LA_SofiaV3Voice", pitch:1.05, rate:0.95, genero:"f" },
-  { id:"JOSEMANUEL", nombre:"JOSE MANUEL",emoji:"âš›",  color:"#00b0ff", rol:"Cientifico de Datos · Motor Cuantico Qiskit", voz:"es-LA_JorgeV3Voice", pitch:0.84, rate:0.90, genero:"m" },
+  { id:"JOSEMANUEL", nombre:"JOSE MANUEL",emoji:"⚛",  color:"#00b0ff", rol:"Cientifico de Datos · Motor Cuantico Qiskit", voz:"es-LA_JorgeV3Voice", pitch:0.84, rate:0.90, genero:"m" },
   { id:"MAXIMILIANO",nombre:"MAXI",       emoji:"🔎", color:"#9C27B0", rol:"Inteligencia · C2 · OSINT",                  voz:"es-LA_JorgeV3Voice", pitch:0.84, rate:0.87, genero:"m" },
   { id:"EMILIANO",   nombre:"EMILIANO",   emoji:"⚔️", color:"#1E88E5", rol:"Comandante Tactico · Operaciones de Campo",  voz:"es-LA_JorgeV3Voice", pitch:0.88, rate:0.92, genero:"m" },
   { id:"KATERINE",   nombre:"KATERINE",   emoji:"🚨", color:"#E91E8C", rol:"Codigo Violeta · GestiOn de Crisis",         voz:"es-LA_SofiaV3Voice", pitch:1.22, rate:0.83, genero:"f" },
@@ -262,7 +262,7 @@ const AvatarHolograma = ({ agente, isSpeaking, isListening, isThinking, modoChat
         fontSize:7, letterSpacing:2, color:isListening?"#00ffcc":color,
         fontFamily:"monospace", opacity:0.8, whiteSpace:"nowrap"
       }}>
-        {isThinking?"⟳ PROCESANDO":isSpeaking?"â—‰ TRANSMITIENDO":isListening?"â—Ž ESCUCHANDO":"â—ˆ EN LÍNEA"}
+        {isThinking?"⟳ PROCESANDO":isSpeaking?"◉ TRANSMITIENDO":isListening?"◎ ESCUCHANDO":"◈ EN LÍNEA"}
       </div>
     </div>
   );
@@ -524,13 +524,13 @@ export const TacticalDashboard = () => {
                 style={{padding:"7px 4px",borderRadius:8,cursor:"pointer",fontSize:7,fontWeight:"bold",letterSpacing:1,
                   background:`linear-gradient(135deg,${agente.color}33,${agente.color}11)`,
                   border:`1px solid ${agente.color}66`,color:agente.color}}>
-                â–¶ INICIAR CHARLA
+                ▶ INICIAR CHARLA
               </button>
             ):(
               <button onClick={detenerModoChat}
                 style={{padding:"7px 4px",borderRadius:8,cursor:"pointer",fontSize:7,fontWeight:"bold",letterSpacing:1,
                   background:"rgba(255,68,0,0.15)",border:"1px solid #ff440066",color:"#ff4400"}}>
-                â–  TERMINAR CHARLA
+                ■ TERMINAR CHARLA
               </button>
             )}
             <button onClick={()=>{unlockSpeech();escuchar();}} disabled={isListening||isThinking||modoChat}
@@ -539,12 +539,12 @@ export const TacticalDashboard = () => {
                 border:isListening?"1px solid #ff4400":"1px solid rgba(0,255,200,0.2)",
                 color:isListening?"#ff4400":"#00ffcc88",
                 opacity:modoChat?0.3:1}}>
-              {isListening?"● ESCUCHANDO":"🎤 VOZ ÚNICA"}
+              {isListening?"◎ ESCUCHANDO":"🎤 VOZ ÚNICA"}
             </button>
             <button onClick={()=>{window.speechSynthesis.cancel();setIsSpeaking(false);}}
               style={{padding:"5px 4px",borderRadius:8,cursor:"pointer",fontSize:7,
                 background:"rgba(255,255,255,0.02)",border:"1px solid rgba(255,255,255,0.08)",color:"#ffffff44"}}>
-              â–  SILENCIO
+              ■ SILENCIO
             </button>
           </div>
         </div>

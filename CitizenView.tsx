@@ -114,7 +114,7 @@ export const CitizenView = () => {
   const [violetaStatus, setVioletaStatus]      = useState<string | null>(null);
   const [violetaLoading, setVioletaLoading]    = useState(false);
 
-  // �”¥ MEJORA: Reloj y Clima en Tiempo Real
+  // 🔥 MEJORA: Reloj y Clima en Tiempo Real
   const [time, setTime] = useState(new Date().toLocaleTimeString("es-MX"));
   const [weather, setWeather] = useState("☀️ 24°C | Viento: 12 km/h | Despejado");
 
@@ -199,7 +199,7 @@ export const CitizenView = () => {
         <div style={{ flex: "1 1 320px", position: "relative", minHeight: "300px" }}>
           <TacticalMap />
 
-          {/* �”¥ HUD: Reloj y Clima en el Mapa */}
+          {/* 🔥 HUD: Reloj y Clima en el Mapa */}
           <div style={{ position: "absolute", top: 70, left: 20, zIndex: 1000, background: "rgba(2,8,16,0.85)", padding: "8px 12px", border: "1px solid #00ffcc", borderRadius: "8px", color: "#00ffcc", fontFamily: "monospace", pointerEvents: "none" }}>
             <p style={{ margin: 0, fontSize: "14px", fontWeight: "bold" }}>{time}</p>
             <p style={{ margin: "2px 0 0", fontSize: "9px", color: "#fff" }}>{weather}</p>
@@ -297,7 +297,7 @@ export const CitizenView = () => {
             marginBottom: "10px",
           }}>
             <span style={{ fontFamily: "monospace", fontSize: "9px", color: activeAgent.color }}>
-              â–¶ {activeAgent.label} — {activeAgent.role}
+              ▶ {activeAgent.label} — {activeAgent.role}
             </span>
           </div>
 

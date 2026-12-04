@@ -14,13 +14,13 @@ import { EducationView }    from "./EducationView";
 import { ApiStatusBar }     from "./ApiStatusBar";
 import { LinkAnalysisView } from "./LinkAnalysisView";
 import { CasesView }        from "./CasesView";
-import { TacticalMap3D }    from "./TacticalMap3D"; // �”¥ IMPORT 3D
+import { TacticalMap3D }    from "./TacticalMap3D"; // 🔥 IMPORT 3D
 import GovernanceView from "./GovernanceView";  // ️ IBM Responsible AI
 
 type View =
   | "citizen" | "command" | "forensic"
   | "guardian" | "education" | "links" | "cases"
-  | "map3d" // �”¥ NUEVO TIPO
+  | "map3d" // 🔥 NUEVO TIPO
   | "governance"; // ️ IBM Responsible AI
 
 interface Tab {
