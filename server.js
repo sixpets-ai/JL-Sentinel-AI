@@ -283,7 +283,7 @@ async function chatAgent(agentId, prompt) {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: "grant_type=urn:ibm:params:oauth:grant-type:apikey&apikey=" + apiKey,
-      signal: AbortSignal.timeout(8000)
+      signal: AbortSignal.timeout(20000)
     });
     if (!r.ok) throw new Error("IAM " + r.status);
     const d = await r.json();
@@ -327,7 +327,7 @@ async function chatAgent(agentId, prompt) {
           },
           project_id: wxProject
         }),
-        signal: AbortSignal.timeout(12000)
+        signal: AbortSignal.timeout(35000)
       });
 
       if (wxRes.ok) {
