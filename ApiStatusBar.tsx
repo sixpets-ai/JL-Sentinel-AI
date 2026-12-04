@@ -1,6 +1,6 @@
 /**
  * ApiStatusBar.tsx
- * Semaforo en tiempo real de Gemini, Watsonx e IBM Telegram.
+ * Semaforo en tiempo real de Watsonx e IBM Telegram.
  * Se monta en la esquina superior izquierda de la app (fija, no invasiva).
  */
 import React, { useState } from "react";
@@ -28,7 +28,7 @@ const SERVICE_ICON: Record<string, string> = {
 };
 
 const SERVICE_FULL: Record<string, string> = {
-  gemini:   "Google Gemini",
+  gemini:   "IBM watsonx.ai",
   watsonx:  "IBM Watsonx",
   telegram: "Telegram Bot",
 };

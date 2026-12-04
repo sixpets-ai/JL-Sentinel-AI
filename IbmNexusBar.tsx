@@ -55,7 +55,7 @@ export default function IbmNexusBar() {
             </div>
           ))}
           <div style={{ width:"100%", color:"#ffffff33", fontSize:9, marginTop:4 }}>
-            Circuit Breaker: IBM Watson → Gemini → Local · Auto-reconnect 30s · J-L Sentinel AI
+            Circuit Breaker: IBM Watson → Watsonx.ai → Local · Auto-reconnect 30s · J-L Sentinel AI
           </div>
         </div>
       )}

@@ -9,7 +9,7 @@
  *    Pensamiento Computacional, Historia, Idiomas
  *  • Lecciones interactivas con preguntas de opción multiple
  *  • Sistema XP, rachas y medallas (mejor que Duolingo)
- *  • Integración con Gemini via /api/chat para explicaciones adaptativas
+ *  • Integración con IBM Watsonx via /api/chat para explicaciones adaptativas
  *  • Barra de progreso visual por mOdulo y global
  */
 import React, { useState, useCallback, useEffect } from "react";

@@ -704,7 +704,7 @@ export default function SantiCommand() {
               <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:5}}>
                 <div style={{width:5,height:5,borderRadius:"50%",background:agC(speechAgent),boxShadow:`0 0 5px ${agC(speechAgent)}`,animation:isSpeaking?"pulse-dot .6s infinite":"none"}}/>
                 <span style={{fontFamily:"'Share Tech Mono',monospace",fontSize:8,color:agC(speechAgent),letterSpacing:1}}>{AGENTS[speechAgent].name}</span>
-                {analyzing&&<span style={{marginLeft:"auto",fontFamily:"'Share Tech Mono',monospace",fontSize:7,color:"#1E88E5",letterSpacing:.5}}>⚡ GEMINI PROCESANDO</span>}
+                {analyzing&&<span style={{marginLeft:"auto",fontFamily:"'Share Tech Mono',monospace",fontSize:7,color:"#1E88E5",letterSpacing:.5}}>⚡ WATSONX PROCESANDO</span>}
               </div>
               <div style={{fontSize:11,lineHeight:1.6,color:"#8AAAC8"}}>{speechText.length>120?speechText.slice(0,120)+"...":speechText}</div>
               <button type="button" onClick={toggleVoice} aria-pressed={voiceEnabled}
@@ -792,7 +792,7 @@ export default function SantiCommand() {
                         </div>
                         {reportVoiceError&&<div role="status" style={{fontSize:9,color:"#FF8C8C"}}>{reportVoiceError}</div>}
                         <div style={{fontSize:9,color:"#526A80",lineHeight:1.35}}>
-                          Solo datos ficticios. Al registrar, el borrador y su descripciOn se guardan en la base de datos de esta demo y se envian a Gemini para un resumen neutral.
+                          Solo datos ficticios. Al registrar, el borrador y su descripciOn se guardan en la base de datos de esta demo y se envian a IBM Watsonx para un resumen neutral.
                         </div>
                         <button onClick={sendReport} disabled={analyzing||!rtype||reportListening}
                           style={{padding:"8px",background:analyzing?"rgba(200,168,75,.06)":"linear-gradient(135deg,#C8A84B,#8A6A20)",border:"none",borderRadius:6,cursor:analyzing||!rtype?"not-allowed":"pointer",fontFamily:"'Orbitron',monospace",fontSize:9,fontWeight:700,letterSpacing:1,color:analyzing?"#3A5A7A":"#000",transition:"all .2s",opacity:!rtype?.5:1}}>
@@ -852,7 +852,7 @@ export default function SantiCommand() {
                       </div>
                     ):(
                       <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:9,color:"#2A4A6A",textAlign:"center",marginTop:30,lineHeight:1.8}}>
-                        El analisis ejecutivo Gemini aparecera aqui<br/>despues de registrar un reporte
+                        El analisis ejecutivo IBM Watsonx aparecera aqui<br/>despues de registrar un reporte
                       </div>
                     )}
                   </div>

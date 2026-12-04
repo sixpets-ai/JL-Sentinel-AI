@@ -3,7 +3,7 @@ import { TacticalMap3D as TacticalMap } from "./TacticalMap3D"; // Asumo que est
 
 // ── Holographic agent config ─────────────────────────────────────────────────
 const AGENTS = [
-  { id: "SANTI",       label: "SANTI",       role: "C.M.O. Nacional · Gemini 2.5",  color: "#00e5ff", ring: "#00e5ff" },
+  { id: "SANTI",       label: "SANTI",       role: "C.M.O. Nacional · IBM Watsonx",  color: "#00e5ff", ring: "#00e5ff" },
   { id: "LORENA",      label: "LORENA",      role: "Genero / DDHH · ONU",           color: "#ff4fc8", ring: "#ff4fc8" },
   { id: "MAXIMILIANO", label: "MAXI",        role: "OSINT · Interpol",              color: "#c8a84b", ring: "#c8a84b" },
   { id: "EMILIANO",    label: "EMILIANO",    role: "Tactico · SSPC",                color: "#00e676", ring: "#00e676" },
