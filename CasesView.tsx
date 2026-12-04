@@ -1,4 +1,4 @@
-﻿﻿/**
+﻿/**
  * CasesView.tsx — SANTI NEXUS · Ciclo de Inteligencia
  * ─────────────────────────────────────────────────────────────────────────────
  * GestiOn de carpetas virtuales por tipo de delito.
@@ -96,7 +96,7 @@ const SEED: CaseRecord[] = [
     keyword: "feminicidio", agency: "FGJ / Fiscalia Genero",
     unit: "Unidad Genero UIEEMPA", status: "escalado",
     analyst: "Analista SANTI", timestamp: "2026-11-06T22:30:00Z",
-    notes: "Caso vinculado a Columna Armada. Requiere coordinaciOn con UNODC.",
+    notes: "Caso vinculado a Columna Armada. Requiere coordinaci&#243;n con UNODC.",
   },
   {
     folio: "FOLIO-BULL-2026-00039012", category: "bullying",

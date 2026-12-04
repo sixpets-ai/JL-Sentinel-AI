@@ -1,4 +1,4 @@
-﻿/**
+/**
  * SANTI NEXUS -- Modulo C.M.O. Nacional v2.2 FINAL
  * Centro de Mando y Operaciones -- Entrega Final Hackathon IBM SkillsBuild 2026
  *
@@ -162,7 +162,7 @@ async function evaluarLlamado(descripcion: string, coords: [number,number]): Pro
   const hits = palabrasRiesgo.filter(p => desc.includes(p)).length;
   const score = Math.min(95, 40 + hits * 18 + (coords[0] > 0 ? 10 : 0));
   const razon = score >= 70
-    ? "Patron linguistico y geolocalizacion validan el incidente"
+    ? "Patron ling&#252;&#237;stico y geolocalizaci&#243;n validan el incidente"
     : "Informacion insuficiente -- requiere segunda verificacion";
   return {score, razon};
 }
@@ -751,7 +751,7 @@ export default function CommandView() {
                 <div>Fiscalia: <span style={{color:"#00e5ff"}}>6623519171</span></div>
               </div>
               <button style={{background:"#0a1628",border:"1px solid #ff174455",color:"#ff1744",padding:"6px",borderRadius:3,cursor:"pointer",fontSize:10,marginTop:4}}>
-                Cancelar Asignacion (Auditoria)
+                Cancelar Asignacion (Auditor&#237;a)
               </button>
 
               <div style={{marginTop:8,...LB}}>Sensores Ambientales</div>

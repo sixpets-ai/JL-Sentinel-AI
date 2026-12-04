@@ -1,4 +1,4 @@
-﻿﻿/**
+﻿/**
  * FaceRecognitionPanel.tsx — SANTI NEXUS
  * ─────────────────────────────────────────────────────────────────────────────
  * M3: Reconocimiento Facial simulado + Control de Detenidos
@@ -32,9 +32,9 @@ interface Detainee {
 // ── Simulated DB — realistic aliases linked to crimes ─────────────────────────
 const SIM_DB: Array<{ alias: string; crime: string; source: string; riskLevel: ScanResult["riskLevel"]; riskColor: string }> = [
   { alias: "El Kevin",     crime: "Homicidio Calificado · ExtorsiOn",  source: "RENAPO / Facebook",     riskLevel: "CRÍTICO", riskColor: "#ff1744" },
-  { alias: "El Brayan",    crime: "Narcomenudeo · PortaciOn de arma",  source: "Instagram / SEIDO",     riskLevel: "ALTO",    riskColor: "#ff6d00" },
+  { alias: "El Brayan",    crime: "Narcomenudeo · Portaci&#243;n de arma",  source: "Instagram / SEIDO",     riskLevel: "ALTO",    riskColor: "#ff6d00" },
   { alias: "La Jaroza",    crime: "ExtorsiOn · Lavado de dinero",      source: "TikTok / FGR",           riskLevel: "ALTO",    riskColor: "#ff6d00" },
-  { alias: "El Diablo",    crime: "Secuestro · PrivaciOn ilegal",      source: "Telegram / FEADS",       riskLevel: "CRÍTICO", riskColor: "#ff1744" },
+  { alias: "El Diablo",    crime: "Secuestro · Privaci&#243;n ilegal",      source: "Telegram / FEADS",       riskLevel: "CRÍTICO", riskColor: "#ff1744" },
   { alias: "La Chuleta",   crime: "Robo calificado · Lesiones",        source: "WhatsApp / SSPC",        riskLevel: "MEDIO",   riskColor: "#c8a84b" },
   { alias: "El Pantera",   crime: "Amenazas · Abuso de autoridad",     source: "Redes sociales",         riskLevel: "MEDIO",   riskColor: "#c8a84b" },
   { alias: "Desconocido",  crime: "Sin antecedentes en base de datos", source: "RENAPO",                 riskLevel: "BAJO",    riskColor: "#00e676" },

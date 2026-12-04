@@ -1,4 +1,4 @@
-﻿﻿import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 
 // ============================================================
 // GOVERNANCE VIEW — IBM Watson Governance / Responsible AI
@@ -29,15 +29,15 @@ const RISK_METRICS: RiskMetric[] = [
     name: "Sesgo Algoritmico",
     score: 12,
     status: "bajo",
-    description: "DesviaciOn en predicciones por grupo demografico",
-    ibmPrinciple: "Equidad & No DiscriminaciOn"
+    description: "Desviaci&#243;n en predicciones por grupo demografico",
+    ibmPrinciple: "Equidad & No Discriminaci&#243;n"
   },
   {
     id: "drift",
     name: "Deriva del Modelo",
     score: 8,
     status: "bajo",
-    description: "VariaciOn del modelo respecto a linea base original",
+    description: "Variaci&#243;n del modelo respecto a linea base original",
     ibmPrinciple: "Confiabilidad & Robustez"
   },
   {
@@ -45,7 +45,7 @@ const RISK_METRICS: RiskMetric[] = [
     name: "Explicabilidad",
     score: 91,
     status: "bajo",
-    description: "Porcentaje de decisiones con justificaciOn auditable",
+    description: "Porcentaje de decisiones con justificaci&#243;n auditable",
     ibmPrinciple: "Transparencia & Explicabilidad"
   },
   {
@@ -53,15 +53,15 @@ const RISK_METRICS: RiskMetric[] = [
     name: "Equidad",
     score: 94,
     status: "bajo",
-    description: "DistribuciOn equitativa de recursos y alertas",
-    ibmPrinciple: "Equidad & No DiscriminaciOn"
+    description: "Distribuci&#243;n equitativa de recursos y alertas",
+    ibmPrinciple: "Equidad & No Discriminaci&#243;n"
   },
   {
     id: "privacy",
     name: "Privacidad de Datos",
     score: 97,
     status: "bajo",
-    description: "ProtecciOn de datos personales y sensibles",
+    description: "Protecci&#243;n de datos personales y sensibles",
     ibmPrinciple: "Privacidad & Seguridad"
   },
   {
@@ -75,9 +75,9 @@ const RISK_METRICS: RiskMetric[] = [
 ];
 
 const IBM_PRINCIPLES = [
-  { icon: "⚖️", name: "Equidad", desc: "Sin discriminaciOn por raza, genero o clase" },
+  { icon: "⚖️", name: "Equidad", desc: "Sin discriminaci&#243;n por raza, genero o clase" },
   { icon: "", name: "Transparencia", desc: "Decisiones auditables y explicables" },
-  { icon: "️", name: "Privacidad", desc: "ProtecciOn de datos personales" },
+  { icon: "️", name: "Privacidad", desc: "Protecci&#243;n de datos personales" },
   { icon: "", name: "Inclusividad", desc: "Accesible para todos los ciudadanos" },
   { icon: "️", name: "SupervisiOn", desc: "Humanos siempre en control final" },
   { icon: "", name: "Responsabilidad", desc: "Trazabilidad completa de decisiones" }
@@ -132,7 +132,7 @@ export default function GovernanceView() {
       {
         id: "2",
         type: "explainability",
-        message: "91% de predicciones con justificaciOn SHAP disponible",
+        message: "91% de predicciones con justificaci&#243;n SHAP disponible",
         timestamp: new Date().toLocaleTimeString("es-MX"),
         severity: "info"
       }
@@ -151,7 +151,7 @@ export default function GovernanceView() {
     const interval = setInterval(() => {
       setLastCheck(new Date().toLocaleTimeString("es-MX"));
       setAuditLog(prev => [
-        `[${new Date().toLocaleTimeString("es-MX")}] VerificaciOn automatica IBM OpenScale completada`,
+        `[${new Date().toLocaleTimeString("es-MX")}] Verificaci&#243;n automatica IBM OpenScale completada`,
         ...prev.slice(0, 19)
       ]);
     }, 30000);
@@ -190,7 +190,7 @@ export default function GovernanceView() {
             ️ Panel de Gobernanza IA
           </h1>
           <div style={{ fontSize: 11, color: C.dim, marginTop: 4 }}>
-            Última verificaciOn: {lastCheck} · Motor: IBM OpenScale v3
+            Última verificaci&#243;n: {lastCheck} · Motor: IBM OpenScale v3
           </div>
         </div>
 

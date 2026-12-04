@@ -1,4 +1,4 @@
-﻿/**
+/**
  * SANTI NEXUS -- GUARDIAN CIUDADANO v3.0
  * Modulo de acceso ciudadano -- Vista completamente aislada
  *
@@ -117,7 +117,7 @@ async function evaluarLlamado(desc: string, coords: [number,number]): Promise<{s
   return {
     score,
     razon: score >= 70
-      ? "Incidente validado por patron linguistico y geolocalizacion"
+      ? "Incidente validado por patr&#243;n ling&#252;&#237;stico y geolocalizaci&#243;n"
       : score >= 40
         ? "Reporte recibido -- operador verificara antes de despachar"
         : "Informacion insuficiente para validar"

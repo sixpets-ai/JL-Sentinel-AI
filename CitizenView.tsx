@@ -1,4 +1,4 @@
-﻿﻿import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { TacticalMap3D as TacticalMap } from "./TacticalMap3D"; // Asumo que este es el mapa tactico (puedes cambiarlo a TacticalMap3D si ya lo tienes listo)
 
 // â”€â”€ Holographic agent config â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -131,10 +131,10 @@ export const CitizenView = () => {
 
   const handleCancelUnit = () => {
     if (justification.length < 20) {
-      alert("La justificaciOn debe ser detallada (minimo 20 caracteres). Quedara en el registro inmutable.");
+      alert("La justificaci&#243;n debe ser detallada (minimo 20 caracteres). Quedara en el registro inmutable.");
       return;
     }
-    alert("CancelaciOn registrada. Ha sido auditada por SANTI.");
+    alert("Cancelaci&#243;n registrada. Ha sido auditada por SANTI.");
     setShowCancelModal(false);
     setJustification("");
   };
@@ -419,7 +419,7 @@ export const CitizenView = () => {
               <div style={{ width: "87%", background: "linear-gradient(90deg,#00ffcc,#00e676)", height: "100%", borderRadius: "4px" }} />
             </div>
             <p style={{ fontSize: "10px", color: "#aaa", margin: "2px 0", fontFamily: "monospace" }}>
-              LocalizaciOn: <strong style={{ color: "#00ffcc" }}>87.4%</strong> · Nodos OSINT: <strong style={{ color: "#00ffcc" }}>1,450</strong>
+              Localizaci&#243;n: <strong style={{ color: "#00ffcc" }}>87.4%</strong> · Nodos OSINT: <strong style={{ color: "#00ffcc" }}>1,450</strong>
             </p>
           </div>
 
@@ -445,7 +445,7 @@ export const CitizenView = () => {
                 borderRadius: "4px", fontSize: "11px",
               }}
             >
-              Cancelar AsignaciOn (Auditoria)
+              Cancelar Asignaci&#243;n (Auditor&#237;a)
             </button>
           </div>
 

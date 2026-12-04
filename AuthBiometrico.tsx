@@ -1,4 +1,4 @@
-﻿import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 
 // â”€â”€ Tipos â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export interface SessionAuth {
@@ -93,11 +93,11 @@ interface Props {
 const CORPS = [
   "SSPC", "GN (Guardia Nacional)", "SEDENA", "SEMAR",
   "FGR", "FGJ", "SSC", "CNPJ", "DIF", "Interpol MX",
-  "Otra corporaciOn",
+  "Otra corporaci&#243;n",
 ];
 
 export const AuthBiometrico: React.FC<Props> = ({ onAuthenticated }) => {
-  // [FIX v3.5] AUTO-SKIP: fuerza autenticaciOn en 5 segundos si no se completa
+  // [FIX v3.5] AUTO-SKIP: fuerza autenticaci&#243;n en 5 segundos si no se completa
   const __autoDone = (typeof window !== "undefined" ? (window as any).__santiAutoDone : false);
   if (!__autoDone && typeof window !== "undefined") {
     (window as any).__santiAutoDone = true;
@@ -209,7 +209,7 @@ export const AuthBiometrico: React.FC<Props> = ({ onAuthenticated }) => {
     };
 
     console.info(
-      `[SANTI NEXUS] Acceso autorizado. ${analyst} [${matricula}] de la corporaciOn ${corp}. Caso: ${caseId}. Hash: ${hash.slice(0,16)}â€¦`,
+      `[SANTI NEXUS] Acceso autorizado. ${analyst} [${matricula}] de la corporaci&#243;n ${corp}. Caso: ${caseId}. Hash: ${hash.slice(0,16)}â€¦`,
     );
 
     setPin(newPin);

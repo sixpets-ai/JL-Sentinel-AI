@@ -1,4 +1,4 @@
-﻿﻿import { useState, useRef, useCallback, useEffect } from "react";
+﻿import { useState, useRef, useCallback, useEffect } from "react";
 
 let _speechUnlocked = false;
 function unlockSpeech() {
@@ -13,12 +13,12 @@ const BASE = import.meta.env.VITE_IBM_BASE_URL || "http://localhost:3001";
 
 const AGENTES = [
   { id:"SANTI",      nombre:"SANTI",      emoji:"ðŸ‘®", color:"#C8A84B", rol:"Comandante Nacional · IA Tactica",           voz:"es-LA_JorgeV3Voice", pitch:0.80, rate:0.85, genero:"m" },
-  { id:"LORENA",     nombre:"LORENA",     emoji:"ðŸŒ¸", color:"#ff4fc8", rol:"Directora DDHH · AtenciOn a Victimas",       voz:"es-LA_SofiaV3Voice", pitch:1.05, rate:0.95, genero:"f" },
+  { id:"LORENA",     nombre:"LORENA",     emoji:"ðŸŒ¸", color:"#ff4fc8", rol:"Directora DDHH · Atenci&#243;n a Victimas",       voz:"es-LA_SofiaV3Voice", pitch:1.05, rate:0.95, genero:"f" },
   { id:"JOSEMANUEL", nombre:"JOSE MANUEL",emoji:"âš›",  color:"#00b0ff", rol:"Cientifico de Datos · Motor Cuantico Qiskit", voz:"es-LA_JorgeV3Voice", pitch:0.84, rate:0.90, genero:"m" },
   { id:"MAXIMILIANO",nombre:"MAXI",       emoji:"ðŸ”Ž", color:"#9C27B0", rol:"Inteligencia · C2 · OSINT",                  voz:"es-LA_JorgeV3Voice", pitch:0.84, rate:0.87, genero:"m" },
   { id:"EMILIANO",   nombre:"EMILIANO",   emoji:"âš”ï¸", color:"#1E88E5", rol:"Comandante Tactico · Operaciones de Campo",  voz:"es-LA_JorgeV3Voice", pitch:0.88, rate:0.92, genero:"m" },
   { id:"KATERINE",   nombre:"KATERINE",   emoji:"ðŸš¨", color:"#E91E8C", rol:"Codigo Violeta · GestiOn de Crisis",         voz:"es-LA_SofiaV3Voice", pitch:1.22, rate:0.83, genero:"f" },
-  { id:"SANTIAGO",   nombre:"SANTIAGO",   emoji:"ðŸ«", color:"#00897B", rol:"Escuela Segura · PrevenciOn del Delito",     voz:"es-LA_JorgeV3Voice", pitch:0.96, rate:0.90, genero:"m" },
+  { id:"SANTIAGO",   nombre:"SANTIAGO",   emoji:"ðŸ«", color:"#00897B", rol:"Escuela Segura · Prevenci&#243;n del Delito",     voz:"es-LA_JorgeV3Voice", pitch:0.96, rate:0.90, genero:"m" },
 ];
 
 const FALLBACKS: Record<string,string> = {

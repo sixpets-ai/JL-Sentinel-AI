@@ -1,4 +1,4 @@
-﻿﻿import React, { useState, useRef, useEffect } from "react";
+﻿import React, { useState, useRef, useEffect } from "react";
 
 // ── CSS injected once ────────────────────────────────────────────────────────
 if (typeof document !== "undefined") {
@@ -44,7 +44,7 @@ const CONTACTS: Array<{
 const TARGET_POS = { x: 300, y: 225 };
 
 const BAYESIAN: Array<{ label: string; value: number; color: string }> = [
-  { label: "Probabilidad de localizaciOn",         value: 0.874, color: "#00ffcc" },
+  { label: "Probabilidad de localizaci&#243;n",         value: 0.874, color: "#00ffcc" },
   { label: "Red de complicidad (p)",                value: 0.612, color: "#ff6d00" },
   { label: "Cruce OSINT positivo",                  value: 0.790, color: "#c8a84b" },
   { label: "PatrOn de pernocta consistente",        value: 0.930, color: "#00e676" },
