@@ -1,5 +1,5 @@
 /**
- * SANTI NEXUS -- GUARDIAN CIUDADANO v3.0
+ * SANTI NEXUS -- GUARDIAN CIUDADANO v3.1
  * Modulo de acceso ciudadano -- Vista completamente aislada
  *
  * CAPAS DE ACCESO:
@@ -8,7 +8,7 @@
  *   MANDO      -> acceso completo (C.M.O. Nacional)
  *
  * SEGURIDAD:
- *   - Biometria simulada (WebAuthn-ready) para identificar al ciudadano
+ *   - Biometria facial REAL (face-api / TensorFlow.js) con identificacion 1:N
  *   - Folio inmutable generado al instante del reporte
  *   - Ruta de respuesta NUNCA visible al ciudadano (anti-emboscada)
  *   - Cada consulta de carpeta queda registrada con identidad + timestamp
@@ -17,10 +17,15 @@
  */
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import * as faceapi from "@vladmandic/face-api";
 
 // ---- CONSTANTES -------------------------------------------------------
 const TELEGRAM_BOT_TOKEN = import.meta.env.VITE_TELEGRAM_BOT_TOKEN || "";
 const TELEGRAM_CHAT_ID   = import.meta.env.VITE_TELEGRAM_CHAT_ID   || "";
+
+// Motor de reconocimiento facial (client-side)
+const GUARDIAN_FACE_MODEL_URL  = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model";
+const GUARDIAN_MATCH_THRESHOLD = 0.6; // distancia euclidiana <= => misma persona
 
 // Idiomas / lenguas indigenas
 const IDIOMAS = [
@@ -136,29 +141,147 @@ interface Sesion {
   idioma: string;
 }
 
+// ---- REGISTRO BIOMETRICO (plantillas faciales 128D en el equipo) ------
+interface FaceRecord { id: string; nombre: string; perfil: Perfil; descriptor: number[]; }
+
+function loadGuardianRegistry(): FaceRecord[] {
+  try {
+    const r = JSON.parse(localStorage.getItem("santi_guardian_faces") || "[]");
+    return Array.isArray(r) ? r : [];
+  } catch { return []; }
+}
+
+function saveGuardianRecord(rec: FaceRecord): void {
+  const list = loadGuardianRegistry();
+  list.push(rec);
+  localStorage.setItem("santi_guardian_faces", JSON.stringify(list));
+}
+
 // ======================================================================
-//  PANTALLA DE LOGIN -- GUARDIAN CIUDADANO
+//  PANTALLA DE LOGIN -- GUARDIAN CIUDADANO (biometria facial REAL)
 // ======================================================================
 function LoginScreen({onLogin}: {onLogin: (s: Sesion) => void}) {
   const [vista, setVista] = useState<VistaLogin>("inicio");
   const [idioma, setIdioma] = useState("es-mx");
-  const [bioStatus, setBioStatus] = useState<"idle"|"leyendo"|"ok"|"err">("idle");
   const [nombre, setNombre] = useState("");
   const [perfil, setPerfil] = useState<Perfil>("ciudadano");
 
-  const activarBio = async () => {
-    setBioStatus("leyendo");
-    // Simula WebAuthn / huella / rostro
-    await new Promise(r => setTimeout(r, 2200));
-    setBioStatus("ok");
-    setTimeout(() => {
-      onLogin({
-        perfil,
-        nombre: nombre || (perfil === "ciudadano" ? "Ciudadano" : perfil === "elemento" ? "Elemento" : "Director"),
-        id: `USR-${Date.now().toString(36).toUpperCase()}`,
-        idioma,
+  const [modelsReady, setModelsReady] = useState(false);
+  const [modelsError, setModelsError] = useState<string|null>(null);
+  const [bioMode, setBioMode]  = useState<"login"|"register">("login");
+  const [cameraError, setCameraError] = useState<string|null>(null);
+  const [busy, setBusy] = useState(false);
+  const [faceLive, setFaceLive] = useState(false);
+  const [result, setResult] = useState<{ok:boolean; reason:string; distance?:number; nombre?:string}|null>(null);
+
+  const videoRef  = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream|null>(null);
+  const loopRef   = useRef<number|null>(null);
+
+  // Carga de modelos faciales (una vez; reutiliza si ya estan cargados)
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const U = GUARDIAN_FACE_MODEL_URL;
+        if (!faceapi.nets.tinyFaceDetector.isLoaded)   await faceapi.nets.tinyFaceDetector.loadFromUri(U);
+        if (!faceapi.nets.faceLandmark68Net.isLoaded)  await faceapi.nets.faceLandmark68Net.loadFromUri(U);
+        if (!faceapi.nets.faceRecognitionNet.isLoaded) await faceapi.nets.faceRecognitionNet.loadFromUri(U);
+        if (!cancelled) setModelsReady(true);
+      } catch (e: any) {
+        if (!cancelled) setModelsError(e?.message || "No se pudo cargar el motor facial");
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  const stopCamera = useCallback(() => {
+    if (loopRef.current) { clearInterval(loopRef.current); loopRef.current = null; }
+    streamRef.current?.getTracks().forEach(t => t.stop());
+    streamRef.current = null;
+  }, []);
+  useEffect(() => () => stopCamera(), [stopCamera]);
+
+  const opts = () => new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 });
+
+  const startCamera = async () => {
+    setCameraError(null); setResult(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user", width: 320, height: 240 }, audio: false,
       });
-    }, 600);
+      streamRef.current = stream;
+      if (videoRef.current) { videoRef.current.srcObject = stream; await videoRef.current.play(); }
+      if (loopRef.current) clearInterval(loopRef.current);
+      loopRef.current = window.setInterval(async () => {
+        if (!videoRef.current || !modelsReady) return;
+        try { const d = await faceapi.detectSingleFace(videoRef.current, opts()); setFaceLive(!!d); } catch { /* ignore */ }
+      }, 600);
+    } catch (err: any) {
+      setCameraError(`Sin acceso a la cámara: ${err?.message || err}`);
+    }
+  };
+
+  const goBio = (mode: "login"|"register") => {
+    if (!modelsReady) { alert("El motor de reconocimiento facial aún se está cargando. Espera unos segundos."); return; }
+    if (mode === "register" && !nombre.trim()) { alert("Escribe tu nombre para registrarte."); return; }
+    setBioMode(mode); setResult(null); setVista("bio");
+    setTimeout(startCamera, 300);
+  };
+
+  const captureBio = async () => {
+    if (!videoRef.current) return;
+    setBusy(true);
+    try {
+      const det = await faceapi
+        .detectSingleFace(videoRef.current, opts())
+        .withFaceLandmarks()
+        .withFaceDescriptor();
+      if (!det) {
+        setResult({ ok:false, reason:"No se detectó un rostro. Mejora la iluminación y centra tu cara." });
+        setBusy(false); return;
+      }
+      const descriptor = det.descriptor as Float32Array;
+
+      if (bioMode === "register") {
+        // ── ENROLAMIENTO ──
+        const rec: FaceRecord = {
+          id: `USR-${Date.now().toString(36).toUpperCase()}`,
+          nombre: nombre.trim(), perfil, descriptor: Array.from(descriptor),
+        };
+        saveGuardianRecord(rec);
+        stopCamera();
+        setResult({ ok:true, reason:"register", nombre: rec.nombre, distance: 0 });
+        await enviarTelegram(`GUARDIAN CIUDADANO -- REGISTRO BIOMETRICO\nUsuario: ${rec.nombre} (${rec.id})\nPerfil: ${perfil}\nHora: ${new Date().toLocaleString("es-MX")}`);
+        setTimeout(() => onLogin({ perfil, nombre: rec.nombre, id: rec.id, idioma }), 1400);
+      } else {
+        // ── IDENTIFICACION 1:N ──
+        const registry = loadGuardianRegistry();
+        if (registry.length === 0) {
+          setResult({ ok:false, reason:"No hay rostros registrados en este equipo. Usa REGISTRARME primero." });
+          setBusy(false); return;
+        }
+        let best: { dist:number; entry:FaceRecord|null } = { dist: Infinity, entry: null };
+        for (const e of registry) {
+          const d = faceapi.euclideanDistance(new Float32Array(e.descriptor), descriptor);
+          if (d < best.dist) best = { dist: d, entry: e };
+        }
+        if (best.entry && best.dist <= GUARDIAN_MATCH_THRESHOLD) {
+          const matched = best.entry;
+          stopCamera();
+          setResult({ ok:true, reason:"login", nombre: matched.nombre, distance: best.dist });
+          await enviarTelegram(`GUARDIAN CIUDADANO -- ACCESO BIOMETRICO OK\nUsuario: ${matched.nombre} (${matched.id})\nDistancia: ${best.dist.toFixed(4)}\nHora: ${new Date().toLocaleString("es-MX")}`);
+          setTimeout(() => onLogin({ perfil: matched.perfil, nombre: matched.nombre, id: matched.id, idioma }), 1400);
+        } else {
+          await enviarTelegram(`GUARDIAN CIUDADANO -- ACCESO DENEGADO\nDistancia minima: ${best.dist === Infinity ? "n/a" : best.dist.toFixed(4)}\nHora: ${new Date().toLocaleString("es-MX")}`);
+          setResult({ ok:false, reason:"Rostro no reconocido. No coincide con ningún ciudadano registrado.", distance: best.dist === Infinity ? undefined : best.dist });
+          setBusy(false);
+        }
+      }
+    } catch (e: any) {
+      setResult({ ok:false, reason:`Error de procesamiento: ${e?.message || e}` });
+      setBusy(false);
+    }
   };
 
   return (
@@ -173,6 +296,7 @@ function LoginScreen({onLogin}: {onLogin: (s: Sesion) => void}) {
         @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
         @keyframes spin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
         @keyframes pulse{0%{box-shadow:0 0 0 0 #00e5ff44}70%{box-shadow:0 0 0 18px transparent}100%{box-shadow:0 0 0 0 transparent}}
+        @keyframes pulse-ok{0%,100%{box-shadow:0 0 0 0 rgba(0,230,118,.5)}50%{box-shadow:0 0 0 12px transparent}}
         @keyframes glow{0%,100%{opacity:.3}50%{opacity:.7}}
         ::-webkit-scrollbar{width:4px}
         ::-webkit-scrollbar-thumb{background:#00e5ff33}
@@ -262,8 +386,17 @@ function LoginScreen({onLogin}: {onLogin: (s: Sesion) => void}) {
               {perfil === "mando" && "Acceso completo al Centro de Mando y Operaciones Nacional."}
             </div>
 
+            <div style={{
+              fontSize:9, textAlign:"center", letterSpacing:1,
+              color: modelsError ? "#ff7744" : modelsReady ? "#00e676" : "#ffd600",
+            }}>
+              {modelsError ? `⚠️ Motor facial: ${modelsError}`
+                : modelsReady ? "● Motor de reconocimiento facial listo"
+                : "◌ Cargando motor de reconocimiento facial…"}
+            </div>
+
             <button
-              onClick={() => setVista("bio")}
+              onClick={() => goBio("login")}
               style={{
                 background:"linear-gradient(135deg,#003366,#0066cc)",
                 border:"1px solid #0088ff55",
@@ -294,60 +427,72 @@ function LoginScreen({onLogin}: {onLogin: (s: Sesion) => void}) {
         )}
 
         {vista === "bio" && (
-          <div style={{display:"flex", flexDirection:"column", alignItems:"center", gap:16, padding:"8px 0", animation:"fadeIn .3s ease"}}>
-
-            {/* Icono biometrico */}
-            <div style={{
-              width:80, height:80, borderRadius:"50%",
-              border:`3px solid ${bioStatus==="ok"?"#00e676":bioStatus==="leyendo"?"#00e5ff":"#00e5ff66"}`,
-              display:"flex", alignItems:"center", justifyContent:"center",
-              fontSize:32,
-              animation: bioStatus==="leyendo" ? "pulse 1s infinite" : bioStatus==="ok" ? "none" : "none",
-              background: bioStatus==="ok" ? "#00e67611" : "#00e5ff08",
-              transition:"all .4s",
-            }}>
-              {bioStatus==="ok" ? "✓" : bioStatus==="leyendo" ? "⬡" : perfil==="ciudadano" ? "" : perfil==="elemento" ? "" : "⭐"}
+          <div style={{display:"flex", flexDirection:"column", alignItems:"center", gap:12, padding:"4px 0", animation:"fadeIn .3s ease"}}>
+            <div style={{fontSize:12, color:"#00e5ff", fontWeight:"bold", letterSpacing:1}}>
+              {bioMode === "register" ? "REGISTRO FACIAL" : "ACCESO FACIAL"}
             </div>
 
-            <div style={{textAlign:"center"}}>
-              <div style={{fontSize:12, color:"#00e5ff", fontWeight:"bold", letterSpacing:1}}>
-                {bioStatus==="idle" && "Coloca tu rostro o huella"}
-                {bioStatus==="leyendo" && <span style={{animation:"blk .8s infinite", display:"block"}}>Verificando identidad...</span>}
-                {bioStatus==="ok" && <span style={{color:"#00e676"}}>Identidad verificada</span>}
+            {result && result.ok ? (
+              <div style={{textAlign:"center", padding:"8px 0"}}>
+                <div style={{width:72,height:72,borderRadius:"50%",border:"3px solid #00e676",display:"flex",alignItems:"center",justifyContent:"center",fontSize:34,margin:"0 auto 10px",background:"#00e67611",animation:"pulse-ok 1.6s ease-in-out infinite"}}>✅</div>
+                <div style={{color:"#00e676",fontWeight:"bold",letterSpacing:2}}>ACCESO APROBADO</div>
+                <div style={{fontSize:10,color:"#aaa",marginTop:6}}>
+                  {result.reason==="register" ? "Rostro registrado" : "Identidad verificada"} — {result.nombre}
+                </div>
+                {result.reason==="login" && result.distance!=null && (
+                  <div style={{fontSize:9,color:"#2a6a4a",marginTop:4}}>Coincidencia: {result.distance.toFixed(4)} ≤ {GUARDIAN_MATCH_THRESHOLD}</div>
+                )}
+                <div style={{fontSize:9,color:"#8899aa",marginTop:8,animation:"blk 1s infinite"}}>Entrando…</div>
               </div>
-              <div style={{fontSize:8, color:"#8899aa", marginTop:6, lineHeight:1.5}}>
-                {bioStatus==="idle" && "Esta verificacion garantiza que eres quien dices ser.\nSolo tu podras consultar tu informacion."}
-                {bioStatus==="leyendo" && "Escaneando datos biometricos...\nNo retires tu dispositivo."}
-                {bioStatus==="ok" && "Acceso autorizado. Redirigiendo..."}
+            ) : result && !result.ok ? (
+              <div style={{textAlign:"center", padding:"4px 0"}}>
+                <div style={{width:72,height:72,borderRadius:"50%",border:"3px solid #ff1744",display:"flex",alignItems:"center",justifyContent:"center",fontSize:34,margin:"0 auto 10px",background:"#ff174411"}}>⛔</div>
+                <div style={{color:"#ff1744",fontWeight:"bold",letterSpacing:2}}>ACCESO DENEGADO</div>
+                <div style={{fontSize:10,color:"#ff8a80",marginTop:6,lineHeight:1.5,maxWidth:260}}>{result.reason}</div>
+                {result.distance!=null && (
+                  <div style={{fontSize:9,color:"#6a2a2a",marginTop:4}}>Distancia mínima: {result.distance.toFixed(4)} · Umbral: {GUARDIAN_MATCH_THRESHOLD}</div>
+                )}
+                <div style={{fontSize:8,color:"#4a2a2a",marginTop:4}}>Intento registrado.</div>
+                <button onClick={() => { setResult(null); setTimeout(startCamera,150); }}
+                  style={{marginTop:12,background:"linear-gradient(135deg,#331100,#663300)",border:"1px solid #ff6d0055",color:"#ffae66",padding:"9px 24px",borderRadius:5,cursor:"pointer",fontSize:11,fontWeight:"bold",letterSpacing:1}}>
+                  REINTENTAR
+                </button>
               </div>
-            </div>
+            ) : cameraError ? (
+              <div style={{textAlign:"center",color:"#ff7744",fontSize:10,maxWidth:280,lineHeight:1.5}}>
+                ⚠️ {cameraError}
+                <br/>
+                <button onClick={startCamera}
+                  style={{marginTop:10,background:"transparent",border:"1px solid #ff6d0055",color:"#ffae66",padding:"8px 18px",borderRadius:5,cursor:"pointer",fontSize:10}}>
+                  REINTENTAR CÁMARA
+                </button>
+              </div>
+            ) : (
+              <>
+                <div style={{position:"relative",borderRadius:10,overflow:"hidden",
+                  border:`2px solid ${faceLive?"#00e676":"#00e5ff55"}`,
+                  animation: faceLive ? "pulse-ok 1.6s ease-in-out infinite" : "none"}}>
+                  <video ref={videoRef} muted playsInline style={{width:280,height:210,display:"block",filter:"brightness(0.95) contrast(1.05)"}} />
+                </div>
+                <div style={{fontSize:10,color:faceLive?"#00e676":"#8899aa",letterSpacing:1}}>
+                  {faceLive ? "✅ Rostro detectado" : "◌ Acerca y centra tu rostro…"}
+                </div>
+                <button onClick={captureBio} disabled={busy || !faceLive}
+                  style={{width:"100%",background: faceLive ? "linear-gradient(135deg,#003366,#0066cc)" : "#0a1628",
+                    border:"1px solid #0088ff55",color:"#fff",padding:"11px 0",borderRadius:6,
+                    cursor: busy||!faceLive ? "not-allowed":"pointer",fontSize:12,fontWeight:"bold",letterSpacing:1,
+                    opacity: busy||!faceLive ? .6 : 1}}>
+                  {busy ? "PROCESANDO…" : bioMode==="register" ? "REGISTRAR MI ROSTRO" : "INGRESAR CON MI ROSTRO"}
+                </button>
+              </>
+            )}
 
-            {bioStatus==="idle" && (
-              <button
-                onClick={activarBio}
-                style={{
-                  background:"linear-gradient(135deg,#003366,#0066cc)",
-                  border:"1px solid #0088ff55",
-                  color:"#fff", padding:"11px 28px", borderRadius:6,
-                  cursor:"pointer", fontSize:12, fontWeight:"bold", letterSpacing:2,
-                }}
-              >
-                INICIAR ESCANEO
+            {!(result && result.ok) && (
+              <button onClick={() => { stopCamera(); setResult(null); setVista("inicio"); }}
+                style={{background:"transparent", border:"none", color:"#8899aa", cursor:"pointer", fontSize:9}}>
+                Cancelar
               </button>
             )}
-
-            {bioStatus==="leyendo" && (
-              <div style={{width:200, height:4, background:"#0a1628", borderRadius:2, overflow:"hidden"}}>
-                <div style={{height:"100%", background:"#00e5ff", borderRadius:2, animation:"scan 1.8s ease-in-out infinite"}}
-                  className="scan-bar"
-                />
-              </div>
-            )}
-
-            <button onClick={() => { setBioStatus("idle"); setVista("inicio"); }}
-              style={{background:"transparent", border:"none", color:"#8899aa", cursor:"pointer", fontSize:9}}>
-              Cancelar
-            </button>
           </div>
         )}
 
@@ -358,7 +503,7 @@ function LoginScreen({onLogin}: {onLogin: (s: Sesion) => void}) {
             </div>
             <div style={{fontSize:9, color:"#8899aa", lineHeight:1.6, textAlign:"center"}}>
               Registrate para tener acceso a tus reportes y seguimiento de casos.
-              Tu identidad biometrica quedara asociada a tu cuenta.
+              Tu rostro quedara asociado a tu cuenta (plantilla facial 128D en este equipo).
             </div>
             <input
               value={nombre}
@@ -367,7 +512,7 @@ function LoginScreen({onLogin}: {onLogin: (s: Sesion) => void}) {
               style={{background:"#0a1628", border:"1px solid #00e5ff33", color:"#c8e6ff", padding:"9px 11px", borderRadius:4, fontSize:11, fontFamily:"Courier New,monospace", outline:"none"}}
             />
             <button
-              onClick={() => setVista("bio")}
+              onClick={() => goBio("register")}
               disabled={!nombre.trim()}
               style={{
                 background: nombre.trim() ? "linear-gradient(135deg,#003366,#0066cc)" : "#0a1628",
@@ -388,7 +533,7 @@ function LoginScreen({onLogin}: {onLogin: (s: Sesion) => void}) {
 
       {/* Footer */}
       <div style={{marginTop:24, fontSize:8, color:"#1a2a3a", textAlign:"center", letterSpacing:1}}>
-        SANTI NEXUS · IBM WATSONX · GUARDIÁN CIUDADANO v3.0<br/>
+        SANTI NEXUS · IBM WATSONX · GUARDIÁN CIUDADANO v3.1<br/>
         {tx("subtitulo", idioma)}
       </div>
     </div>
@@ -893,7 +1038,7 @@ function VistaCiudadano({sesion, onSalir}: {sesion:Sesion, onSalir:()=>void}) {
 
       {/* Footer */}
       <div style={{background:"#040c16",borderTop:"1px solid #00e5ff11",padding:"4px 16px",display:"flex",justifyContent:"space-between",alignItems:"center",flexShrink:0}}>
-        <div style={{fontSize:7,color:"#1a2a3a"}}>GUARDIAN CIUDADANO v3.0 · SANTI NEXUS · IBM WATSONX</div>
+        <div style={{fontSize:7,color:"#1a2a3a"}}>GUARDIAN CIUDADANO v3.1 · SANTI NEXUS · IBM WATSONX</div>
         <div style={{fontSize:7,color:"#1a2a3a"}}>SISTEMA PROTEGIDO -- INFORMACION CLASIFICADA POR CAPAS</div>
       </div>
     </div>
