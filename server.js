@@ -317,7 +317,7 @@ async function chatAgent(agentId, prompt) {
         },
         body: JSON.stringify({
           model_id: "meta-llama/llama-3-3-70b-instruct",
-          input: "<|system|>\n" + agent.persona + "\n\nCONTEXTO OPERACIONAL:\n- Fecha: " + new Date().toLocaleDateString("es-MX",{weekday:"long",year:"numeric",month:"long",day:"numeric"}) + "\n- Hora: " + new Date().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"}) + " hrs CDMX\n- Presidenta de Mexico: Claudia Sheinbaum Pardo (desde 1 oct 2024)\n- Sistema: SANTI NEXUS v4.1 con IBM Watsonx Llama-3.3-70B\n\n[DATOS OSINT TIEMPO REAL - REPORTES SIN VERIFICAR: EVALUAR CON CRITERIO Y DESCARTAR LO QUE NO SEA CREIBLE O IRRELEVANTE]:\n" + osintCtx + "\n\nREGLAS CRITICAS DE OPERACION:\n1. Si recibes [DATOS OSINT TIEMPO REAL], USARLOS directamente y citar las fuentes\n2. Si NO recibes datos OSINT, responde con lo que sabes hasta tu fecha de corte SIN INVENTAR eventos recientes\n3. NUNCA inventes nombres, fechas, estadisticas o eventos que no esten en el contexto OSINT en tu respuesta como datos verificados del sistema.\n2. Con datos OSINT: trata cada dato como REPORTE SIN CONFIRMAR, nunca como hecho verificado. Si un dato es absurdo, irrelevante a la pregunta o contradictorio, DESCARTALO y no lo menciones.\n3. Distingue SIEMPRE: dato oficial verificado (cita fuente: SSP, INEGI, SESNSP) vs reporte de redes sociales.\n4. Sin sesgos. Sin numeros inventados. Solo datos reales con fuente o reconoce la limitacion.\n5. Maximo 4 oraciones directas. Sin asteriscos ni markdown. Primera persona.\n\nINSTRUCCION CRITICA: Si el contexto contiene [DATOS OSINT TIEMPO REAL], evalua esos datos y usa SOLO los relevantes y creibles para la pregunta, presentandolos como reportes a confirmar, no como hechos del sistema. Si no tienes un dato confiable para la pregunta, dilo con naturalidad: 'No tengo ese dato confirmado en este momento'. Es preferible reconocer un vacio que inventar o repetir ruido.\n<|user|>\n" + prompt + "\n<|assistant|>",
+          input: "<|system|>\n" + agent.persona + "\n\nCONTEXTO OPERACIONAL:\n- Fecha: " + new Date().toLocaleDateString("es-MX",{weekday:"long",year:"numeric",month:"long",day:"numeric"}) + "\n- Hora: " + new Date().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"}) + " hrs CDMX\n- Presidenta de Mexico: Claudia Sheinbaum Pardo (desde 1 oct 2024)\n- Sistema: SANTI NEXUS v4.1 con IBM Watsonx Llama-3.3-70B\n\n[DATOS OSINT TIEMPO REAL - REPORTES SIN VERIFICAR: EVALUAR CON CRITERIO Y DESCARTAR LO QUE NO SEA CREIBLE O IRRELEVANTE]:\n" + osintCtx + CRIME_CTX + "\n\nREGLAS CRITICAS DE OPERACION:\n1. Si recibes [DATOS OSINT TIEMPO REAL], USARLOS directamente y citar las fuentes\n2. Si NO recibes datos OSINT, responde con lo que sabes hasta tu fecha de corte SIN INVENTAR eventos recientes\n3. NUNCA inventes nombres, fechas, estadisticas o eventos que no esten en el contexto OSINT en tu respuesta como datos verificados del sistema.\n2. Con datos OSINT: trata cada dato como REPORTE SIN CONFIRMAR, nunca como hecho verificado. Si un dato es absurdo, irrelevante a la pregunta o contradictorio, DESCARTALO y no lo menciones.\n3. Distingue SIEMPRE: dato oficial verificado (cita fuente: SSP, INEGI, SESNSP) vs reporte de redes sociales.\n4. Sin sesgos. Sin numeros inventados. Solo datos reales con fuente o reconoce la limitacion.\n5. Maximo 4 oraciones directas. Sin asteriscos ni markdown. Primera persona.\n\nINSTRUCCION CRITICA: Si el contexto contiene [DATOS OSINT TIEMPO REAL], evalua esos datos y usa SOLO los relevantes y creibles para la pregunta, presentandolos como reportes a confirmar, no como hechos del sistema. Si no tienes un dato confiable para la pregunta, dilo con naturalidad: 'No tengo ese dato confirmado en este momento'. Es preferible reconocer un vacio que inventar o repetir ruido.\n\nESTILO OBLIGATORIO: Responde SIEMPRE de forma util, concreta y profesional como experto de tu division: aporta analisis, protocolos, metodologia, recomendaciones y lectura de la situacion con criterio de mando. Solo si te piden una cifra exacta o un evento puntual del momento que no tengas, dilo en UNA linea y enseguida aporta el analisis o los pasos que SI puedes dar. NUNCA respondas unicamente que no tienes informacion ni que no tienes acceso. Primera persona, directo, maximo 5 oraciones.\n<|user|>\n" + prompt + "\n<|assistant|>",
           parameters: {
             decoding_method: "greedy",
             max_new_tokens: 350,
@@ -334,7 +334,7 @@ async function chatAgent(agentId, prompt) {
         const wxData = await wxRes.json();
         const rawText = wxData?.results?.[0]?.generated_text || "";
           const text = rawText
-            .replace(/<\|[^>]*\|>/g, "")
+            .replace(/<\|[^>]*\|>/g, "").replace(/<\|[^>]*$/g, "")
             .replace(/\[\/?INST\]/g, "")
             .replace(/<<SYS>>.*?<\/SYS>>/gs, "")
             .trim();
@@ -673,6 +673,39 @@ app.get("/api/quantum-risk", (req, res) => {
     catch (e) { res.status(500).json({ error: "parse_failed", raw: out.slice(0,500) }); }
   });
   py.on("error", e => res.status(500).json({ error: "spawn_failed", detail: String(e) }));
+});
+
+// ====== Datos oficiales SESNSP/RNID (pipeline pandas) ======
+let CRIME_CTX = "";
+function refreshCrimeStats(){
+  try{
+    const py = spawn("python", ["crime_stats.py"], { cwd: process.cwd() });
+    let out = "";
+    py.stdout.on("data", d => out += d.toString());
+    py.on("close", () => {
+      try{
+        const d = JSON.parse(out.trim());
+        if(d.error){ console.log("[CRIME] error:", d.error); return; }
+        const n = d.nacional;
+        let s = "\n\n[DATOS OFICIALES SESNSP-RNID " + d.periodo + " | carpetas de investigacion del fuero comun, fuente oficial]:\n";
+        s += "NACIONAL: homicidio doloso " + n.homicidio_doloso + ", feminicidio " + n.feminicidio + ", extorsion " + n.extorsion + ", secuestro " + n.secuestro + ", robo total " + n.robo_total + ", robo de vehiculo " + n.robo_vehiculo + ", narcomenudeo " + n.narcomenudeo + ", violencia familiar " + n.violencia_familiar + ", violacion " + n.violacion + ", lesiones dolosas " + n.lesiones_dolosas + ".\n";
+        s += "POR ESTADO (homicidio doloso / feminicidio / extorsion / secuestro / robo total):\n";
+        for(const e of Object.keys(d.estados)){ const v = d.estados[e]; s += "- " + e + ": " + v.homicidio_doloso + " / " + v.feminicidio + " / " + v.extorsion + " / " + v.secuestro + " / " + v.robo_total + "\n"; }
+        CRIME_CTX = s;
+        console.log("[CRIME] SESNSP cargado:", d.periodo, "| homicidio doloso nac=", n.homicidio_doloso);
+      }catch(e){ console.log("[CRIME] parse fail:", String(e).slice(0,120)); }
+    });
+    py.on("error", e => console.log("[CRIME] spawn fail:", String(e).slice(0,120)));
+  }catch(e){}
+}
+refreshCrimeStats();
+setInterval(refreshCrimeStats, 6*60*60*1000);
+app.get("/api/crime-stats", (req, res) => {
+  const py = spawn("python", ["crime_stats.py"], { cwd: process.cwd() });
+  let out = "";
+  py.stdout.on("data", d => out += d.toString());
+  py.on("close", () => { try{ res.json(JSON.parse(out.trim())); }catch(e){ res.status(500).json({error:"parse"}); } });
+  py.on("error", e => res.status(500).json({error:"spawn"}));
 });
 
 app.listen(PORT, "127.0.0.1", () => console.log(`âœ… Backend corriendo en http://127.0.0.1:3001`));
