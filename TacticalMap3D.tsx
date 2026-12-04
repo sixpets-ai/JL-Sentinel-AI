@@ -3,16 +3,16 @@ import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 const DEPENDENCIAS = [
-  { id:"SSP",   nombre:"SSP",       color:"#2979ff", tipo:"Polic�a Municipal"  },
-  { id:"SSPC",  nombre:"SSPC",      color:"#00b0ff", tipo:"Polic�a Estatal"    },
+  { id:"SSP",   nombre:"SSP",       color:"#2979ff", tipo:"Policía Municipal"  },
+  { id:"SSPC",  nombre:"SSPC",      color:"#00b0ff", tipo:"Policía Estatal"    },
   { id:"GN",    nombre:"GN",        color:"#00e676", tipo:"Guardia Nacional"   },
-  { id:"FGR",   nombre:"FGR",       color:"#aa00ff", tipo:"Fiscal�a Federal"   },
-  { id:"FGJEM", nombre:"FGJEM",     color:"#d500f9", tipo:"Fiscal�a Estatal"   },
+  { id:"FGR",   nombre:"FGR",       color:"#aa00ff", tipo:"Fiscalía Federal"   },
+  { id:"FGJEM", nombre:"FGJEM",     color:"#d500f9", tipo:"Fiscalía Estatal"   },
   { id:"IMSS",  nombre:"IMSS",      color:"#ff1744", tipo:"Ambulancia IMSS"    },
   { id:"CRUM",  nombre:"Cruz Roja", color:"#ff5252", tipo:"Cruz Roja"          },
   { id:"BOMB",  nombre:"Bomberos",  color:"#ff6d00", tipo:"Bomberos"           },
   { id:"PERI",  nombre:"Peritos",   color:"#ffd600", tipo:"Peritos"            },
-  { id:"TRAN",  nombre:"Tr�nsito",  color:"#1de9b6", tipo:"Tr�nsito Mpal"      },
+  { id:"TRAN",  nombre:"Tránsito",  color:"#1de9b6", tipo:"Tránsito Mpal"      },
 ];
 
 const SECTORES_CDMX = [
@@ -29,13 +29,13 @@ const SECTORES_CDMX = [
 ];
 
 const INCIDENTES = [
-  "Robo a transe�nte","Accidente vial","Violencia familiar","Robo de veh�culo",
-  "Lesionado","Ri�a","Incendio","Persona extraviada","Asalto a negocio","Desmayo",
+  "Robo a transeúnte","Accidente vial","Violencia familiar","Robo de vehículo",
+  "Lesionado","Riña","Incendio","Persona extraviada","Asalto a negocio","Desmayo",
 ];
 
 const EVIDENCIAS_TIPOS = [
-  "?? Foto capturada","?? Video iniciado","?? Reporte levantado",
-  "?? Testigos entrevistados","?? Zona asegurada","?? Muestra recolectada",
+  "📸 Foto capturada","🎥 Video iniciado","📝 Reporte levantado",
+  "🗣 Testigos entrevistados","🚧 Zona asegurada","🧪 Muestra recolectada",
 ];
 function getVehicleSVG(dep: string, color: string, estado: string, bearing: number): string {
   const isEmergency = estado === "ATENDIENDO" || estado === "TRASLADO";
@@ -289,7 +289,7 @@ export const TacticalMap3D = () => {
     if (cercanas.length > 0) {
       const c = cercanas[0];
       const dist = Math.round(distanciaMetros(c.lat, c.lon, selected.lat, selected.lon));
-      setProximidad(`?? ALERTA: ${c.unidad} (${c.dep}) a ${dist}m � ${c.incidente}`);
+      setProximidad(`🚨 ALERTA: ${c.unidad} (${c.dep}) a ${dist}m — ${c.incidente}`);
     } else {
       setProximidad(null);
     }
@@ -304,7 +304,7 @@ export const TacticalMap3D = () => {
       unit.incidente = INCIDENTES[Math.floor(Math.random() * INCIDENTES.length)];
       unit.horaDespacho = horaActual();
       setSelected({...unit});
-      flash(`?? ${unit.unidad} DESPACHADA\nFolio: ${unit.folio}\nIncidente: ${unit.incidente}\n? ${unit.horaDespacho}`, "#ff1744");
+      flash(`🚓 ${unit.unidad} DESPACHADA\nFolio: ${unit.folio}\nIncidente: ${unit.incidente}\n🕐 ${unit.horaDespacho}`, "#ff1744");
     }
   };
 
@@ -314,7 +314,7 @@ export const TacticalMap3D = () => {
     const hora = horaActual();
     const unit = unitsRef.current.find(u => u.id === selected.id);
     if (unit) {
-      unit.evidencias = [...(unit.evidencias||[]), `${ev} � ${hora}`];
+      unit.evidencias = [...(unit.evidencias||[]), `${ev} — ${hora}`];
       setSelected({...unit});
       flash(`${ev}\nFolio: ${unit.folio}\nRegistrado: ${hora}`, "#00e676");
     }
@@ -330,7 +330,7 @@ export const TacticalMap3D = () => {
       unit.evidencias = [];
       unit.horaDespacho = null;
       setSelected({...unit});
-      flash(`? FOLIO ${folioAnterior} CERRADO\nEvidencias archivadas: ${evCount}\n${unit.unidad} disponible`, "#00b0ff");
+      flash(`✅ FOLIO ${folioAnterior} CERRADO\nEvidencias archivadas: ${evCount}\n${unit.unidad} disponible`, "#00b0ff");
     }
   };
 
@@ -354,15 +354,15 @@ export const TacticalMap3D = () => {
 
       {/* HUD */}
       <div style={{ position:"absolute", top:12, left:12, background:"rgba(0,4,12,0.92)", border:"1px solid #00ffcc", borderRadius:8, padding:"10px 16px", color:"#00ffcc", fontSize:11, minWidth:230, backdropFilter:"blur(6px)", boxShadow:"0 0 20px rgba(0,255,200,0.15)" }}>
-        <div style={{ fontSize:12, fontWeight:"bold", marginBottom:2, letterSpacing:2, color:"#00ffee" }}>? SANTI NEXUS</div>
+        <div style={{ fontSize:12, fontWeight:"bold", marginBottom:2, letterSpacing:2, color:"#00ffee" }}>🛰 SANTI NEXUS</div>
         <div style={{ fontSize:9, color:"#00ffcc88", marginBottom:8, letterSpacing:3 }}>VISTA DE MANDO OPERATIVO</div>
         <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"3px 10px" }}>
-          <div style={{color:"#aaa"}}>?? Total: <b style={{color:"#fff"}}>{stats.total}</b></div>
-          <div style={{color:"#aaa"}}>?? Servicio: <b style={{color:"#ff1744"}}>{stats.atendiendo}</b></div>
-          <div style={{color:"#aaa"}}>?? Traslado: <b style={{color:"#ff9100"}}>{stats.traslado}</b></div>
-          <div style={{color:"#aaa"}}>?? Libre: <b style={{color:"#00e676"}}>{stats.disponible}</b></div>
+          <div style={{color:"#aaa"}}>👮 Total: <b style={{color:"#fff"}}>{stats.total}</b></div>
+          <div style={{color:"#aaa"}}>🚨 Servicio: <b style={{color:"#ff1744"}}>{stats.atendiendo}</b></div>
+          <div style={{color:"#aaa"}}>🚚 Traslado: <b style={{color:"#ff9100"}}>{stats.traslado}</b></div>
+          <div style={{color:"#aaa"}}>🟢 Libre: <b style={{color:"#00e676"}}>{stats.disponible}</b></div>
         </div>
-        <div style={{ marginTop:8, fontSize:9, color:"#00ffcc66", borderTop:"1px solid #00ffcc22", paddingTop:6 }}>?? {reloj} � CDMX</div>
+        <div style={{ marginTop:8, fontSize:9, color:"#00ffcc66", borderTop:"1px solid #00ffcc22", paddingTop:6 }}>🕐 {reloj} · CDMX</div>
       </div>
 
       {/* Leyenda */}
@@ -378,7 +378,7 @@ export const TacticalMap3D = () => {
             <span style={{ color:"#444", fontSize:8, marginLeft:"auto" }}>{d.tipo}</span>
           </div>
         ))}
-        {filtro!=="TODOS" && <div onClick={()=>setFiltro("TODOS")} style={{color:"#ff5252",cursor:"pointer",marginTop:5,fontSize:9,textAlign:"center"}}>? Mostrar todas</div>}
+        {filtro!=="TODOS" && <div onClick={()=>setFiltro("TODOS")} style={{color:"#ff5252",cursor:"pointer",marginTop:5,fontSize:9,textAlign:"center"}}>🔄 Mostrar todas</div>}
       </div>
 
       {/* Botones vista */}
@@ -391,7 +391,7 @@ export const TacticalMap3D = () => {
         ))}
       </div>
 
-      {/* Flash confirmaci�n */}
+      {/* Flash confirmación */}
       {accionMsg && (
         <div style={{ position:"absolute", top:"50%", left:"50%", transform:"translate(-50%,-50%)",
           background:"rgba(0,4,12,0.97)", border:`2px solid ${accionMsg.color}`,
@@ -399,7 +399,7 @@ export const TacticalMap3D = () => {
           textAlign:"center", animation:"flashIn 0.3s ease-out",
           boxShadow:`0 0 40px ${accionMsg.color}66`, whiteSpace:"pre-line",
           lineHeight:1.8, zIndex:200, backdropFilter:"blur(10px)", minWidth:280 }}>
-          <div style={{ color:accionMsg.color, fontWeight:"bold", letterSpacing:1, marginBottom:4, fontSize:11 }}>? CONFIRMACI�N DEL SISTEMA</div>
+          <div style={{ color:accionMsg.color, fontWeight:"bold", letterSpacing:1, marginBottom:4, fontSize:11 }}>✅ CONFIRMACIÓN DEL SISTEMA</div>
           {accionMsg.txt}
         </div>
       )}
@@ -410,7 +410,7 @@ export const TacticalMap3D = () => {
           background:"rgba(0,4,12,0.97)", border:`1px solid ${selected.color}`,
           borderRadius:12, padding:"16px 20px", color:"#fff", fontSize:11,
           minWidth:320, maxWidth:400, backdropFilter:"blur(10px)",
-          boxShadow:`0 0 30px ${selected.color}44`, animation:"flashIn 0.2s ease-out" }}>
+          boxShadow:`0 0 30px ${selected.color}44`, animation:"flashIn 0.2s ease-out", zIndex:9999 }}>
 
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
             <div>
@@ -421,7 +421,7 @@ export const TacticalMap3D = () => {
               <div style={{ padding:"3px 10px", borderRadius:12, fontSize:9, fontWeight:"bold",
                 background:`${estadoColor(selected.estado)}22`, border:`1px solid ${estadoColor(selected.estado)}`,
                 color:estadoColor(selected.estado), letterSpacing:1 }}>{selected.estado}</div>
-              <span onClick={()=>{ setSelected(null); document.querySelectorAll(".maplibregl-marker").forEach((m:any)=>m.style.zIndex="2"); }} style={{ cursor:"pointer", color:"#444", fontSize:18 }}>?</span>
+              <span onClick={()=>{ setSelected(null); document.querySelectorAll(".maplibregl-marker").forEach((m:any)=>m.style.zIndex="2"); }} style={{ cursor:"pointer", color:"#444", fontSize:18 }}>✕</span>
             </div>
           </div>
 
@@ -435,14 +435,14 @@ export const TacticalMap3D = () => {
 
           {selected.estado !== "DISPONIBLE" && (
             <div style={{ background:"rgba(255,23,68,0.07)", border:"1px solid #ff174222", borderRadius:8, padding:"8px 12px", marginBottom:10 }}>
-              <div style={{ color:"#555", fontSize:9, marginBottom:3 }}>? INCIDENTE ACTIVO</div>
+              <div style={{ color:"#555", fontSize:9, marginBottom:3 }}>🔴 INCIDENTE ACTIVO</div>
               <div style={{ color:"#ffcc00", fontWeight:"bold", fontSize:12 }}>{selected.incidente}</div>
               <div style={{ color:"#00ffcc", fontSize:10, marginTop:2 }}>Folio: <b>{selected.folio}</b></div>
             </div>
           )}
 
           <div style={{ fontSize:9, color:"#333", marginBottom:10, fontFamily:"monospace", padding:"4px 8px", background:"rgba(0,255,200,0.03)", borderRadius:4, border:"1px solid #00ffcc11" }}>
-            ?? {selected.lat.toFixed(6)}�N &nbsp; {Math.abs(selected.lon).toFixed(6)}�W
+            📍 {selected.lat.toFixed(6)}°N &nbsp; {Math.abs(selected.lon).toFixed(6)}°W
           </div>
 
           {proximidad && (
@@ -453,7 +453,7 @@ export const TacticalMap3D = () => {
 
           {selected.evidencias && selected.evidencias.length > 0 && (
             <div style={{ marginBottom:10, maxHeight:90, overflowY:"auto", background:"rgba(0,230,118,0.04)", border:"1px solid #00e67622", borderRadius:6, padding:"6px 10px" }}>
-              <div style={{ color:"#00e676", fontSize:9, letterSpacing:1, marginBottom:4 }}>?? EVIDENCIAS ({selected.evidencias.length})</div>
+              <div style={{ color:"#00e676", fontSize:9, letterSpacing:1, marginBottom:4 }}>📋 EVIDENCIAS ({selected.evidencias.length})</div>
               {selected.evidencias.map((ev:string, i:number) => (
                 <div key={i} style={{ color:"#aaa", fontSize:9, padding:"1px 0", borderBottom:"1px solid #ffffff08" }}>
                   <span style={{color:"#555",marginRight:4}}>{i+1}.</span>{ev}
@@ -466,17 +466,17 @@ export const TacticalMap3D = () => {
             {selected.estado === "DISPONIBLE" ? (
               <button onClick={despacharUnidad}
                 style={{ flex:1, padding:"9px", background:"linear-gradient(135deg,#cc0033,#ff1744)", color:"#fff", border:"none", borderRadius:6, cursor:"pointer", fontSize:11, fontWeight:"bold", letterSpacing:1, boxShadow:"0 0 16px rgba(255,23,68,0.5)" }}>
-                ?? DESPACHAR UNIDAD
+                🚨 DESPACHAR UNIDAD
               </button>
             ) : (
               <>
                 <button onClick={agregarEvidencia}
                   style={{ flex:1, padding:"9px", background:"linear-gradient(135deg,rgba(0,100,50,0.4),rgba(0,230,118,0.15))", color:"#00e676", border:"1px solid #00e676", borderRadius:6, cursor:"pointer", fontSize:10, fontWeight:"bold", boxShadow:"0 0 10px rgba(0,230,118,0.2)" }}>
-                  ?? CAPTURAR EVIDENCIA
+                  📸 CAPTURAR EVIDENCIA
                 </button>
                 <button onClick={cerrarFolio}
                   style={{ flex:1, padding:"9px", background:"linear-gradient(135deg,rgba(0,50,100,0.4),rgba(41,121,255,0.15))", color:"#2979ff", border:"1px solid #2979ff", borderRadius:6, cursor:"pointer", fontSize:10, fontWeight:"bold", boxShadow:"0 0 10px rgba(41,121,255,0.2)" }}>
-                  ? CERRAR FOLIO
+                  ✅ CERRAR FOLIO
                 </button>
               </>
             )}

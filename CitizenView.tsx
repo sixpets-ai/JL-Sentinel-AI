@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { TacticalMap3D as TacticalMap } from "./TacticalMap3D"; // Asumo que este es el mapa tactico (puedes cambiarlo a TacticalMap3D si ya lo tienes listo)
 
-// â”€â”€ Holographic agent config â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Holographic agent config ─────────────────────────────────────────────────
 const AGENTS = [
   { id: "SANTI",       label: "SANTI",       role: "C.M.O. Nacional · Gemini 2.5",  color: "#00e5ff", ring: "#00e5ff" },
   { id: "LORENA",      label: "LORENA",      role: "Genero / DDHH · ONU",           color: "#ff4fc8", ring: "#ff4fc8" },
@@ -11,7 +11,7 @@ const AGENTS = [
   { id: "KATERINE",    label: "KATERINE",    role: "Codigo Violeta · UNODC",        color: "#ff6d00", ring: "#ff6d00" },
 ];
 
-// â”€â”€ CSS injected once â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── CSS injected once ────────────────────────────────────────────────────────
 if (typeof document !== "undefined") {
   const s = document.createElement("style");
   s.textContent = `
@@ -42,7 +42,7 @@ if (typeof document !== "undefined") {
   document.head.appendChild(s);
 }
 
-// â”€â”€ HoloAvatar component â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── HoloAvatar component ─────────────────────────────────────────────────────
 const HoloAvatar = ({
   agent, active, thinking, onClick,
 }: { agent: typeof AGENTS[0]; active: boolean; thinking: boolean; onClick: () => void }) => {
@@ -99,7 +99,7 @@ const HoloAvatar = ({
   );
 };
 
-// â”€â”€ Main CitizenView â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Main CitizenView ─────────────────────────────────────────────────────────
 export const CitizenView = () => {
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [justification, setJustification]     = useState("");
@@ -116,7 +116,7 @@ export const CitizenView = () => {
 
   // �”¥ MEJORA: Reloj y Clima en Tiempo Real
   const [time, setTime] = useState(new Date().toLocaleTimeString("es-MX"));
-  const [weather, setWeather] = useState("â˜€ï¸ 24°C | Viento: 12 km/h | Despejado");
+  const [weather, setWeather] = useState("☀️ 24°C | Viento: 12 km/h | Despejado");
 
   const chatEndRef = useRef<HTMLDivElement>(null);
   
@@ -131,10 +131,10 @@ export const CitizenView = () => {
 
   const handleCancelUnit = () => {
     if (justification.length < 20) {
-      alert("La justificaci&#243;n debe ser detallada (minimo 20 caracteres). Quedara en el registro inmutable.");
+      alert("La justificación debe ser detallada (minimo 20 caracteres). Quedara en el registro inmutable.");
       return;
     }
-    alert("Cancelaci&#243;n registrada. Ha sido auditada por SANTI.");
+    alert("Cancelación registrada. Ha sido auditada por SANTI.");
     setShowCancelModal(false);
     setJustification("");
   };
@@ -154,12 +154,12 @@ export const CitizenView = () => {
       const data = await res.json();
       setChatHistory((h) => [...h, { role: "agent", text: data.response ?? "Sin respuesta." }]);
     } catch {
-      setChatHistory((h) => [...h, { role: "agent", text: "âš ï¸ " }]);
+      setChatHistory((h) => [...h, { role: "agent", text: "⚠️ " }]);
     }
     setThinking(false);
   };
 
-  // â”€â”€ Codigo Violeta trigger â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Codigo Violeta trigger ─────────────────────────────────────────────────
   const triggerVioleta = async () => {
     setVioletaLoading(true);
     setVioletaStatus(null);
@@ -171,7 +171,7 @@ export const CitizenView = () => {
         body: JSON.stringify({
           officerId: "VIOLETA-CIUDADANO",
           lat: 18.9242, lng: -99.2216,
-          message: "�Ÿ£ CÃ“DIGO VIOLETA — Alerta ciudadana activada desde C.M.O.",
+          message: "🚨 CÓDIGO VIOLETA — Alerta ciudadana activada desde C.M.O.",
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -179,10 +179,10 @@ export const CitizenView = () => {
       setVioletaStatus(`âœ... ALERTA ENVIADA · Folio: ${data.folio} · ${data.closestUnits?.length ?? 0} unidad(es) en camino.`);
       setChatHistory((h) => [...h, {
         role: "agent",
-        text: `�Ÿ£ CÃ“DIGO VIOLETA ACTIVADO — Folio ${data.folio}. KATERINE coordinando respuesta. ${data.closestUnits?.length ?? 0} unidades desplegadas en radio de 5 km.`,
+        text: `🚨 CÓDIGO VIOLETA ACTIVADO — Folio ${data.folio}. KATERINE coordinando respuesta. ${data.closestUnits?.length ?? 0} unidades desplegadas en radio de 5 km.`,
       }]);
     } catch (e: any) {
-      setVioletaStatus(`âŒ Error: ${e.message}`);
+      setVioletaStatus(`❌ Error: ${e.message}`);
     }
     setVioletaLoading(false);
   };
@@ -195,7 +195,7 @@ export const CitizenView = () => {
       {/* Main row */}
       <div style={{ flex: 1, display: "flex", overflow: "hidden", flexWrap: "wrap" as const }}>
 
-        {/* â”€â”€ Left: Tactical Map â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ── Left: Tactical Map ─────────────────────────────────────────── */}
         <div style={{ flex: "1 1 320px", position: "relative", minHeight: "300px" }}>
           <TacticalMap />
 
@@ -205,7 +205,7 @@ export const CitizenView = () => {
             <p style={{ margin: "2px 0 0", fontSize: "9px", color: "#fff" }}>{weather}</p>
           </div>
 
-          {/* â”€â”€ Codigo Violeta FAB â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+          {/* ── Codigo Violeta FAB ─────────────────────────────────────── */}
           <div style={{ position: "absolute", bottom: 28, left: "50%", transform: "translateX(-50%)", zIndex: 1100 }}>
             {/* Expanding ring behind FAB */}
             <div style={{
@@ -232,7 +232,7 @@ export const CitizenView = () => {
                 whiteSpace: "nowrap",
               }}
             >
-              {violetaLoading ? "ENVIANDO..." : "�š¨ CÃ“DIGO VIOLETA"}
+              {violetaLoading ? "ENVIANDO..." : "🚨 CÓDIGO VIOLETA"}
             </button>
           </div>
 
@@ -250,7 +250,7 @@ export const CitizenView = () => {
           )}
         </div>
 
-        {/* â”€â”€ Right: Command panel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ── Right: Command panel ───────────────────────────────────────── */}
         <div style={{
           width: "400px", minWidth: "320px",
           background: "rgba(4, 12, 24, 0.82)",
@@ -269,7 +269,7 @@ export const CitizenView = () => {
             SEDE: CUERNAVACA · SSPC · GN · INTERPOL
           </p>
 
-          {/* â”€â”€ Holographic agent row â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+          {/* ── Holographic agent row ────────────────────────────────── */}
           <p style={{ color: "#2a5a4a", fontSize: "8px", fontFamily: "monospace", letterSpacing: "2px", marginBottom: "10px" }}>
             EQUIPO DE INTELIGENCIA
           </p>
@@ -301,7 +301,7 @@ export const CitizenView = () => {
             </span>
           </div>
 
-          {/* â”€â”€ Chat history â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+          {/* ── Chat history ────────────────────────────────────────────── */}
           <div style={{
             flex: 1, overflowY: "auto", minHeight: "160px", maxHeight: "320px",
             marginBottom: "10px",
@@ -331,7 +331,7 @@ export const CitizenView = () => {
                   fontSize: "9px", fontFamily: "monospace",
                   color: m.role === "user" ? "#00ffcc" : activeAgent.color,
                 }}>
-                  {m.role === "user" ? "TÃš" : activeAgent.label.slice(0, 2)}
+                  {m.role === "user" ? "TÚ" : activeAgent.label.slice(0, 2)}
                 </div>
                 <div style={{
                   maxWidth: "80%",
@@ -373,7 +373,7 @@ export const CitizenView = () => {
             <div ref={chatEndRef} />
           </div>
 
-          {/* â”€â”€ Chat input row â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+          {/* ── Chat input row ──────────────────────────────────────────── */}
           <div style={{ display: "flex", gap: "6px" }}>
             <input
               value={chatInput}
@@ -405,7 +405,7 @@ export const CitizenView = () => {
             </button>
           </div>
 
-          {/* â”€â”€ Quantum analysis panel (existing) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+          {/* ── Quantum analysis panel (existing) ──────────────────────── */}
           <div style={{
             marginTop: "14px", padding: "12px",
             background: "rgba(0,255,200,0.04)",
@@ -419,11 +419,11 @@ export const CitizenView = () => {
               <div style={{ width: "87%", background: "linear-gradient(90deg,#00ffcc,#00e676)", height: "100%", borderRadius: "4px" }} />
             </div>
             <p style={{ fontSize: "10px", color: "#aaa", margin: "2px 0", fontFamily: "monospace" }}>
-              Localizaci&#243;n: <strong style={{ color: "#00ffcc" }}>87.4%</strong> · Nodos OSINT: <strong style={{ color: "#00ffcc" }}>1,450</strong>
+              Localización: <strong style={{ color: "#00ffcc" }}>87.4%</strong> · Nodos OSINT: <strong style={{ color: "#00ffcc" }}>1,450</strong>
             </p>
           </div>
 
-          {/* â”€â”€ Control panel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+          {/* ── Control panel ────────────────────────────────────────────── */}
           <div style={{
             marginTop: "12px", padding: "12px",
             background: "rgba(255,23,68,0.05)",
@@ -431,7 +431,7 @@ export const CitizenView = () => {
             borderRadius: "8px",
           }}>
             <h4 style={{ color: "#ff4444", fontSize: "10px", fontFamily: "monospace", margin: "0 0 6px" }}>
-              âš  CONTROL DE UNIDADES
+              ⚠ CONTROL DE UNIDADES
             </h4>
             <p style={{ fontSize: "10px", color: "#ccc", margin: "2px 0" }}>FGR: 5640967363</p>
             <p style={{ fontSize: "10px", color: "#ccc", margin: "2px 0" }}>Fiscalia: 6623519171</p>
@@ -445,7 +445,7 @@ export const CitizenView = () => {
                 borderRadius: "4px", fontSize: "11px",
               }}
             >
-              Cancelar Asignaci&#243;n (Auditor&#237;a)
+              Cancelar Asignación (Auditoría)
             </button>
           </div>
 
@@ -455,7 +455,7 @@ export const CitizenView = () => {
         </div>
       </div>
 
-      {/* â”€â”€ Audit modal (unchanged logic) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Audit modal (unchanged logic) ──────────────────────────────────── */}
       {showCancelModal && (
         <div style={{
           position: "fixed", inset: 0,
@@ -467,14 +467,14 @@ export const CitizenView = () => {
             backgroundColor: "#1a1a1a", padding: "30px", borderRadius: "10px",
             width: "min(500px,90vw)", border: "1px solid #ff0000",
           }}>
-            <h3 style={{ color: "#ff0000" }}>âš ï¸ Auditoria Obligatoria</h3>
+            <h3 style={{ color: "#ff0000" }}>⚠️ Auditoria Obligatoria</h3>
             <p style={{ fontSize: "13px" }}>
               El mando puede cancelar, pero debe justificar legalmente. Este registro es inmutable.
             </p>
             <textarea
               value={justification}
               onChange={(e) => setJustification(e.target.value)}
-              placeholder="Escriba el motivo legal (minimo 20 caracteres)â€¦"
+              placeholder="Escriba el motivo legal (minimo 20 caracteres)…"
               style={{
                 width: "100%", height: "100px", marginTop: "10px",
                 backgroundColor: "#000", color: "#fff", padding: "10px",

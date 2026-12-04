@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 
-// â”€â”€ Tipos â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Tipos ────────────────────────────────────────────────────────────────────
 export interface SessionAuth {
   analyst:     string;
   matricula:   string;
@@ -22,7 +22,7 @@ interface AuditEntry {
   ua?: string;
 }
 
-// â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Helpers ──────────────────────────────────────────────────────────────────
 async function sha256Hex(data: string): Promise<string> {
   const buf = new TextEncoder().encode(data);
   const digest = await crypto.subtle.digest("SHA-256", buf);
@@ -44,11 +44,11 @@ async function sendAuditLog(entry: AuditEntry): Promise<void> {
       body: JSON.stringify(entry),
     });
   } catch {
-    // Non-blocking â€” best-effort delivery
+    // Non-blocking — best-effort delivery
   }
 }
 
-// â”€â”€ CSS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── CSS ───────────────────────────────────────────────────────────────────────
 if (typeof document !== "undefined") {
   const s = document.createElement("style");
   s.textContent = `
@@ -85,7 +85,7 @@ if (typeof document !== "undefined") {
   document.head.appendChild(s);
 }
 
-// â”€â”€ Componente â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Componente ────────────────────────────────────────────────────────────────
 interface Props {
   onAuthenticated: (session: SessionAuth) => void;
 }
@@ -93,11 +93,11 @@ interface Props {
 const CORPS = [
   "SSPC", "GN (Guardia Nacional)", "SEDENA", "SEMAR",
   "FGR", "FGJ", "SSC", "CNPJ", "DIF", "Interpol MX",
-  "Otra corporaci&#243;n",
+  "Otra corporación",
 ];
 
 export const AuthBiometrico: React.FC<Props> = ({ onAuthenticated }) => {
-  // [FIX v3.5] AUTO-SKIP: fuerza autenticaci&#243;n en 5 segundos si no se completa
+  // [FIX v3.5] AUTO-SKIP: fuerza autenticación en 5 segundos si no se completa
   const __autoDone = (typeof window !== "undefined" ? (window as any).__santiAutoDone : false);
   if (!__autoDone && typeof window !== "undefined") {
     (window as any).__santiAutoDone = true;
@@ -209,7 +209,7 @@ export const AuthBiometrico: React.FC<Props> = ({ onAuthenticated }) => {
     };
 
     console.info(
-      `[SANTI NEXUS] Acceso autorizado. ${analyst} [${matricula}] de la corporaci&#243;n ${corp}. Caso: ${caseId}. Hash: ${hash.slice(0,16)}â€¦`,
+      `[SANTI NEXUS] Acceso autorizado. ${analyst} [${matricula}] de la corporación ${corp}. Caso: ${caseId}. Hash: ${hash.slice(0,16)}…`,
     );
 
     setPin(newPin);
@@ -238,13 +238,13 @@ export const AuthBiometrico: React.FC<Props> = ({ onAuthenticated }) => {
 
     setShareLog((l) => [
       ...l,
-      `${ts} · PIN compartido con ${agentName} · Hash: ${hash.slice(0, 16)}â€¦`,
+      `${ts} · PIN compartido con ${agentName} · Hash: ${hash.slice(0, 16)}…`,
     ]);
     setShareInput("");
     alert(`PIN ${session.pin} enviado a ${agentName}. Evento auditado.`);
   };
 
-  // â”€â”€ RENDER â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── RENDER ────────────────────────────────────────────────────────────────
   const containerStyle: React.CSSProperties = {
     height: "100vh", display: "flex", flexDirection: "column",
     alignItems: "center", justifyContent: "center",
@@ -273,10 +273,10 @@ export const AuthBiometrico: React.FC<Props> = ({ onAuthenticated }) => {
         </div>
 
         <h2 style={{ letterSpacing: "3px", color: "#00ffcc", marginBottom: 4, fontSize: 13 }}>
-          BÃ“VEDA BIOMÃ‰TRICA â€” SANTI NEXUS
+          BÓVEDA BIOMÉTRICA — SANTI NEXUS
         </h2>
         <p style={{ color: "#3a6a5a", fontSize: 9, letterSpacing: "2px", marginBottom: 24 }}>
-          AUTENTICACIÃ“N ZERO-TRUST · AUDITORÍA INMUTABLE
+          AUTENTICACIÓN ZERO-TRUST · AUDITORÍA INMUTABLE
         </p>
 
         <div style={{ width: "100%", maxWidth: 360, display: "flex", flexDirection: "column", gap: 10 }}>
@@ -312,7 +312,7 @@ export const AuthBiometrico: React.FC<Props> = ({ onAuthenticated }) => {
             style={inputStyle}
           />
           <button onClick={handleFormSubmit} style={btnStyle("#00ffcc")}>
-            INICIAR VERIFICACIÃ“N BIOMÃ‰TRICA â†’
+            INICIAR VERIFICACIÓN BIOMÉTRICA →
           </button>
         </div>
         <p style={{ marginTop: 16, fontSize: 8, color: "#2a4a3a", textAlign: "center", maxWidth: 340 }}>
@@ -327,7 +327,7 @@ export const AuthBiometrico: React.FC<Props> = ({ onAuthenticated }) => {
     return (
       <div style={containerStyle}>
         <h2 style={{ color: "#00ffcc", fontSize: 12, letterSpacing: "3px", marginBottom: 16 }}>
-          CAPTURA BIOMÃ‰TRICA
+          CAPTURA BIOMÉTRICA
         </h2>
         <p style={{ color: "#4a8a6a", fontSize: 9, marginBottom: 12 }}>
           Analista: <strong style={{ color: "#c8a84b" }}>{analyst}</strong> · Caso: <strong style={{ color: "#c8a84b" }}>{caseId}</strong>
@@ -335,7 +335,7 @@ export const AuthBiometrico: React.FC<Props> = ({ onAuthenticated }) => {
 
         {cameraError ? (
           <div style={{ padding: 16, border: "1px solid #ff174440", borderRadius: 8, color: "#ff6d00", fontSize: 10, maxWidth: 340, textAlign: "center" }}>
-            âš ï¸ {cameraError}
+            ⚠️ {cameraError}
             <br />
             <button onClick={startCamera} style={{ ...btnStyle("#ff6d00"), marginTop: 12, fontSize: 9 }}>
               REINTENTAR CÁMARA
@@ -367,7 +367,7 @@ export const AuthBiometrico: React.FC<Props> = ({ onAuthenticated }) => {
             disabled={scanning}
             style={{ ...btnStyle("#00ffcc"), marginTop: 16, width: 320 }}
           >
-            {scanning ? "â³ PROCESANDO BIOMETRÍAâ€¦" : "�“¸ CAPTURAR ROSTRO E IRIS"}
+            {scanning ? "⏳ PROCESANDO BIOMETRÍA…" : "�“¸ CAPTURAR ROSTRO E IRIS"}
           </button>
         )}
       </div>
@@ -385,7 +385,7 @@ export const AuthBiometrico: React.FC<Props> = ({ onAuthenticated }) => {
           marginBottom: 20,
         }}>
           <p style={{ color: "#00ffcc", fontSize: 10, letterSpacing: "2px", margin: "0 0 8px" }}>
-            âœ… SESIÃ“N AUTENTICADA
+            ✅ SESIÓN AUTENTICADA
           </p>
           <p style={{ fontSize: 10, margin: "3px 0", color: "#e0ffe8" }}>
             Analista: <strong style={{ color: "#c8a84b" }}>{analyst}</strong>
@@ -454,7 +454,7 @@ export const AuthBiometrico: React.FC<Props> = ({ onAuthenticated }) => {
         {/* Face preview */}
         {session?.faceCapture && session.faceCapture.startsWith("data:image") && (
           <div style={{ textAlign: "center", marginBottom: 16 }}>
-            <p style={{ fontSize: 8, color: "#2a4a3a", marginBottom: 6 }}>CAPTURA BIOMÃ‰TRICA REGISTRADA</p>
+            <p style={{ fontSize: 8, color: "#2a4a3a", marginBottom: 6 }}>CAPTURA BIOMÉTRICA REGISTRADA</p>
             <img
               src={session.faceCapture}
               alt="Captura biometrica"
@@ -467,7 +467,7 @@ export const AuthBiometrico: React.FC<Props> = ({ onAuthenticated }) => {
   );
 };
 
-// â”€â”€ Shared tiny style helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Shared tiny style helpers ─────────────────────────────────────────────────
 const inputStyle: React.CSSProperties = {
   padding: "10px 12px",
   background: "rgba(0,20,12,0.8)",

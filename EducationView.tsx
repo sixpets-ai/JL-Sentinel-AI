@@ -1,15 +1,15 @@
-﻿/**
+/**
  * EducationView.tsx
  * ═══════════════════════════════════════════════════════════════════════════════
  * MOdulo educativo SANTI — Plan de estudios de elite (MIT · Harvard · UNAM)
- * para ninos y jOvenes. Gamificaci&#243;n tipo Duolingo con sistema de recompensas.
+ * para ninos y jOvenes. Gamificación tipo Duolingo con sistema de recompensas.
  *
  * Caracteristicas:
  *  • Plan de estudios por semestre estructurado: Matematicas, Ciencias, 
  *    Pensamiento Computacional, Historia, Idiomas
- *  • Lecciones interactivas con preguntas de opci&#243;n multiple
+ *  • Lecciones interactivas con preguntas de opción multiple
  *  • Sistema XP, rachas y medallas (mejor que Duolingo)
- *  • Integraci&#243;n con Gemini via /api/chat para explicaciones adaptativas
+ *  • Integración con Gemini via /api/chat para explicaciones adaptativas
  *  • Barra de progreso visual por mOdulo y global
  */
 import React, { useState, useCallback, useEffect } from "react";
@@ -60,12 +60,12 @@ const COURSES: Course[] = [
     level: "Basico", source: "Khan Academy · UNAM",
     lessons: [
       {
-        id: "MAT-1-1", title: "Numeros primos y factorizaci&#243;n", icon: "", xp: 30,
+        id: "MAT-1-1", title: "Numeros primos y factorización", icon: "", xp: 30,
         desc: "Descubre cOmo todo numero se construye con numeros primos.",
         questions: [
           { id: "q1", text: "¿Cual de estos es un numero primo?", options: ["4","6","7","9"], correct: 2, xp: 10, explain: "7 solo es divisible entre 1 y entre si mismo, por lo tanto es primo." },
           { id: "q2", text: "¿Cuantos factores primos tiene 12?", options: ["1","2","3","4"], correct: 1, xp: 10, explain: "12 = 2 × 2 × 3 → dos factores primos distintos: 2 y 3." },
-          { id: "q3", text: "¿Que es la factorizaci&#243;n prima?", options: ["Dividir entre 2","Expresar un numero como producto de primos","Restar numeros","Multiplicar por 10"], correct: 1, xp: 10, explain: "Factorizaci&#243;n prima = expresar un numero como producto de sus factores primos." },
+          { id: "q3", text: "¿Que es la factorización prima?", options: ["Dividir entre 2","Expresar un numero como producto de primos","Restar numeros","Multiplicar por 10"], correct: 1, xp: 10, explain: "Factorización prima = expresar un numero como producto de sus factores primos." },
         ],
       },
       {
@@ -73,7 +73,7 @@ const COURSES: Course[] = [
         desc: "Aprende a representar problemas del mundo real con letras.",
         questions: [
           { id: "q1", text: "Si x + 5 = 12, ¿cuanto vale x?", options: ["5","7","6","8"], correct: 1, xp: 10, explain: "x = 12 – 5 = 7. Despeja la variable restando 5 en ambos lados." },
-          { id: "q2", text: "¿Que representa una variable en algebra?", options: ["Un numero fijo","Un numero desconocido","Una operaci&#243;n","Una fracci&#243;n"], correct: 1, xp: 10, explain: "Una variable (como x, y, z) representa un valor desconocido o variable." },
+          { id: "q2", text: "¿Que representa una variable en algebra?", options: ["Un numero fijo","Un numero desconocido","Una operación","Una fracción"], correct: 1, xp: 10, explain: "Una variable (como x, y, z) representa un valor desconocido o variable." },
           { id: "q3", text: "Si 3x = 15, ¿cuanto es x?", options: ["3","4","5","6"], correct: 2, xp: 15, explain: "x = 15 ÷ 3 = 5." },
         ],
       },
@@ -88,8 +88,8 @@ const COURSES: Course[] = [
         id: "CIE-1-1", title: "El metodo cientifico", icon: "", xp: 25,
         desc: "La herramienta mas poderosa de la humanidad para entender el universo.",
         questions: [
-          { id: "q1", text: "¿Cual es el primer paso del metodo cientifico?", options: ["Experimentar","Concluir","Observar y preguntar","Publicar"], correct: 2, xp: 10, explain: "Todo comienza con la observaci&#243;n y la formulaci&#243;n de una pregunta." },
-          { id: "q2", text: "¿Que es una hipOtesis?", options: ["Una conclusiOn final","Una predicci&#243;n comprobable","Un resultado","Un error"], correct: 1, xp: 10, explain: "HipOtesis: predicci&#243;n provisional basada en observaciones, que puede comprobarse." },
+          { id: "q1", text: "¿Cual es el primer paso del metodo cientifico?", options: ["Experimentar","Concluir","Observar y preguntar","Publicar"], correct: 2, xp: 10, explain: "Todo comienza con la observación y la formulación de una pregunta." },
+          { id: "q2", text: "¿Que es una hipOtesis?", options: ["Una conclusiOn final","Una predicción comprobable","Un resultado","Un error"], correct: 1, xp: 10, explain: "HipOtesis: predicción provisional basada en observaciones, que puede comprobarse." },
           { id: "q3", text: "¿Que hace que un experimento sea valido?", options: ["Ser rapido","Ser repetible y reproducible","Tener muchos pasos","Ser costoso"], correct: 1, xp: 5, explain: "La reproducibilidad garantiza que los resultados no son accidentales." },
         ],
       },
@@ -113,9 +113,9 @@ const COURSES: Course[] = [
         id: "COMP-1-1", title: "Algoritmos y pseudocOdigo", icon: "", xp: 30,
         desc: "Escribe instrucciones tan precisas que una maquina las entienda.",
         questions: [
-          { id: "q1", text: "¿Que es un algoritmo?", options: ["Un tipo de software","Una secuencia ordenada de pasos para resolver un problema","Un lenguaje de programaci&#243;n","Una memoria RAM"], correct: 1, xp: 10, explain: "Algoritmo: secuencia finita, ordenada y sin ambigüedades de instrucciones." },
-          { id: "q2", text: "¿Cual es la primera instrucci&#243;n para hacer un sandwich?", options: ["Comer","Cerrar el pan","Tomar el pan","Abrir la bolsa"], correct: 2, xp: 10, explain: "Los algoritmos requieren orden preciso: primero tomas el pan, luego lo abres." },
-          { id: "q3", text: "¿Que estructura repite instrucciones?", options: ["Condicional","Bucle / Ciclo","Variable","Funci&#243;n"], correct: 1, xp: 10, explain: "Los bucles (for, while) repiten un bloque de instrucciones N veces." },
+          { id: "q1", text: "¿Que es un algoritmo?", options: ["Un tipo de software","Una secuencia ordenada de pasos para resolver un problema","Un lenguaje de programación","Una memoria RAM"], correct: 1, xp: 10, explain: "Algoritmo: secuencia finita, ordenada y sin ambigüedades de instrucciones." },
+          { id: "q2", text: "¿Cual es la primera instrucción para hacer un sandwich?", options: ["Comer","Cerrar el pan","Tomar el pan","Abrir la bolsa"], correct: 2, xp: 10, explain: "Los algoritmos requieren orden preciso: primero tomas el pan, luego lo abres." },
+          { id: "q3", text: "¿Que estructura repite instrucciones?", options: ["Condicional","Bucle / Ciclo","Variable","Función"], correct: 1, xp: 10, explain: "Los bucles (for, while) repiten un bloque de instrucciones N veces." },
         ],
       },
       {
@@ -135,12 +135,12 @@ const COURSES: Course[] = [
     level: "Basico", source: "ONU · CNDH · UNAM",
     lessons: [
       {
-        id: "HIS-1-1", title: "Declaraci&#243;n Universal de Derechos Humanos", icon: "️", xp: 25,
+        id: "HIS-1-1", title: "Declaración Universal de Derechos Humanos", icon: "️", xp: 25,
         desc: "El documento mas importante jamas escrito por la humanidad (ONU, 1948).",
         questions: [
-          { id: "q1", text: "¿Cuando fue adoptada la DUDH?", options: ["1945","1948","1950","1960"], correct: 1, xp: 10, explain: "La Declaraci&#243;n Universal de Derechos Humanos fue adoptada el 10 de diciembre de 1948." },
+          { id: "q1", text: "¿Cuando fue adoptada la DUDH?", options: ["1945","1948","1950","1960"], correct: 1, xp: 10, explain: "La Declaración Universal de Derechos Humanos fue adoptada el 10 de diciembre de 1948." },
           { id: "q2", text: "¿Cuantos articulos tiene la DUDH?", options: ["10","20","30","50"], correct: 2, xp: 10, explain: "La DUDH tiene 30 articulos que cubren derechos civiles, politicos, econOmicos y sociales." },
-          { id: "q3", text: "¿Que establece el Articulo 1 de la DUDH?", options: ["El derecho al voto","Todos los seres humanos nacen libres e iguales en dignidad","El derecho a la propiedad","La prohibici&#243;n de la guerra"], correct: 1, xp: 5, explain: "Art. 1: 'Todos los seres humanos nacen libres e iguales en dignidad y derechos.'" },
+          { id: "q3", text: "¿Que establece el Articulo 1 de la DUDH?", options: ["El derecho al voto","Todos los seres humanos nacen libres e iguales en dignidad","El derecho a la propiedad","La prohibición de la guerra"], correct: 1, xp: 5, explain: "Art. 1: 'Todos los seres humanos nacen libres e iguales en dignidad y derechos.'" },
         ],
       },
     ],
@@ -164,7 +164,7 @@ const COURSES: Course[] = [
 
 // ── Badge definitions ─────────────────────────────────────────────────────────
 const BADGES = [
-  { id: "FIRST_LESSON",  icon: "", name: "Primera Lecci&#243;n",       condition: (p: Progress) => p.completedLessons.size >= 1 },
+  { id: "FIRST_LESSON",  icon: "", name: "Primera Lección",       condition: (p: Progress) => p.completedLessons.size >= 1 },
   { id: "STREAK_3",      icon: "", name: "Racha de 3 dias",        condition: (p: Progress) => p.streak >= 3 },
   { id: "XP_100",        icon: "⭐", name: "100 XP",                condition: (p: Progress) => p.xp >= 100 },
   { id: "XP_300",        icon: "", name: "300 XP — Nivel Plata",   condition: (p: Progress) => p.xp >= 300 },
@@ -372,7 +372,7 @@ const LessonModal: React.FC<{
             <h3 style={{ color: "#c8a84b", letterSpacing: "2px", margin: "0 0 8px" }}>¡LECCIÓN COMPLETADA!</h3>
             <p style={{ color: "#e0ffe8", fontSize: 14, margin: "0 0 6px" }}>+{xpEarned} XP ganados</p>
             <p style={{ color: "#3a6a5a", fontSize: 9, marginBottom: 20 }}>
-              {xpEarned === lesson.xp ? "¡Puntuaci&#243;n perfecta! " : "¡Buen trabajo! Repasa las incorrectas."}
+              {xpEarned === lesson.xp ? "¡Puntuación perfecta! " : "¡Buen trabajo! Repasa las incorrectas."}
             </p>
             <button onClick={() => onClose(xpEarned)} style={{
               padding: "12px 32px",

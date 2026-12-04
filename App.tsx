@@ -105,7 +105,7 @@ function App() {
     setSession(s);
     const corp = (s as any).corp ? ` · ${(s as any).corp}` : "";
     const mat  = (s as any).matricula ? ` [${(s as any).matricula}]` : "";
-    console.info(`[SANTI NEXUS] Acceso autorizado. ${s.analyst}${mat}${corp}. Caso: ${s.caseId}. Hash: ${s.sessionHash.slice(0,16)}â€¦`);
+    console.info(`[SANTI NEXUS] Acceso autorizado. ${s.analyst}${mat}${corp}. Caso: ${s.caseId}. Hash: ${s.sessionHash.slice(0,16)}…`);
     setView(pendingView ?? "command");
     setPendingView(null);
   };
@@ -166,7 +166,7 @@ function App() {
 
           {session && (
             <div className="santi-session">
-              <span>âœ…</span>
+              <span>✅</span>
               <strong>{session.analyst}</strong>
               {(session as any).corp && (
                 <span style={{ color: "#3a6a5a" }}>{(session as any).corp}</span>
@@ -177,7 +177,7 @@ function App() {
                 onClick={() => setSession(null)}
                 title="Cerrar sesión"
                 style={{ background: "none", border: "none", color: "rgba(255,23,68,0.45)", cursor: "pointer", fontSize: 11, padding: 0, lineHeight: 1 }}
-              >âœ•</button>
+              >✕</button>
             </div>
           )}
         </nav>

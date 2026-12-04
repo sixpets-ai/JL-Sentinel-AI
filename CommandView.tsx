@@ -489,26 +489,46 @@ export default function CommandView() {
   // ---- Chat agente ----
   const chatAudioRef = useRef<HTMLAudioElement | null>(null);
   const chatBoxRef = useRef<HTMLDivElement | null>(null);
+  const recognRef = useRef<any>(null);
+  const charlaRef = useRef(false);
+  const [escuchando, setEscuchando] = useState(false);
+  const [charlaMode, setCharlaMode] = useState(false);
   function stopChatAudio(){ try{ if(chatAudioRef.current){ chatAudioRef.current.pause(); chatAudioRef.current = null; } }catch(e){} try{ (window as any).speechSynthesis && (window as any).speechSynthesis.cancel(); }catch(e){} }
-  async function hablarAgente(texto: string, agId: string){ try{ stopChatAudio(); const tr = await fetch("/api/tts", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ agent: agId, text: texto, lang:"es-MX" }) }); if(!tr.ok) return; const blob = await tr.blob(); const url = URL.createObjectURL(blob); const audio = new Audio(url); chatAudioRef.current = audio; audio.play().catch(()=>{}); }catch(e){} }
-  useEffect(() => { if(chatBoxRef.current){ chatBoxRef.current.scrollTop = chatBoxRef.current.scrollHeight; } }, [chatLog]);
-
-  const enviarChatMsg = useCallback(async () => {
-    if (!chatMsg.trim()) return;
+  function detenerTodo(){ charlaRef.current = false; setCharlaMode(false); stopChatAudio(); try{ if(recognRef.current){ recognRef.current.onend = null; recognRef.current.stop(); } }catch(e){} setEscuchando(false); }
+  async function hablarAgente(texto: string, agId: string){ try{ stopChatAudio(); const tr = await fetch("/api/tts", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ agent: agId, text: texto, lang:"es-MX" }) }); if(!tr.ok) return; const blob = await tr.blob(); const url = URL.createObjectURL(blob); const audio = new Audio(url); chatAudioRef.current = audio; audio.onended = () => { if(charlaRef.current) setTimeout(() => escucharVoz(), 500); }; audio.play().catch(()=>{}); }catch(e){} }
+  const procesarMensaje = useCallback(async (texto: string) => {
+    if(!texto.trim()) return;
     const ag = AGENTES.find(a => a.id === agenteSelec);
-    const texto = chatMsg; stopChatAudio();
+    stopChatAudio();
     setChatLog(prev => [...prev, { quien: "TU", texto }]);
-    setChatMsg("");
     setChatLog(prev => [...prev, { quien: ag?.nombre || "SANTI", texto: "..." }]);
-    try {
-      const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ agent: ag?.id || agenteSelec, message: texto, lang: "es-MX", timestamp: new Date().toISOString() }) });
+    try{
+      const r = await fetch("/api/chat", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ agent: ag?.id || agenteSelec, message: texto, lang:"es-MX", timestamp: new Date().toISOString() }) });
       const data = await r.json();
       const reply = (data.reply || data.message || "").trim() || data.error || "Sin respuesta.";
-      setChatLog(prev => { const h = prev.slice(0, -1); return [...h, { quien: ag?.nombre || "SANTI", texto: reply }]; }); hablarAgente(reply, ag?.id || agenteSelec);
-    } catch (e) {
+      setChatLog(prev => { const h = prev.slice(0, -1); return [...h, { quien: ag?.nombre || "SANTI", texto: reply }]; });
+      hablarAgente(reply, ag?.id || agenteSelec);
+    }catch(e){
       setChatLog(prev => { const h = prev.slice(0, -1); return [...h, { quien: ag?.nombre || "SANTI", texto: "Error de conexion con el backend." }]; });
     }
-  }, [chatMsg, agenteSelec]);
+  }, [agenteSelec]);
+  function escucharVoz(){
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if(!SR){ alert("Tu navegador no soporta reconocimiento de voz (usa Chrome)."); return; }
+    stopChatAudio();
+    try{ if(recognRef.current){ recognRef.current.onend = null; recognRef.current.stop(); } }catch(e){}
+    const rec = new SR();
+    rec.lang = "es-MX"; rec.interimResults = false; rec.maxAlternatives = 1;
+    recognRef.current = rec;
+    setEscuchando(true);
+    rec.onresult = (ev: any) => { const txt = ev.results[0][0].transcript; procesarMensaje(txt); };
+    rec.onend = () => setEscuchando(false);
+    rec.onerror = () => setEscuchando(false);
+    try{ rec.start(); }catch(e){ setEscuchando(false); }
+  }
+  useEffect(() => { if(chatBoxRef.current){ chatBoxRef.current.scrollTop = chatBoxRef.current.scrollHeight; } }, [chatLog]);
+  const enviarChatMsg = useCallback(() => { const t = chatMsg; setChatMsg(""); procesarMensaje(t); }, [chatMsg, procesarMensaje]);
+
 
 
   // ---- Estilos comunes ----
@@ -573,7 +593,7 @@ export default function CommandView() {
                 seleccionado={agenteSelec === ag.id}
                 onSelect={() => { setAgenteSelec(ag.id); setChatOpen(false); }}
                 onChat={() => { setAgenteSelec(ag.id); setChatOpen(true); }}
-                onDetener={() => { stopChatAudio(); setChatLog(prev => [...prev, {quien:"SISTEMA", texto:`${ag.nombre} detenido por operador.`}]); }}
+                onDetener={() => { detenerTodo(); setChatLog(prev => [...prev, {quien:"SISTEMA", texto:`${ag.nombre} detenido por operador.`}]); }}
               />
             ))}
             {/* Panel de chat inline si esta abierto */}
@@ -602,7 +622,8 @@ export default function CommandView() {
                     placeholder="Mensaje..."
                     style={{flex:1,background:"#0a1628",border:"1px solid #00e5ff33",color:"#c8e6ff",borderRadius:3,padding:"3px 5px",fontSize:8,outline:"none"}}
                   />
-                  <button onClick={enviarChatMsg} style={{background:"#00e5ff22",border:"1px solid #00e5ff44",color:"#00e5ff",borderRadius:3,padding:"3px 6px",cursor:"pointer",fontSize:8}}>
+                  <button onClick={escucharVoz} title="Hablar" style={{background:escuchando?"#ff004433":"#00334422",border:"1px solid #00e5ff44",color:escuchando?"#ff5577":"#00e5ff",borderRadius:3,padding:"3px 5px",cursor:"pointer",fontSize:8}}>{escuchando?"REC":"MIC"}</button><button onClick={()=>{ charlaRef.current=!charlaRef.current; setCharlaMode(charlaRef.current); if(charlaRef.current){ escucharVoz(); } else { detenerTodo(); } }} title="Modo charla continua" style={{background:charlaMode?"#00ff8833":"#00334422",border:"1px solid #00e5ff44",color:charlaMode?"#00ff99":"#00e5ff",borderRadius:3,padding:"3px 5px",cursor:"pointer",fontSize:8}}>{charlaMode?"ON":"CHARLA"}</button><button onClick={enviarChatMsg} style={{background:"#00e5ff22",border:"1px solid #00e5ff44",color:"#00e5ff",borderRadius:3,padding:"3px 6px",cursor:"pointer",fontSize:8}}>
+
                     &gt;
                   </button>
                 </div>
@@ -748,7 +769,7 @@ export default function CommandView() {
                   width:"100%",
                 }}
               >
-                {cvStatus==="enviando" ? "ENVIANDO..." : cvStatus==="ok" ? "ENVIADO" : cvStatus==="err" ? "ERROR RED" : "CODIGO VIOLETA"}
+                {cvStatus==="enviando" ? "ENVIANDO..." : cvStatus==="ok" ? "ENVIADO" : cvStatus==="err" ? "ERROR RED" : "🚨 CÓDIGO VIOLETA"}
               </button>
               {cvFolio && (
                 <div style={{marginTop:4,background:"#0a0018",border:"1px solid #aa00ff44",borderRadius:3,padding:"5px 7px",animation:"fadeIn .3s ease"}}>

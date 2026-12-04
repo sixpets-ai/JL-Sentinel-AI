@@ -18,7 +18,7 @@ L.Icon.Default.mergeOptions({
 
 const queryClient = new QueryClient();
 
-// ── ErrorBoundary — atrapa cualquier excepci&#243;n de render ─────────────────────
+// ── ErrorBoundary — atrapa cualquier excepción de render ─────────────────────
 class ErrorBoundary extends React.Component<
   { children: React.ReactNode },
   { error: Error | null }

@@ -1,4 +1,4 @@
-﻿import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 
 let _speechUnlocked = false;
 function unlockSpeech() {
@@ -12,13 +12,13 @@ function unlockSpeech() {
 const BASE = import.meta.env.VITE_IBM_BASE_URL || "http://localhost:3001";
 
 const AGENTES = [
-  { id:"SANTI",      nombre:"SANTI",      emoji:"ðŸ‘®", color:"#C8A84B", rol:"Comandante Nacional · IA Tactica",           voz:"es-LA_JorgeV3Voice", pitch:0.80, rate:0.85, genero:"m" },
-  { id:"LORENA",     nombre:"LORENA",     emoji:"ðŸŒ¸", color:"#ff4fc8", rol:"Directora DDHH · Atenci&#243;n a Victimas",       voz:"es-LA_SofiaV3Voice", pitch:1.05, rate:0.95, genero:"f" },
+  { id:"SANTI",      nombre:"SANTI",      emoji:"👮", color:"#C8A84B", rol:"Comandante Nacional · IA Tactica",           voz:"es-LA_JorgeV3Voice", pitch:0.80, rate:0.85, genero:"m" },
+  { id:"LORENA",     nombre:"LORENA",     emoji:"🌸", color:"#ff4fc8", rol:"Directora DDHH · Atención a Victimas",       voz:"es-LA_SofiaV3Voice", pitch:1.05, rate:0.95, genero:"f" },
   { id:"JOSEMANUEL", nombre:"JOSE MANUEL",emoji:"âš›",  color:"#00b0ff", rol:"Cientifico de Datos · Motor Cuantico Qiskit", voz:"es-LA_JorgeV3Voice", pitch:0.84, rate:0.90, genero:"m" },
-  { id:"MAXIMILIANO",nombre:"MAXI",       emoji:"ðŸ”Ž", color:"#9C27B0", rol:"Inteligencia · C2 · OSINT",                  voz:"es-LA_JorgeV3Voice", pitch:0.84, rate:0.87, genero:"m" },
-  { id:"EMILIANO",   nombre:"EMILIANO",   emoji:"âš”ï¸", color:"#1E88E5", rol:"Comandante Tactico · Operaciones de Campo",  voz:"es-LA_JorgeV3Voice", pitch:0.88, rate:0.92, genero:"m" },
-  { id:"KATERINE",   nombre:"KATERINE",   emoji:"ðŸš¨", color:"#E91E8C", rol:"Codigo Violeta · GestiOn de Crisis",         voz:"es-LA_SofiaV3Voice", pitch:1.22, rate:0.83, genero:"f" },
-  { id:"SANTIAGO",   nombre:"SANTIAGO",   emoji:"ðŸ«", color:"#00897B", rol:"Escuela Segura · Prevenci&#243;n del Delito",     voz:"es-LA_JorgeV3Voice", pitch:0.96, rate:0.90, genero:"m" },
+  { id:"MAXIMILIANO",nombre:"MAXI",       emoji:"🔎", color:"#9C27B0", rol:"Inteligencia · C2 · OSINT",                  voz:"es-LA_JorgeV3Voice", pitch:0.84, rate:0.87, genero:"m" },
+  { id:"EMILIANO",   nombre:"EMILIANO",   emoji:"⚔️", color:"#1E88E5", rol:"Comandante Tactico · Operaciones de Campo",  voz:"es-LA_JorgeV3Voice", pitch:0.88, rate:0.92, genero:"m" },
+  { id:"KATERINE",   nombre:"KATERINE",   emoji:"🚨", color:"#E91E8C", rol:"Codigo Violeta · GestiOn de Crisis",         voz:"es-LA_SofiaV3Voice", pitch:1.22, rate:0.83, genero:"f" },
+  { id:"SANTIAGO",   nombre:"SANTIAGO",   emoji:"🏫", color:"#00897B", rol:"Escuela Segura · Prevención del Delito",     voz:"es-LA_JorgeV3Voice", pitch:0.96, rate:0.90, genero:"m" },
 ];
 
 const FALLBACKS: Record<string,string> = {
@@ -52,7 +52,7 @@ function useWatchdog(onRevive:()=>void) {
   },[]);
 }
 
-// â”€â”€ Avatar holografico SVG â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Avatar holografico SVG ──────────────────────────────────────────────
 const AvatarHolograma = ({ agente, isSpeaking, isListening, isThinking, modoChat }:
   { agente:any, isSpeaking:boolean, isListening:boolean, isThinking:boolean, modoChat:boolean }) => {
   const color = agente.color;
@@ -140,7 +140,7 @@ const AvatarHolograma = ({ agente, isSpeaking, isListening, isThinking, modoChat
           <line key={y} x1="10" y1={y} x2="130" y2={y} stroke={color} strokeWidth="0.3" opacity="0.06"/>
         ))}
 
-        {/* â”€â”€ ROSTRO â”€â”€ */}
+        {/* ── ROSTRO ── */}
         {/* Cuello */}
         <rect x="58" y="104" width="24" height="20" rx="4" fill={`url(#skin${agente.id})`} opacity="0.8"/>
 
@@ -262,7 +262,7 @@ const AvatarHolograma = ({ agente, isSpeaking, isListening, isThinking, modoChat
         fontSize:7, letterSpacing:2, color:isListening?"#00ffcc":color,
         fontFamily:"monospace", opacity:0.8, whiteSpace:"nowrap"
       }}>
-        {isThinking?"âŸ³ PROCESANDO":isSpeaking?"â—‰ TRANSMITIENDO":isListening?"â—Ž ESCUCHANDO":"â—ˆ EN LÃNEA"}
+        {isThinking?"⟳ PROCESANDO":isSpeaking?"â—‰ TRANSMITIENDO":isListening?"â—Ž ESCUCHANDO":"â—ˆ EN LÍNEA"}
       </div>
     </div>
   );
@@ -451,7 +451,7 @@ export const TacticalDashboard = () => {
       {/* Header */}
       <div style={{padding:"8px 16px",borderBottom:"1px solid #C8A84B33",display:"flex",justifyContent:"space-between",alignItems:"center",background:"linear-gradient(90deg,rgba(200,168,75,0.08),transparent)"}}>
         <div>
-          <div style={{color:"#C8A84B",fontWeight:"bold",fontSize:12,letterSpacing:3}}>â¬¡ SANTI NEXUS v4.1</div>
+          <div style={{color:"#C8A84B",fontWeight:"bold",fontSize:12,letterSpacing:3}}>⬡ SANTI NEXUS v4.1</div>
           <div style={{color:"#ffffff33",fontSize:7,letterSpacing:2}}>CENTRO DE MANDO OPERATIVO · IBM WATSONX · 28 CEREBROS</div>
         </div>
         <div style={{display:"flex",alignItems:"center",gap:8}}>
@@ -539,7 +539,7 @@ export const TacticalDashboard = () => {
                 border:isListening?"1px solid #ff4400":"1px solid rgba(0,255,200,0.2)",
                 color:isListening?"#ff4400":"#00ffcc88",
                 opacity:modoChat?0.3:1}}>
-              {isListening?"â— ESCUCHANDO":"ðŸŽ¤ VOZ ÃšNICA"}
+              {isListening?"● ESCUCHANDO":"🎤 VOZ ÚNICA"}
             </button>
             <button onClick={()=>{window.speechSynthesis.cancel();setIsSpeaking(false);}}
               style={{padding:"5px 4px",borderRadius:8,cursor:"pointer",fontSize:7,

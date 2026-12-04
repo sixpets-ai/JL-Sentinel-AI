@@ -148,7 +148,7 @@ const DetailPanel: React.FC<{ services: ServiceHealth[]; onRefresh: () => void }
           </p>
           {svc.lastCheck && (
             <p style={{ fontSize: 7, color: "#2a4a3a", margin: "2px 0 0", fontFamily: "monospace" }}>
-              Última verificaci&#243;n: {new Date(svc.lastCheck).toLocaleTimeString("es-MX")}
+              Última verificación: {new Date(svc.lastCheck).toLocaleTimeString("es-MX")}
             </p>
           )}
         </div>

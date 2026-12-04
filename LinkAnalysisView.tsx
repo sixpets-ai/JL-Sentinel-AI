@@ -1,4 +1,4 @@
-﻿﻿import React, { useEffect, useRef, useState } from "react";
+﻿import React, { useEffect, useRef, useState } from "react";
 
 interface Node { id: string; label: string; type: "person" | "phone"; x: number; y: number; color: string; }
 interface Edge { source: string; target: string; type: string; date: string; hour: string; company: string; callType: "entrante" | "saliente"; duration: string; }
@@ -12,7 +12,7 @@ const NODES: Node[] = [
 
 const EDGES: Edge[] = [
   { source: "A", target: "B", type: "Llamada Directa", date: "12/11/2026", hour: "14:30", company: "TELCEL", callType: "saliente", duration: "02:45" },
-  { source: "A", target: "C", type: "ConexiOn IP", date: "12/11/2026", hour: "15:12", company: "Vodafone", callType: "entrante", duration: "00:12" },
+  { source: "A", target: "C", type: "Conexi IP", date: "12/11/2026", hour: "15:12", company: "Vodafone", callType: "entrante", duration: "00:12" },
   { source: "B", target: "D", type: "Llamada Pendiente", date: "11/11/2026", hour: "22:40", company: "AT&T", callType: "saliente", duration: "05:30" },
 ];
 
@@ -68,7 +68,7 @@ export const LinkAnalysisView = () => {
               <p style={{ fontSize: 10, color: "#8aa" }}> Haz clic en una linea del grafo para inspeccionar los metadatos forenses de la llamada.</p>
             </div>
           ) : (
-            <p style={{ color: "#8aa", fontSize: 12 }}>Selecciona una conexiOn en el grafo para ver el detalle forense.</p>
+            <p style={{ color: "#8aa", fontSize: 12 }}>Selecciona una conexi en el grafo para ver el detalle forense.</p>
           )}
         </div>
       </div>

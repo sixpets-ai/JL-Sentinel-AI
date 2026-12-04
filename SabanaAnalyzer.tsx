@@ -1,4 +1,4 @@
-﻿// SabanaAnalyzer.tsx â€” SANTI NEXUS | Analizador de Sabana Telefonica CDR
+﻿// SabanaAnalyzer.tsx — SANTI NEXUS | Analizador de Sabana Telefonica CDR
 // Reconstruido 2026-11-13 | JSX valido, sin backticks anidados
 
 import React, { useState, useCallback, useRef, useMemo, Suspense, lazy } from 'react';
@@ -243,7 +243,7 @@ const SabanaAnalyzer: React.FC = () => {
         {tab==='graph' && (
           <div style={{height:'100%',display:'flex',flexDirection:'column'}}>
             <div style={{padding:'8px 16px',fontSize:9,color:'#3a6a5a',borderBottom:'1px solid rgba(0,255,200,0.06)'}}>
-              RED TECNICA â€” {graph.nodes.length} nodos · {graph.links.length} enlaces
+              RED TECNICA — {graph.nodes.length} nodos · {graph.links.length} enlaces
             </div>
             <div style={{flex:1,overflow:'hidden'}}>
               {graph.nodes.length===0 ? (
