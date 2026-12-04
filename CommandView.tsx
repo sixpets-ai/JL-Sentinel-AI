@@ -162,7 +162,7 @@ async function evaluarLlamado(descripcion: string, coords: [number,number]): Pro
   const hits = palabrasRiesgo.filter(p => desc.includes(p)).length;
   const score = Math.min(95, 40 + hits * 18 + (coords[0] > 0 ? 10 : 0));
   const razon = score >= 70
-    ? "Patron ling&#252;&#237;stico y geolocalizaci&#243;n validan el incidente"
+    ? "Patron lingüístico y geolocalización validan el incidente"
     : "Informacion insuficiente -- requiere segunda verificacion";
   return {score, razon};
 }
@@ -487,16 +487,29 @@ export default function CommandView() {
   }, [carpetaNum]);
 
   // ---- Chat agente ----
-  const enviarChatMsg = useCallback(() => {
+  const chatAudioRef = useRef<HTMLAudioElement | null>(null);
+  const chatBoxRef = useRef<HTMLDivElement | null>(null);
+  function stopChatAudio(){ try{ if(chatAudioRef.current){ chatAudioRef.current.pause(); chatAudioRef.current = null; } }catch(e){} try{ (window as any).speechSynthesis && (window as any).speechSynthesis.cancel(); }catch(e){} }
+  async function hablarAgente(texto: string, agId: string){ try{ stopChatAudio(); const tr = await fetch("/api/tts", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ agent: agId, text: texto, lang:"es-MX" }) }); if(!tr.ok) return; const blob = await tr.blob(); const url = URL.createObjectURL(blob); const audio = new Audio(url); chatAudioRef.current = audio; audio.play().catch(()=>{}); }catch(e){} }
+  useEffect(() => { if(chatBoxRef.current){ chatBoxRef.current.scrollTop = chatBoxRef.current.scrollHeight; } }, [chatLog]);
+
+  const enviarChatMsg = useCallback(async () => {
     if (!chatMsg.trim()) return;
     const ag = AGENTES.find(a => a.id === agenteSelec);
-    setChatLog(prev => [
-      ...prev,
-      {quien:"TU", texto:chatMsg},
-      {quien:ag?.nombre || "SANTI", texto:`[${ag?.rol}] Recibido. Procesando con IBM Watsonx...`},
-    ]);
+    const texto = chatMsg; stopChatAudio();
+    setChatLog(prev => [...prev, { quien: "TU", texto }]);
     setChatMsg("");
+    setChatLog(prev => [...prev, { quien: ag?.nombre || "SANTI", texto: "..." }]);
+    try {
+      const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ agent: ag?.id || agenteSelec, message: texto, lang: "es-MX", timestamp: new Date().toISOString() }) });
+      const data = await r.json();
+      const reply = (data.reply || data.message || "").trim() || data.error || "Sin respuesta.";
+      setChatLog(prev => { const h = prev.slice(0, -1); return [...h, { quien: ag?.nombre || "SANTI", texto: reply }]; }); hablarAgente(reply, ag?.id || agenteSelec);
+    } catch (e) {
+      setChatLog(prev => { const h = prev.slice(0, -1); return [...h, { quien: ag?.nombre || "SANTI", texto: "Error de conexion con el backend." }]; });
+    }
   }, [chatMsg, agenteSelec]);
+
 
   // ---- Estilos comunes ----
   const P: React.CSSProperties = {
@@ -560,7 +573,7 @@ export default function CommandView() {
                 seleccionado={agenteSelec === ag.id}
                 onSelect={() => { setAgenteSelec(ag.id); setChatOpen(false); }}
                 onChat={() => { setAgenteSelec(ag.id); setChatOpen(true); }}
-                onDetener={() => setChatLog(prev => [...prev, {quien:"SISTEMA", texto:`${ag.nombre} detenido por operador.`}])}
+                onDetener={() => { stopChatAudio(); setChatLog(prev => [...prev, {quien:"SISTEMA", texto:`${ag.nombre} detenido por operador.`}]); }}
               />
             ))}
             {/* Panel de chat inline si esta abierto */}
@@ -570,7 +583,7 @@ export default function CommandView() {
                   <div style={{fontSize:9,color:"#00e5ff",fontWeight:"bold"}}>{AGENTES.find(a=>a.id===agenteSelec)?.nombre || "AGENTE"}</div>
                   <span onClick={() => setChatOpen(false)} style={{cursor:"pointer",color:"#aaa",fontSize:12}}>x</span>
                 </div>
-                <div style={{height:70,overflowY:"auto",display:"flex",flexDirection:"column",gap:3}}>
+                <div ref={chatBoxRef} style={{height:70,overflowY:"auto",display:"flex",flexDirection:"column",gap:3}}>
                   {chatLog.length === 0
                     ? <div style={{fontSize:8,color:"#334455",textAlign:"center",marginTop:20}}>Inicia conversacion...</div>
                     : chatLog.map((m,i) => (
@@ -751,7 +764,7 @@ export default function CommandView() {
                 <div>Fiscalia: <span style={{color:"#00e5ff"}}>6623519171</span></div>
               </div>
               <button style={{background:"#0a1628",border:"1px solid #ff174455",color:"#ff1744",padding:"6px",borderRadius:3,cursor:"pointer",fontSize:10,marginTop:4}}>
-                Cancelar Asignacion (Auditor&#237;a)
+                Cancelar Asignacion (Auditoría)
               </button>
 
               <div style={{marginTop:8,...LB}}>Sensores Ambientales</div>
