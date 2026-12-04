@@ -1,4 +1,4 @@
-﻿import "dotenv/config";
+import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import { createHash, randomBytes } from "crypto";
@@ -658,6 +658,21 @@ app.get("/api/metrics", (req, res) => {
     nodos: 1450,
     status: "OPERATIVO"
   });
+});
+
+// ====== Motor Cuantico (Qiskit/Aer) - indice de riesgo real ======
+app.get("/api/quantum-risk", (req, res) => {
+  const factors = (req.query.factors || "0.6,0.4,0.7").toString();
+  const py = spawn("python", ["quantum_risk.py", factors], { cwd: process.cwd() });
+  let out = "", errout = "";
+  py.stdout.on("data", d => out += d.toString());
+  py.stderr.on("data", d => errout += d.toString());
+  py.on("close", code => {
+    if (code !== 0) return res.status(500).json({ error: "quantum_failed", detail: errout.slice(0,500) });
+    try { res.json(JSON.parse(out.trim())); }
+    catch (e) { res.status(500).json({ error: "parse_failed", raw: out.slice(0,500) }); }
+  });
+  py.on("error", e => res.status(500).json({ error: "spawn_failed", detail: String(e) }));
 });
 
 app.listen(PORT, "127.0.0.1", () => console.log(`âœ… Backend corriendo en http://127.0.0.1:3001`));

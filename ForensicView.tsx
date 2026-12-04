@@ -1,4 +1,4 @@
-﻿import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect } from "react";
 
 // ── CSS injected once ────────────────────────────────────────────────────────
 if (typeof document !== "undefined") {
@@ -44,22 +44,29 @@ const CONTACTS: Array<{
 const TARGET_POS = { x: 300, y: 225 };
 
 const BAYESIAN: Array<{ label: string; value: number; color: string }> = [
-  { label: "Probabilidad de localizaci&#243;n",         value: 0.874, color: "#00ffcc" },
+  { label: "Probabilidad de localización",         value: 0.874, color: "#00ffcc" },
   { label: "Red de complicidad (p)",                value: 0.612, color: "#ff6d00" },
   { label: "Cruce OSINT positivo",                  value: 0.790, color: "#c8a84b" },
-  { label: "PatrOn de pernocta consistente",        value: 0.930, color: "#00e676" },
-  { label: "Anomalia en sabana (llamadas nocturnas)",value: 0.543, color: "#ff4fc8" },
+  { label: "Patr de pernocta consistente",        value: 0.930, color: "#00e676" },
+  { label: "Anomal en sabana (llamadas nocturnas)",value: 0.543, color: "#ff4fc8" },
   { label: "Índice cuantico de riesgo (IQR)",       value: 0.874, color: "#7c4dff" },
 ];
 
 // ── ForensicView ─────────────────────────────────────────────────────────────
 export const ForensicView = () => {
   const [selected, setSelected] = useState<typeof CONTACTS[0] | null>(null);
+  const [qrisk, setQrisk] = useState(TARGET.risk);
+  useEffect(() => {
+    fetch("http://127.0.0.1:3001/api/quantum-risk?factors=0.9,0.85,0.8")
+      .then(r => r.json())
+      .then(d => { if (typeof d.risk === "number") setQrisk(d.risk); })
+      .catch(() => {});
+  }, []);
   const [analysisLog, setAnalysisLog] = useState<string[]>([
-    "[00:00:01] Iniciando analisis de sabana telefOnica…",
+    "[00:00:01] Iniciando analisis de sabana telef…",
     "[00:00:02] Cargando base OSINT · 1,450 nodos verificados.",
     "[00:00:03] Cruces con FGR y CNDH completados.",
-    "[00:00:04] Motor Bayesiano inicializado. IQR: 0.874.",
+    "[00:00:04] Motor Cuantico Qiskit (Aer) inicializado.",
   ]);
   const logEndRef = useRef<HTMLDivElement>(null);
   useEffect(() => { logEndRef.current?.scrollIntoView({ behavior: "smooth" }); }, [analysisLog]);
@@ -260,7 +267,7 @@ export const ForensicView = () => {
             Zona de pernocta: <span style={{ color: "#00e676" }}>{TARGET.zone}</span>
           </p>
           <p style={{ fontSize: "10px", color: "#ff6d00", margin: "4px 0 0" }}>
-            IQR: <strong>{(TARGET.risk * 100).toFixed(1)}%</strong> — ALTO RIESGO
+            IQR: <strong>{(qrisk * 100).toFixed(1)}%</strong> — ALTO RIESGO
           </p>
         </div>
 
@@ -272,11 +279,11 @@ export const ForensicView = () => {
           <div key={i} style={{ marginBottom: "8px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "3px" }}>
               <span style={{ fontSize: "8px", color: "#8aa", letterSpacing: "0.5px" }}>{b.label}</span>
-              <span style={{ fontSize: "8px", color: b.color, fontWeight: "bold" }}>{(b.value * 100).toFixed(1)}%</span>
+              <span style={{ fontSize: "8px", color: b.color, fontWeight: "bold" }}>{((b.label.includes("IQR") ? qrisk : b.value) * 100).toFixed(1)}%</span>
             </div>
             <div style={{ width: "100%", background: "#0a1a12", height: "5px", borderRadius: "3px" }}>
               <div style={{
-                width: `${b.value * 100}%`,
+                width: `${(b.label.includes("IQR") ? qrisk : b.value) * 100}%`,
                 background: `linear-gradient(90deg, ${b.color}88, ${b.color})`,
                 height: "100%", borderRadius: "3px",
                 boxShadow: `0 0 6px ${b.color}60`,
