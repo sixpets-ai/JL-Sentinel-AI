@@ -648,10 +648,15 @@ function VistaCiudadano({sesion, onSalir}: {sesion:Sesion, onSalir:()=>void}) {
   const [evFolio, setEvFolio]     = useState("");
   const evRef = useRef<HTMLInputElement>(null);
 
-  // Carpeta
+  // Carpeta (con verificacion facial real)
   const [carpNum, setCarpNum]     = useState("");
-  const [carpBio, setCarpBio]     = useState<"idle"|"leyendo"|"ok"|"err">("idle");
+  const [carpBio, setCarpBio]     = useState<"idle"|"camera"|"leyendo"|"ok"|"err"|"denied">("idle");
   const [carpData, setCarpData]   = useState<null|{folio:string,estado:string,agente:string,fecha:string}>(null);
+  const [carpFaceLive, setCarpFaceLive] = useState(false);
+  const [carpError, setCarpError] = useState<string|null>(null);
+  const carpVideoRef  = useRef<HTMLVideoElement>(null);
+  const carpStreamRef = useRef<MediaStream|null>(null);
+  const carpLoopRef   = useRef<number|null>(null);
 
   // Simula movimiento de unidad hacia el ciudadano
   useEffect(() => {
@@ -659,6 +664,41 @@ function VistaCiudadano({sesion, onSalir}: {sesion:Sesion, onSalir:()=>void}) {
     const t = setTimeout(() => setProximo(true), 7000);
     return () => clearTimeout(t);
   }, [status, score]);
+
+  // Asegura que el motor facial este cargado (para la verificacion de carpeta)
+  useEffect(() => {
+    (async () => {
+      try {
+        const U = GUARDIAN_FACE_MODEL_URL;
+        if (!faceapi.nets.tinyFaceDetector.isLoaded)   await faceapi.nets.tinyFaceDetector.loadFromUri(U);
+        if (!faceapi.nets.faceLandmark68Net.isLoaded)  await faceapi.nets.faceLandmark68Net.loadFromUri(U);
+        if (!faceapi.nets.faceRecognitionNet.isLoaded) await faceapi.nets.faceRecognitionNet.loadFromUri(U);
+      } catch { /* ignore */ }
+    })();
+  }, []);
+
+  const carpOpts = () => new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 });
+
+  const stopCarpCamera = useCallback(() => {
+    if (carpLoopRef.current) { clearInterval(carpLoopRef.current); carpLoopRef.current = null; }
+    carpStreamRef.current?.getTracks().forEach(t => t.stop());
+    carpStreamRef.current = null;
+  }, []);
+  useEffect(() => () => stopCarpCamera(), [stopCarpCamera]);
+
+  const startCarpCamera = async () => {
+    setCarpError(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video:{facingMode:"user",width:320,height:240}, audio:false });
+      carpStreamRef.current = stream;
+      if (carpVideoRef.current) { carpVideoRef.current.srcObject = stream; await carpVideoRef.current.play(); }
+      if (carpLoopRef.current) clearInterval(carpLoopRef.current);
+      carpLoopRef.current = window.setInterval(async () => {
+        if (!carpVideoRef.current) return;
+        try { const d = await faceapi.detectSingleFace(carpVideoRef.current, carpOpts()); setCarpFaceLive(!!d); } catch { /* ignore */ }
+      }, 600);
+    } catch (err: any) { setCarpError(`Sin acceso a la cámara: ${err?.message || err}`); }
+  };
 
   const reportar = async () => {
     if (!desc.trim()) return;
@@ -704,19 +744,44 @@ function VistaCiudadano({sesion, onSalir}: {sesion:Sesion, onSalir:()=>void}) {
     setEvStatus("ok");
   };
 
-  const consultarCarpeta = async () => {
+  const iniciarCarpeta = () => {
     if (!carpNum.trim()) return;
+    setCarpData(null); setCarpFaceLive(false); setCarpError(null); setCarpBio("camera");
+    setTimeout(startCarpCamera, 250);
+  };
+
+  const verificarYConsultar = async () => {
+    if (!carpVideoRef.current) return;
     setCarpBio("leyendo");
-    // Registra la consulta en Telegram (transparencia)
-    const msg = `GUARDIAN CIUDADANO -- CONSULTA CARPETA\nFolio: ${carpNum}\nUsuario: ${sesion.nombre} (${sesion.id})\nHora: ${new Date().toLocaleString("es-MX")}\nAcceso registrado con identidad biometrica.`;
-    await enviarTelegram(msg);
-    await new Promise(r => setTimeout(r, 2000));
-    if (carpNum.startsWith("RC-") || carpNum.startsWith("CV-") || carpNum.startsWith("GC-")) {
-      setCarpBio("ok");
-      setCarpData({folio:carpNum, estado:"En investigacion -- Ministerio Publico CDMX", agente:"Agente M. Torres", fecha:new Date().toLocaleDateString("es-MX")});
-    } else {
-      setCarpBio("err");
-      setCarpData(null);
+    try {
+      const det = await faceapi
+        .detectSingleFace(carpVideoRef.current, carpOpts())
+        .withFaceLandmarks()
+        .withFaceDescriptor();
+      if (!det) {
+        setCarpError("No se detectó un rostro. Mejora la iluminación y centra tu cara.");
+        setCarpBio("camera"); return;
+      }
+      const mine = loadGuardianRegistry().find(r => r.id === sesion.id);
+      if (!mine) {
+        setCarpError("No se encontró tu plantilla biométrica en este equipo.");
+        setCarpBio("camera"); return;
+      }
+      const dist = faceapi.euclideanDistance(new Float32Array(mine.descriptor), det.descriptor as Float32Array);
+      stopCarpCamera();
+      if (dist > GUARDIAN_MATCH_THRESHOLD) {
+        await enviarTelegram(`GUARDIAN CIUDADANO -- CONSULTA CARPETA DENEGADA\nFolio: ${carpNum}\nUsuario: ${sesion.nombre} (${sesion.id})\nDistancia: ${dist.toFixed(4)}\nHora: ${new Date().toLocaleString("es-MX")}`);
+        setCarpBio("denied"); return;
+      }
+      await enviarTelegram(`GUARDIAN CIUDADANO -- CONSULTA CARPETA\nFolio: ${carpNum}\nUsuario: ${sesion.nombre} (${sesion.id})\nVerificacion facial: ${dist.toFixed(4)}\nHora: ${new Date().toLocaleString("es-MX")}\nAcceso registrado con identidad biometrica.`);
+      if (carpNum.startsWith("RC-") || carpNum.startsWith("CV-") || carpNum.startsWith("GC-")) {
+        setCarpData({folio:carpNum, estado:"En investigacion -- Ministerio Publico CDMX", agente:"Agente M. Torres", fecha:new Date().toLocaleDateString("es-MX")});
+        setCarpBio("ok");
+      } else {
+        setCarpData(null); setCarpBio("err");
+      }
+    } catch (e: any) {
+      setCarpError(`Error de procesamiento: ${e?.message || e}`); setCarpBio("camera");
     }
   };
 
@@ -991,24 +1056,56 @@ function VistaCiudadano({sesion, onSalir}: {sesion:Sesion, onSalir:()=>void}) {
               style={{background:"#0a1628",border:"1px solid #00e5ff33",borderRadius:4,color:"#c8e6ff",padding:"10px 12px",fontSize:11,fontFamily:"Courier New",outline:"none",letterSpacing:1}}
             />
 
-            <button
-              onClick={consultarCarpeta}
-              disabled={carpBio==="leyendo" || !carpNum.trim()}
-              style={{
-                background:"linear-gradient(135deg,#001a33,#003366)",
-                border:"1px solid #00e5ff44",color:"#00e5ff",
-                padding:"12px 0",borderRadius:6,cursor:"pointer",
-                fontSize:12,fontWeight:"bold",letterSpacing:2,
-                opacity: carpNum.trim() ? 1 : .5,
-              }}
-            >
-              {carpBio==="leyendo" ? tx("carpeta_leyendo",idioma) : tx("carpeta_bio",idioma)}
-            </button>
+            {(carpBio==="idle" || carpBio==="ok" || carpBio==="err" || carpBio==="denied") && (
+              <button
+                onClick={iniciarCarpeta}
+                disabled={!carpNum.trim()}
+                style={{
+                  background:"linear-gradient(135deg,#001a33,#003366)",
+                  border:"1px solid #00e5ff44",color:"#00e5ff",
+                  padding:"12px 0",borderRadius:6,cursor: carpNum.trim() ? "pointer" : "not-allowed",
+                  fontSize:12,fontWeight:"bold",letterSpacing:2,
+                  opacity: carpNum.trim() ? 1 : .5,
+                }}
+              >
+                {tx("carpeta_bio",idioma)}
+              </button>
+            )}
 
-            {carpBio==="leyendo" && (
-              <div style={{textAlign:"center",fontSize:9,color:"#00e5ff88",animation:"blk 1s infinite"}}>
-                Verificando identidad biometrica...<br/>
-                <span style={{color:"#334455"}}>Esta consulta queda registrada con tu identidad.</span>
+            {(carpBio==="camera" || carpBio==="leyendo") && (
+              <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:10,animation:"fadeIn .3s ease"}}>
+                <div style={{fontSize:10,color:"#00e5ff",letterSpacing:1}}>VERIFICACIÓN FACIAL REQUERIDA</div>
+                {carpError ? (
+                  <div style={{textAlign:"center",color:"#ff7744",fontSize:10,maxWidth:260,lineHeight:1.5}}>
+                    ⚠️ {carpError}<br/>
+                    <button onClick={startCarpCamera} style={{marginTop:8,background:"transparent",border:"1px solid #ff6d0055",color:"#ffae66",padding:"7px 16px",borderRadius:5,cursor:"pointer",fontSize:10}}>REINTENTAR CÁMARA</button>
+                  </div>
+                ) : (
+                  <>
+                    <div style={{position:"relative",borderRadius:10,overflow:"hidden",border:`2px solid ${carpFaceLive?"#00e676":"#00e5ff55"}`}}>
+                      <video ref={carpVideoRef} muted playsInline style={{width:260,height:195,display:"block"}} />
+                    </div>
+                    <div style={{fontSize:10,color:carpFaceLive?"#00e676":"#8899aa"}}>
+                      {carpBio==="leyendo" ? "Verificando…" : carpFaceLive ? "✅ Rostro detectado" : "◌ Centra tu rostro…"}
+                    </div>
+                    <button onClick={verificarYConsultar} disabled={carpBio==="leyendo" || !carpFaceLive}
+                      style={{width:"100%",background: carpFaceLive ? "linear-gradient(135deg,#001a33,#003366)" : "#0a1628",border:"1px solid #00e5ff44",color:"#00e5ff",padding:"10px 0",borderRadius:5,cursor: carpBio==="leyendo"||!carpFaceLive ? "not-allowed":"pointer",fontSize:11,fontWeight:"bold",letterSpacing:1,opacity: carpBio==="leyendo"||!carpFaceLive ? .6 : 1}}>
+                      {carpBio==="leyendo" ? "VERIFICANDO…" : "VERIFICAR Y CONSULTAR"}
+                    </button>
+                  </>
+                )}
+                <button onClick={() => { stopCarpCamera(); setCarpError(null); setCarpBio("idle"); }}
+                  style={{background:"transparent",border:"none",color:"#8899aa",cursor:"pointer",fontSize:9}}>
+                  Cancelar
+                </button>
+              </div>
+            )}
+
+            {carpBio==="denied" && (
+              <div style={{background:"#1a0000",border:"1px solid #ff174444",borderRadius:6,padding:"12px",textAlign:"center",animation:"fadeIn .3s ease"}}>
+                <div style={{fontSize:28}}>⛔</div>
+                <div style={{fontSize:12,color:"#ff1744",fontWeight:"bold",letterSpacing:1}}>ACCESO DENEGADO</div>
+                <div style={{fontSize:9,color:"#ff8a80",marginTop:4,lineHeight:1.5}}>Tu rostro no coincide con la identidad de esta sesión. Intento registrado en la auditoría.</div>
               </div>
             )}
 

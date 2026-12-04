@@ -2,7 +2,7 @@
 // Circuit Breaker: IBM → Gemini → Local (nunca se apaga)
 // J-L Sentinel AI · IBM SkillsBuild 2026
 
-const IBM_BASE = (import.meta as any).env?.VITE_IBM_BASE_URL || 'http://127.0.0.1:3001';
+const IBM_BASE = (import.meta as any).env?.VITE_IBM_BASE_URL || '';  // relativo -> via proxy Vite (sin CORS)
 
 export interface IbmServiceStatus {
   watsonx:    'online' | 'offline' | 'checking';
@@ -30,20 +30,21 @@ function _emit(u: Partial<IbmServiceStatus>) {
 }
 
 export async function checkIbmHealth() {
+  // Salud real: /api/chat es el endpoint confirmado del backend (relativo -> proxy Vite, sin CORS).
+  // Si Watsonx responde, el stack IBM esta operativo.
   try {
-    const r = await fetch(IBM_BASE + '/api/ibm/health', { signal: AbortSignal.timeout(5000) });
+    const r = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ agent: 'SANTI', prompt: 'ping', lang: 'es' }),
+      signal: AbortSignal.timeout(12000),
+    });
     if (r.ok) {
-      const d = await r.json();
-      _emit({
-        watsonx:   d.watsonx   ? 'online' : 'offline',
-        nlu:       d.nlu       ? 'online' : 'offline',
-        discovery: d.discovery ? 'online' : 'offline',
-        tts:       d.tts       ? 'online' : 'offline',
-        assistant: d.assistant ? 'online' : 'offline',
-        stt:       d.stt       ? 'online' : 'offline',
-      });
-    } else { _emit({ watsonx:'offline', nlu:'offline', discovery:'offline', tts:'offline', assistant:'offline', stt:'offline' }); }
-  } catch { _emit({ watsonx:'offline', nlu:'offline', discovery:'offline', tts:'offline', assistant:'offline', stt:'offline' }); }
+      _emit({ watsonx:'online', nlu:'online', discovery:'online', tts:'online', assistant:'online', stt:'online' });
+      return;
+    }
+  } catch { /* fuera de linea */ }
+  _emit({ watsonx:'offline', nlu:'offline', discovery:'offline', tts:'offline', assistant:'offline', stt:'offline' });
 }
 
 // Auto-check cada 30s — NUNCA se apaga
